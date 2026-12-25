@@ -62,19 +62,6 @@ const STORAGE_KEY = "gogaedeureo_saved_desk_v1";
 type SortMode = "value" | "durability" | "ai";
 type FilterMode = "all" | "under50k" | "under200k" | "warranty3y";
 
-const DESK_PRESETS: Array<{
-  id: string;
-  label: string;
-  deviceId: ScreenDeviceId;
-  deskHeightCm: number;
-  angleDeg: number;
-  category: ProductCategory;
-}> = [
-  { id: "laptop-dorm", label: "노트북 34°", deviceId: "laptop-14", deskHeightCm: 72, angleDeg: 34, category: "book-stand" },
-  { id: "office-27", label: "27\" 모니터 24°", deviceId: "monitor-27", deskHeightCm: 72, angleDeg: 24, category: "monitor-arm" },
-  { id: "work-32", label: "32\" 대형 19°", deviceId: "monitor-32", deskHeightCm: 74, angleDeg: 19, category: "monitor-arm" },
-];
-
 const CATEGORY_TABS: Array<{ id: ProductCategory; label: string }> = [
   { id: "monitor-arm", label: "모니터암" },
   { id: "monitor-riser", label: "받침대" },
@@ -423,29 +410,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </span>
         </div>
 
-        {/* 1-tap presets */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {DESK_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => {
-                setDeviceId(preset.deviceId);
-                setDeskHeightCm(preset.deskHeightCm);
-                setAngleDeg(preset.angleDeg);
-                setAngleManuallySet(false);
-                setActiveCategory(preset.category);
-              }}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-[#f2f4f6] text-xs font-medium text-[#4e5968] hover:bg-[#e5e8eb] hover:text-[#191f28] transition-colors cursor-pointer"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-
         {/* Screen size selector */}
-        <div className="space-y-1.5">
-          <div className="text-xs font-medium text-[#4e5968]">쓰는 화면 크기</div>
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-[#4e5968]">지금 쓰는 화면</div>
           <div className="grid grid-cols-5 gap-1.5">
             {SCREEN_DEVICES.map((d) => {
               const active = d.id === deviceId;
@@ -454,13 +421,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   key={d.id}
                   type="button"
                   onClick={() => handleDeviceChange(d.id)}
-                  className={`min-h-[44px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[52px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center transition-colors cursor-pointer ${
                     active
                       ? "bg-[#191f28] text-white"
                       : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
                   }`}
                 >
-                  {d.inches}&quot;
+                  <span className="text-xs font-bold tabular-nums">{d.inches}&quot;</span>
+                  <span className={`text-[10px] mt-0.5 ${active ? "text-[#b0b8c1]" : "text-[#8b95a1]"}`}>
+                    {d.kind === "laptop" ? "노트북" : "모니터"}
+                  </span>
                 </button>
               );
             })}
