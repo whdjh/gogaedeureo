@@ -65,7 +65,6 @@ const CATEGORY_TABS: Array<{ id: ProductCategory; label: string }> = [
   { id: "monitor-arm", label: "모니터암" },
   { id: "monitor-riser", label: "받침대" },
   { id: "book-stand", label: "독서대" },
-  { id: "monitor", label: "모니터" },
   { id: "chair", label: "의자" },
 ];
 
@@ -182,18 +181,35 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const selectedEval =
     categoryProducts.find((x) => x.product.slug === selectedSlug) || categoryProducts[0] || null;
 
-  const comboComparison = useMemo(() => {
-    const budgetMonitor = products.find((p) => p.slug === "lg-27mr400");
+  const bestPickSummary = useMemo(() => {
+    if (device.kind === "laptop") {
+      const budget = products.find((p) => p.slug === "komli-foldable");
+      const sturdy = products.find((p) => p.slug === "wiz-lumi60");
+      if (!budget || !sturdy) return null;
+      return {
+        title: `${device.shortLabel} 사용자 현실 추천`,
+        headline: `가성비 ${budget.name} (${formatKrw(budget.priceKrw)}) vs 안정감 ${sturdy.name} (${formatKrw(sturdy.priceKrw)})`,
+        body: `노트북은 기본 화면이 낮아 받침대(+8cm)보다 2단 높이조절 독서대(+17~22cm)가 목 각도를 훨씬 크게 펴줍니다.`,
+      };
+    }
     const safeArm =
       device.inches >= 32
         ? products.find((p) => p.slug === "camelmount-pma2x")
         : products.find((p) => p.slug === "camelmount-ca1");
-    const elevMonitor = products.find((p) => p.slug === "asus-proart-pa279crv");
-    if (!budgetMonitor || !safeArm || !elevMonitor) return null;
-    const comboPrice = budgetMonitor.priceKrw + safeArm.priceKrw;
-    const diff = elevMonitor.priceKrw - comboPrice;
-    return { budgetMonitor, safeArm, elevMonitor, comboPrice, diff };
-  }, [products, device.inches]);
+    const safeRiser =
+      device.inches >= 32
+        ? products.find((p) => p.slug === "ikea-elloven")
+        : products.find((p) => p.slug === "ikea-sigfinn");
+    if (!safeArm || !safeRiser) return null;
+    return {
+      title: `지금 쓰는 ${device.shortLabel} (${device.typicalWeightKg}kg) 맞춤 선택`,
+      headline: `클램프 가능하면 ${safeArm.name} (${formatKrw(safeArm.priceKrw)}) · 불가하면 ${safeRiser.name} (${formatKrw(safeRiser.priceKrw)})`,
+      body:
+        device.inches >= 32
+          ? `32인치 대형 모니터는 무거워 저가형 암에서 처질 수 있으므로 15kg급 고하중 암이나 20kg 스틸 받침대가 오래 씁니다.`
+          : `새 모니터를 살 필요 없이, 지금 모니터에 ${safeArm.name}을 달면 +${safeArm.maxLiftCm}cm까지 올려 눈높이를 맞출 수 있습니다.`,
+    };
+  }, [products, device]);
 
   const copyToClipboard = async (text: string, label: string) => {
     try {
@@ -633,8 +649,8 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </p>
         </div>
 
-        {/* Clean segmented category bar (5 tabs including 모니터 받침대) */}
-        <div className="rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-5 gap-1" role="tablist" aria-label="제품군 선택">
+        {/* Clean segmented category bar (4 focused accessory/ergonomics tabs) */}
+        <div className="rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-4 gap-1" role="tablist" aria-label="제품군 선택">
           {CATEGORY_TABS.map((tab) => {
             const active = tab.id === activeCategory;
             return (
@@ -812,18 +828,12 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </div>
         )}
 
-        {/* Compact Value Combo Callout */}
-        {comboComparison && (
+        {/* Current-setup focused recommendation callout */}
+        {bestPickSummary && (
           <div className="rounded-3xl bg-[#191f28] text-white p-5 space-y-1.5">
-            <div className="text-xs font-semibold text-[#8b95a1]">가성비 조합 추천</div>
-            <div className="text-sm font-bold leading-snug">
-              {comboComparison.budgetMonitor.name} + {comboComparison.safeArm.name} ={" "}
-              <span className="text-[#34d399] tabular-nums">{formatKrw(comboComparison.comboPrice)}</span>
-            </div>
-            <p className="text-xs text-[#b0b8c1] leading-relaxed">
-              엘리베이션 작업용 모니터({formatKrw(comboComparison.elevMonitor.priceKrw)})보다{" "}
-              <strong className="text-white tabular-nums">{formatKrw(comboComparison.diff)} 절약</strong>하면서 눈높이 0°와 내하중 여유를 확보합니다.
-            </p>
+            <div className="text-xs font-semibold text-[#34d399]">{bestPickSummary.title}</div>
+            <div className="text-sm font-bold leading-snug">{bestPickSummary.headline}</div>
+            <p className="text-xs text-[#b0b8c1] leading-relaxed">{bestPickSummary.body}</p>
           </div>
         )}
 
