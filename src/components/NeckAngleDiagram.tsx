@@ -155,9 +155,9 @@ export function NeckAngleDiagram({
         {/* Monitor arm / stand */}
         {productLiftCm > 0 ? (
           <g>
-            <rect x="284" y={deskY - 3} width="10" height="12" rx="2" fill="#03a66d" />
+            <rect x="286" y={deskY - 3} width="10" height="12" rx="2" fill="#03a66d" />
             <path
-              d={`M 289 ${deskY - 3} L 289 ${screenBottomY + 16} L ${screenX + 4} ${screenBottomY + 12}`}
+              d={`M 291 ${deskY - 3} L 291 ${screenTopY + screenH * 0.55} L ${screenX + 4} ${screenTopY + screenH * 0.55}`}
               fill="none"
               stroke="#03a66d"
               strokeWidth="3.5"
@@ -167,7 +167,7 @@ export function NeckAngleDiagram({
           </g>
         ) : (
           <g>
-            <line x1={screenX + 2} y1={deskY} x2={screenX + 2} y2={screenBottomY + 8} stroke="#b0b8c1" strokeWidth="3.5" strokeLinecap="round" />
+            <line x1={screenX + 1} y1={deskY} x2={screenX + 1} y2={screenBottomY} stroke="#b0b8c1" strokeWidth="3.5" strokeLinecap="round" />
             <line x1={screenX - 10} y1={deskY} x2={screenX + 14} y2={deskY} stroke="#b0b8c1" strokeWidth="3.5" strokeLinecap="round" />
           </g>
         )}

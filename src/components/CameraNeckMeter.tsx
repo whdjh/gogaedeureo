@@ -25,12 +25,14 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const rawPitchRef = useRef<number>(0);
   const smoothAngleRef = useRef<number>(angleDeg);
   const lastEmitRef = useRef<number>(0);
+  const lockedRef = useRef<boolean>(false);
 
   const [status, setStatus] = useState<CamStatus>(
     demoMode === "nocam" ? "nocam" : demoMode === "denied" ? "denied" : "idle",
   );
   const [errorDetail, setErrorDetail] = useState<string>("");
   const [isCalibrated, setIsCalibrated] = useState<boolean>(false);
+  const [isLocked, setIsLocked] = useState<boolean>(false);
   const [slowNotice, setSlowNotice] = useState<boolean>(false);
 
   const stopCamera = useCallback(() => {
@@ -45,6 +47,8 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    lockedRef.current = false;
+    setIsLocked(false);
     setStatus("idle");
     setSlowNotice(false);
   }, []);
@@ -69,7 +73,9 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     setErrorDetail("");
     setSlowNotice(false);
     baselinePitchRef.current = null;
+    lockedRef.current = false;
     setIsCalibrated(false);
+    setIsLocked(false);
 
     const slowTimer = window.setTimeout(() => setSlowNotice(true), 3000);
 
@@ -134,12 +140,14 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
               baselinePitchRef.current = pitchDeg;
             }
 
-            const deltaDown = Math.max(0, Math.min(60, Math.abs(pitchDeg - baselinePitchRef.current)));
-            smoothAngleRef.current = smoothAngleRef.current * 0.78 + deltaDown * 0.22;
+            if (!lockedRef.current) {
+              const deltaDown = Math.max(0, Math.min(60, Math.abs(pitchDeg - baselinePitchRef.current)));
+              smoothAngleRef.current = smoothAngleRef.current * 0.78 + deltaDown * 0.22;
 
-            if (now - lastEmitRef.current > 90) {
-              lastEmitRef.current = now;
-              onAngleChange(Math.round(smoothAngleRef.current), true);
+              if (now - lastEmitRef.current > 90) {
+                lastEmitRef.current = now;
+                onAngleChange(Math.round(smoothAngleRef.current), true);
+              }
             }
           }
         } catch {}
@@ -169,22 +177,61 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const calibrateZero = useCallback(() => {
     baselinePitchRef.current = rawPitchRef.current;
     smoothAngleRef.current = 0;
+    lockedRef.current = false;
     setIsCalibrated(true);
+    setIsLocked(false);
     onAngleChange(0, true);
+  }, [onAngleChange]);
+
+  const lockMeasurement = useCallback(() => {
+    lockedRef.current = true;
+    setIsLocked(true);
+    onAngleChange(Math.round(smoothAngleRef.current), true);
   }, [onAngleChange]);
 
   return (
     <div className="space-y-4">
-      {/* Live video preview */}
+      {/* Clear Camera & Eye-Level Setup Guide */}
+      <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] p-4 space-y-2 text-xs">
+        <div className="font-bold text-[#191f28]">정확하게 재는 카메라 세팅 방법</div>
+        <ol className="space-y-1.5 text-[#4e5968] leading-relaxed list-decimal list-inside">
+          <li>
+            <strong className="text-[#191f28]">화면은 평소 그대로:</strong> 모니터·노트북을 억지로 들지 말고 평소 쓰는 위치에 둡니다.
+          </li>
+          <li>
+            <strong className="text-[#191f28]">바른 자세 0° 기준:</strong> 허리를 펴고 고개를 수평 정면으로 든 상태에서{" "}
+            <strong className="text-[#03a66d]">[정면 0° 기준 잡기]</strong>를 누릅니다.
+            <span className="block text-[11px] text-[#8b95a1] pl-3.5 mt-0.5">
+              (브라우저 상단 URL 주소창이 내 눈높이에 오는 게 바른 0° 자세입니다)
+            </span>
+          </li>
+          <li>
+            <strong className="text-[#191f28]">평소 자세로 보기:</strong> 기준을 잡은 뒤 평소처럼 화면 본문을 내려다보면 지금 목이 몇 도 꺾이는지 바로 측정됩니다.
+          </li>
+        </ol>
+      </div>
+
+      {/* Live video preview with eye-level alignment guide overlay */}
       <div className={status === "running" ? "relative rounded-2xl overflow-hidden bg-[#191f28]" : "hidden"}>
         <video
           ref={videoRef}
           playsInline
           muted
-          className="w-full max-h-[210px] object-cover -scale-x-100 block"
+          className="w-full max-h-[240px] object-cover -scale-x-100 block"
         />
-        <div className="absolute top-3 left-3 rounded-full bg-[#191f28]/80 text-white px-3 py-1 text-xs font-medium tabular-nums">
-          실시간 {angleDeg}° {isCalibrated ? "· 기준 고정" : "· 정면 보고 기준 잡기"}
+        {/* Eye-level horizontal dashed guide line */}
+        <div className="pointer-events-none absolute inset-x-0 top-[42%] border-t border-dashed border-white/70 flex justify-end px-3">
+          <span className="-mt-5 rounded bg-[#191f28]/75 px-2 py-0.5 text-[10px] font-medium text-white">
+            눈높이 수평 기준선
+          </span>
+        </div>
+        {/* Live status badge */}
+        <div className="absolute top-3 left-3 rounded-full bg-[#191f28]/85 text-white px-3 py-1 text-xs font-semibold tabular-nums">
+          {isLocked
+            ? `확정됨: ${angleDeg}°`
+            : isCalibrated
+              ? `측정 중 ${angleDeg}° — 평소처럼 화면을 보세요`
+              : `1단계: 정면(수평) 보고 아래 0° 기준 잡기`}
         </div>
       </div>
 
@@ -196,23 +243,42 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           disabled={status === "loading"}
           className="w-full min-h-[52px] rounded-2xl bg-[#191f28] text-white text-[15px] font-semibold tracking-tight hover:bg-[#333d4b] disabled:opacity-60 transition-colors cursor-pointer"
         >
-          {status === "loading" ? "카메라 측정 준비 중…" : "전면 카메라로 내 목 각도 재기"}
+          {status === "loading" ? "카메라 측정 준비 중…" : "전면 카메라 켜고 목 각도 재기"}
         </button>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
+      ) : !isCalibrated ? (
+        <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={calibrateZero}
-            className="min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-semibold hover:bg-[#028c5c] transition-colors cursor-pointer"
+            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
           >
-            {isCalibrated ? "0° 다시 맞추기" : "정면 0° 기준 잡기"}
+            ① 정면 보고 0° 기준 잡기
           </button>
           <button
             type="button"
             onClick={stopCamera}
-            className="min-h-[48px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] transition-colors cursor-pointer"
+            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
           >
-            카메라 끄기
+            끄기
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={isLocked ? calibrateZero : lockMeasurement}
+            className={`col-span-2 min-h-[50px] rounded-2xl text-white text-sm font-bold transition-colors cursor-pointer ${
+              isLocked ? "bg-[#191f28] hover:bg-[#333d4b]" : "bg-[#03a66d] hover:bg-[#028c5c]"
+            }`}
+          >
+            {isLocked ? "0°부터 다시 재기" : `② 지금 각도(${angleDeg}°) 확정하기`}
+          </button>
+          <button
+            type="button"
+            onClick={stopCamera}
+            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+          >
+            끄기
           </button>
         </div>
       )}
@@ -236,7 +302,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
       <div className="space-y-2 pt-1">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="angle-slider" className="font-medium text-[#4e5968]">
-            직접 각도 맞춰 보기
+            카메라 없이 직접 각도 맞춰 보기
           </label>
           <span className="tabular-nums font-semibold text-[#191f28]">{angleDeg}°</span>
         </div>
@@ -247,7 +313,11 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           max={60}
           step={1}
           value={angleDeg}
-          onChange={(e) => onAngleChange(Number(e.target.value), false)}
+          onChange={(e) => {
+            lockedRef.current = true;
+            setIsLocked(true);
+            onAngleChange(Number(e.target.value), false);
+          }}
           className="w-full"
         />
         <div className="flex justify-between text-[11px] text-[#8b95a1] tabular-nums">
