@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #f6f3ec;
+  --bg-surface: #fdfbf7;
+  --bg-subtle: #ede8dc;
+  --ink-primary: #181816;
+  --ink-secondary: #57534a;
+  --ink-muted: #787368;
+  --line-hair: #d7d0c2;
+  --line-strong: #9f9788;
+  --accent-danger: #c63b29;
+  --accent-danger-bg: #faecea;
+  --accent-caution: #a86812;
+  --accent-caution-bg: #f8f0df;
+  --accent-safe: #1c6b48;
+  --accent-safe-bg: #e7f3ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural drafting grid on hero section only */
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(24, 24, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 22, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+input[type="range"] {
+  accent-color: #181816;
+}
