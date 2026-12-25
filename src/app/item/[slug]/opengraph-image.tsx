@@ -20,27 +20,26 @@ export default async function ItemOgImage({ params }: { params: Promise<{ slug: 
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f6f3ec",
-          color: "#181816",
-          padding: "56px 64px",
-          border: "12px solid #181816",
+          backgroundColor: "#ffffff",
+          color: "#191f28",
+          padding: "60px 68px",
           fontFamily: fontData ? "IBMPlexSansKR" : "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 24, color: "#57534a" }}>
+        <div style={{ display: "flex", fontSize: 24, color: "#8b95a1" }}>
           {`고개 들어 · ${product?.categoryLabel ?? "데스크 용품"} 제원 검산`}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", fontSize: 54, fontWeight: 700 }}>
             {product?.name ?? "제품 상세"}
           </div>
-          <div style={{ display: "flex", fontSize: 27, color: "#57534a" }}>
+          <div style={{ display: "flex", fontSize: 27, color: "#4e5968" }}>
             {product
               ? `${formatKrw(product.priceKrw)} · 보증 ${product.warrantyYears}년 · 최대 상승 +${product.maxLiftCm}cm`
               : ""}
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 22, color: "#1c6b48", fontWeight: 700 }}>
+        <div style={{ display: "flex", fontSize: 22, color: "#03a66d", fontWeight: 700 }}>
           출처: GenRank.com · 내 책상 높이와 목 각도 기준 재계산
         </div>
       </div>

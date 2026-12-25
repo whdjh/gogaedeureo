@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #f6f3ec;
-  --bg-surface: #fdfbf7;
-  --bg-subtle: #ede8dc;
-  --ink-primary: #181816;
-  --ink-secondary: #57534a;
-  --ink-muted: #787368;
-  --line-hair: #d7d0c2;
-  --line-strong: #9f9788;
-  --accent-danger: #c63b29;
-  --accent-danger-bg: #faecea;
-  --accent-caution: #a86812;
-  --accent-caution-bg: #f8f0df;
-  --accent-safe: #1c6b48;
-  --accent-safe-bg: #e7f3ec;
+  --bg-app: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-subtle: #f2f4f6;
+  --ink-primary: #191f28;
+  --ink-secondary: #4e5968;
+  --ink-muted: #8b95a1;
+  --line-subtle: #e5e8eb;
+  --accent-danger: #f04452;
+  --accent-danger-bg: #fff0f1;
+  --accent-caution: #d97706;
+  --accent-caution-bg: #fef7e6;
+  --accent-safe: #03a66d;
+  --accent-safe-bg: #e8f7f1;
 }
 
 * {
@@ -25,9 +24,9 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-paper);
+  background-color: var(--bg-app);
   color: var(--ink-primary);
-  font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -36,14 +35,34 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural drafting grid on hero section only */
-.drafting-grid {
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 22, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 22, 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Custom sleek range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e5e8eb;
+  outline: none;
 }
 
-input[type="range"] {
-  accent-color: #181816;
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #191f28;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(25, 31, 40, 0.22);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #191f28;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(25, 31, 40, 0.22);
+  cursor: pointer;
 }

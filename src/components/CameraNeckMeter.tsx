@@ -61,7 +61,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const startCamera = useCallback(async () => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setStatus("nocam");
-      setErrorDetail("이 브라우저에서는 카메라 API를 사용할 수 없습니다. 아래 각도 슬라이더로 바로 계산할 수 있습니다.");
+      setErrorDetail("이 브라우저에서는 카메라를 열 수 없습니다. 아래 슬라이더로 바로 맞춰 보세요.");
       return;
     }
 
@@ -126,8 +126,6 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           const result = lm.detectForVideo(v, now);
           const mat = result.facialTransformationMatrixes?.[0]?.data;
           if (mat && mat.length >= 11) {
-            // Column-major 4x4 rotation matrix: pitch (tilting chin down increases negative/positive depending on sign)
-            // mat[6] = sin(pitch), mat[10] = cos(pitch) -> downward nod yields negative pitch in OpenGL right-handed coords
             const pitchRad = Math.atan2(-mat[6], mat[10]);
             const pitchDeg = (pitchRad * 180) / Math.PI;
             rawPitchRef.current = pitchDeg;
@@ -136,7 +134,6 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
               baselinePitchRef.current = pitchDeg;
             }
 
-            // Downward tilt relative to neutral baseline
             const deltaDown = Math.max(0, Math.min(60, Math.abs(pitchDeg - baselinePitchRef.current)));
             smoothAngleRef.current = smoothAngleRef.current * 0.78 + deltaDown * 0.22;
 
@@ -145,9 +142,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
               onAngleChange(Math.round(smoothAngleRef.current), true);
             }
           }
-        } catch {
-          // Ignore transient single-frame detection errors
-        }
+        } catch {}
 
         rafRef.current = requestAnimationFrame(loop);
       };
@@ -160,13 +155,13 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
       const name = err instanceof Error ? err.name : "";
       if (name === "NotAllowedError" || name === "PermissionDeniedError") {
         setStatus("denied");
-        setErrorDetail("카메라 권한이 거부되었습니다. 권한을 허용하거나 아래 슬라이더로 내 목 각도를 바로 맞춰 보세요.");
+        setErrorDetail("카메라 권한이 꺼져 있습니다. 아래 슬라이더로 바로 계산할 수 있습니다.");
       } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
         setStatus("nocam");
-        setErrorDetail("연결된 전면 카메라를 찾지 못했습니다. 아래 슬라이더로 지금 고개 각도를 직접 맞춰 보세요.");
+        setErrorDetail("카메라가 없는 기기입니다. 아래 슬라이더로 지금 내 고개 각도를 직접 맞춰 보세요.");
       } else {
         setStatus("error");
-        setErrorDetail("카메라 측정 모델을 불러오지 못했습니다. 네트워크 상태를 확인하거나 아래 슬라이더로 바로 사용해 보세요.");
+        setErrorDetail("카메라 측정 모델을 불러오지 못했습니다. 아래 슬라이더로 바로 사용해 보세요.");
       }
     }
   }, [onAngleChange, stopCamera]);
@@ -179,57 +174,57 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   }, [onAngleChange]);
 
   return (
-    <div className="space-y-3">
-      {/* Camera controls */}
-      <div className="flex flex-wrap items-center gap-2">
-        {status !== "running" ? (
-          <button
-            type="button"
-            onClick={startCamera}
-            disabled={status === "loading"}
-            className="min-h-[44px] px-4 py-2.5 bg-[#181816] text-[#fdfbf7] text-sm font-semibold tracking-tight hover:bg-[#302f2b] disabled:opacity-60 transition-colors cursor-pointer"
-          >
-            {status === "loading" ? "측정 준비 중…" : "전면 카메라로 내 목 각도 재기"}
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={calibrateZero}
-              className="min-h-[44px] px-4 py-2.5 bg-[#1c6b48] text-[#fdfbf7] text-sm font-semibold tracking-tight hover:bg-[#165539] transition-colors cursor-pointer"
-            >
-              {isCalibrated ? "정면 0° 다시 맞추기" : "정면 보고 0° 기준 잡기"}
-            </button>
-            <button
-              type="button"
-              onClick={stopCamera}
-              className="min-h-[44px] px-3.5 py-2.5 border border-[#9f9788] text-[#181816] text-sm font-medium hover:bg-[#ede8dc] transition-colors cursor-pointer"
-            >
-              카메라 끄기
-            </button>
-          </>
-        )}
+    <div className="space-y-4">
+      {/* Live video preview */}
+      <div className={status === "running" ? "relative rounded-2xl overflow-hidden bg-[#191f28]" : "hidden"}>
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          className="w-full max-h-[210px] object-cover -scale-x-100 block"
+        />
+        <div className="absolute top-3 left-3 rounded-full bg-[#191f28]/80 text-white px-3 py-1 text-xs font-medium tabular-nums">
+          실시간 {angleDeg}° {isCalibrated ? "· 기준 고정" : "· 정면 보고 기준 잡기"}
+        </div>
       </div>
 
-      {/* Privacy & status notices */}
-      <p className="text-xs text-[#57534a] leading-relaxed">
-        카메라 영상은 서버로 보내지 않고 브라우저 안에서만 각도를 계산합니다.
-      </p>
+      {/* Primary CTA */}
+      {status !== "running" ? (
+        <button
+          type="button"
+          onClick={startCamera}
+          disabled={status === "loading"}
+          className="w-full min-h-[52px] rounded-2xl bg-[#191f28] text-white text-[15px] font-semibold tracking-tight hover:bg-[#333d4b] disabled:opacity-60 transition-colors cursor-pointer"
+        >
+          {status === "loading" ? "카메라 측정 준비 중…" : "전면 카메라로 내 목 각도 재기"}
+        </button>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={calibrateZero}
+            className="min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-semibold hover:bg-[#028c5c] transition-colors cursor-pointer"
+          >
+            {isCalibrated ? "0° 다시 맞추기" : "정면 0° 기준 잡기"}
+          </button>
+          <button
+            type="button"
+            onClick={stopCamera}
+            className="min-h-[48px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] transition-colors cursor-pointer"
+          >
+            카메라 끄기
+          </button>
+        </div>
+      )}
 
       {slowNotice && status === "loading" && (
-        <div
-          role="status"
-          className="border border-[#a86812] bg-[#f8f0df] px-3 py-2 text-xs text-[#57534a]"
-        >
+        <div role="status" className="rounded-xl bg-[#fef7e6] text-[#92400e] px-3.5 py-2.5 text-xs leading-relaxed">
           연결이 느려 얼굴 각도 측정 모델을 불러오는 중입니다. 기다리는 동안 아래 슬라이더로 먼저 계산할 수 있습니다.
         </div>
       )}
 
       {(status === "denied" || status === "nocam" || status === "error") && (
-        <div
-          role="alert"
-          className="border border-[#c63b29] bg-[#faecea] px-3 py-2.5 text-xs text-[#181816] leading-relaxed"
-        >
+        <div role="alert" className="rounded-xl bg-[#fff0f1] text-[#c81e2b] px-3.5 py-2.5 text-xs leading-relaxed">
           {errorDetail ||
             (status === "nocam"
               ? "카메라가 없는 기기입니다. 아래 슬라이더로 지금 내 고개 각도를 직접 맞춰 보세요."
@@ -237,26 +232,13 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
         </div>
       )}
 
-      {/* Video preview (always mounted in DOM for ref, visible when running) */}
-      <div className={status === "running" ? "relative border border-[#181816] bg-[#181816] overflow-hidden" : "hidden"}>
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className="w-full max-h-[220px] object-cover -scale-x-100 block"
-        />
-        <div className="absolute top-2 left-2 bg-[#181816]/85 text-[#fdfbf7] px-2.5 py-1 text-xs tabular-nums">
-          실시간 측정 {angleDeg}° {isCalibrated ? "(기준 고정됨)" : "— 정면 보고 기준 잡기 권장"}
-        </div>
-      </div>
-
-      {/* Always-available manual slider */}
-      <div className="pt-2 border-t border-[#d7d0c2]">
-        <div className="flex items-center justify-between text-xs text-[#57534a] mb-1.5">
-          <label htmlFor="angle-slider" className="font-medium text-[#181816]">
-            {status === "running" ? "또는 각도 직접 밀어 보기" : "카메라 없이 지금 내 목 각도 밀어 보기"}
+      {/* Clean tactile slider */}
+      <div className="space-y-2 pt-1">
+        <div className="flex items-center justify-between text-xs">
+          <label htmlFor="angle-slider" className="font-medium text-[#4e5968]">
+            직접 각도 맞춰 보기
           </label>
-          <span className="tabular-nums font-semibold text-[#181816]">{angleDeg}°</span>
+          <span className="tabular-nums font-semibold text-[#191f28]">{angleDeg}°</span>
         </div>
         <input
           id="angle-slider"
@@ -266,16 +248,20 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           step={1}
           value={angleDeg}
           onChange={(e) => onAngleChange(Number(e.target.value), false)}
-          className="w-full h-2 cursor-pointer"
+          className="w-full"
         />
-        <div className="flex justify-between text-[11px] text-[#787368] tabular-nums mt-1">
-          <span>0° 정면 (4.5kg)</span>
-          <span>15° (12.2kg)</span>
-          <span>30° (18.1kg)</span>
-          <span>45° (22.2kg)</span>
-          <span>60° (27.2kg)</span>
+        <div className="flex justify-between text-[11px] text-[#8b95a1] tabular-nums">
+          <span>0° 정면</span>
+          <span>15°</span>
+          <span>30° 거북목</span>
+          <span>45°</span>
+          <span>60°</span>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#8b95a1] text-center">
+        카메라 영상은 서버로 보내지 않고 기기 안에서만 계산합니다.
+      </p>
     </div>
   );
 }

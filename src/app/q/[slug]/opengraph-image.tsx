@@ -19,27 +19,26 @@ export default async function QuestionOgImage({ params }: { params: Promise<{ sl
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f6f3ec",
-          color: "#181816",
-          padding: "56px 64px",
-          border: "12px solid #181816",
+          backgroundColor: "#ffffff",
+          color: "#191f28",
+          padding: "60px 68px",
           fontFamily: fontData ? "IBMPlexSansKR" : "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 24, color: "#57534a" }}>
+        <div style={{ display: "flex", fontSize: 24, color: "#8b95a1" }}>
           {`고개 들어 · GenRank.com 질문 분석 (${q?.latestWeek ?? ""})`}
         </div>
         <div style={{ display: "flex", fontSize: 48, fontWeight: 700, lineHeight: 1.24 }}>
           {q?.text ?? "AI 답변 목 각도 점검"}
         </div>
-        <div style={{ display: "flex", gap: 20, fontSize: 25, fontWeight: 700 }}>
-          <div style={{ display: "flex", padding: "12px 20px", border: "2px solid #181816", background: "#fdfbf7" }}>
+        <div style={{ display: "flex", gap: 16, fontSize: 25, fontWeight: 700 }}>
+          <div style={{ display: "flex", padding: "14px 24px", borderRadius: 18, background: "#f2f4f6" }}>
             {`답변 ${q?.stats.totalAnswers ?? 0}편`}
           </div>
-          <div style={{ display: "flex", padding: "12px 20px", border: "2px solid #c63b29", color: "#c63b29", background: "#faecea" }}>
+          <div style={{ display: "flex", padding: "14px 24px", borderRadius: 18, color: "#f04452", background: "#fff0f1" }}>
             {`책상 높이 ${q?.stats.mentionsDeskHeight ?? 0}편`}
           </div>
-          <div style={{ display: "flex", padding: "12px 20px", border: "2px solid #1c6b48", color: "#1c6b48", background: "#e7f3ec" }}>
+          <div style={{ display: "flex", padding: "14px 24px", borderRadius: 18, color: "#03a66d", background: "#e8f7f1" }}>
             {`눈높이 ${q?.stats.mentionsEyeLevel ?? 0}편`}
           </div>
         </div>
