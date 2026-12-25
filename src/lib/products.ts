@@ -1,6 +1,6 @@
 import { findEntityStats } from "./genrank-data";
 
-export type ProductCategory = "monitor-arm" | "book-stand" | "monitor" | "chair";
+export type ProductCategory = "monitor-arm" | "monitor-riser" | "book-stand" | "monitor" | "chair";
 
 export interface CuratedProduct {
   slug: string;
@@ -145,6 +145,65 @@ export const CURATED_PRODUCTS: CuratedProduct[] = [
     durabilityNote: "10년 보증·10,000회 테스트. 초기 비용은 높지만 10년 쓰면 연 1.8만 원으로 내구 최강.",
     ergonomicsNote: "33cm 수직 이동 범위로 앉은키가 큰 사용자도 눈높이 0° 맞춤에 여유.",
     searchQuery: "에르고트론 LX 모니터암",
+  },
+
+  // === 모니터 받침대 (desk-accessories-offer-value-money-ko) ===
+  {
+    slug: "ikea-sigfinn",
+    name: "이케아 SIGFINN 모니터 받침대",
+    brand: "이케아",
+    category: "monitor-riser",
+    categoryLabel: "모니터 받침대",
+    questionSlug: "desk-accessories-offer-value-money-ko",
+    genrankEntitySlug: "sigfinn",
+    priceKrw: 29900,
+    maxLiftCm: 8,
+    minLoadKg: 0.5,
+    maxLoadKg: 10,
+    supportedInches: [14, 27],
+    springType: "고정형 대나무 원목",
+    warrantyYears: 1,
+    durabilityNote: "최대 10kg 지지. 24~27인치 모니터·노트북에 안정적이며 클램프 설치가 안 되는 책상에 유리.",
+    ergonomicsNote: "고정 +8cm 상승. 27인치 기본 스탠드 보강용으로 좋지만, +15cm 이상 필요한 14인치 노트북엔 부족할 수 있음.",
+    searchQuery: "이케아 SIGFINN 모니터 받침대",
+  },
+  {
+    slug: "ikea-elloven",
+    name: "이케아 ELLOVEN 모니터 받침대",
+    brand: "이케아",
+    category: "monitor-riser",
+    categoryLabel: "모니터 받침대",
+    questionSlug: "desk-accessories-offer-value-money-ko",
+    genrankEntitySlug: "이케아",
+    priceKrw: 39900,
+    maxLiftCm: 10,
+    minLoadKg: 0.5,
+    maxLoadKg: 20,
+    supportedInches: [14, 32],
+    springType: "스틸 프레임 + 수납 서랍",
+    warrantyYears: 1,
+    durabilityNote: "최대 20kg 고하중 스틸 구조. 32인치 무거운 모니터도 처짐 없이 오래 사용 가능.",
+    ergonomicsNote: "+10cm 상승 + 하단 키보드 수납. 벽에 붙은 책상이나 유리 상판 등 모니터암 설치가 불가한 환경에 최적.",
+    searchQuery: "이케아 ELLOVEN 모니터 받침대",
+  },
+  {
+    slug: "daiso-monitor-riser",
+    name: "다이소 모니터 받침대",
+    brand: "다이소",
+    category: "monitor-riser",
+    categoryLabel: "모니터 받침대",
+    questionSlug: "desk-accessories-offer-value-money-ko",
+    genrankEntitySlug: "다이소",
+    priceKrw: 5000,
+    maxLiftCm: 8,
+    minLoadKg: 0.5,
+    maxLoadKg: 10,
+    supportedInches: [14, 27],
+    springType: "고정형 경량 스탠드",
+    warrantyYears: 1,
+    durabilityNote: "5천 원대 압도적 가성비 입문용. 단, 32인치 이상 무거운 모니터는 휨·하중 초과 주의.",
+    ergonomicsNote: "+8cm 고정 상승으로 24~27인치 가성비 모니터의 기본 높이를 부담 없이 보강.",
+    searchQuery: "다이소 모니터 받침대",
   },
 
   // === 독서대 / 노트북 겸용 거치대 (office-desk-best-general-2) ===

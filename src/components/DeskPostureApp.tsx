@@ -7,6 +7,7 @@ import {
   type ScreenDeviceId,
   calcCervicalLoadKg,
   calcRequiredLiftCm,
+  estimateNeckAngleFromDesk,
   evaluateLoadDurability,
   formatKrw,
   getPostureSeverity,
@@ -76,6 +77,7 @@ const DESK_PRESETS: Array<{
 
 const CATEGORY_TABS: Array<{ id: ProductCategory; label: string }> = [
   { id: "monitor-arm", label: "모니터암" },
+  { id: "monitor-riser", label: "받침대" },
   { id: "book-stand", label: "독서대" },
   { id: "monitor", label: "모니터" },
   { id: "chair", label: "의자" },
@@ -88,11 +90,11 @@ interface DeskPostureAppProps {
 }
 
 export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppProps) {
-  const [angleDeg, setAngleDeg] = useState<number>(28);
+  const [angleDeg, setAngleDeg] = useState<number>(22);
+  const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
   const [userHeightCm, setUserHeightCm] = useState<number>(172);
   const [deviceId, setDeviceId] = useState<ScreenDeviceId>("monitor-27");
-  const [deskExpanded, setDeskExpanded] = useState<boolean>(false);
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("monitor-arm");
   const [sortMode, setSortMode] = useState<SortMode>("value");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
@@ -127,8 +129,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     [angleDeg, device, userHeightCm, deskHeightCm],
   );
 
+  const syncEstimatedAngle = (nextDeviceId: ScreenDeviceId, nextUserH: number, nextDeskH: number) => {
+    if (!angleManuallySet) {
+      const est = estimateNeckAngleFromDesk(getScreenDevice(nextDeviceId), nextUserH, nextDeskH);
+      setAngleDeg(est);
+    }
+  };
+
   const handleDeviceChange = (id: ScreenDeviceId) => {
     setDeviceId(id);
+    syncEstimatedAngle(id, userHeightCm, deskHeightCm);
     const next = getScreenDevice(id);
     if (next.kind === "laptop" && activeCategory === "monitor-arm") {
       setActiveCategory("book-stand");
@@ -399,12 +409,116 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
       )}
 
-      {/* CARD 1: Hero Posture Meter */}
+      {/* STEP 1: Desk & Screen Setup FIRST */}
+      <section aria-labelledby="setup-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
+            <h2 id="setup-heading" className="text-base font-bold text-[#191f28] tracking-tight">
+              내 책상 세팅 먼저 알려 주세요
+            </h2>
+          </div>
+          <span className="text-xs text-[#8b95a1] tabular-nums">
+            {device.shortLabel} · {device.typicalWeightKg}kg
+          </span>
+        </div>
+
+        {/* 1-tap presets */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {DESK_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => {
+                setDeviceId(preset.deviceId);
+                setDeskHeightCm(preset.deskHeightCm);
+                setAngleDeg(preset.angleDeg);
+                setAngleManuallySet(false);
+                setActiveCategory(preset.category);
+              }}
+              className="min-h-[34px] px-3 py-1 rounded-full bg-[#f2f4f6] text-xs font-medium text-[#4e5968] hover:bg-[#e5e8eb] hover:text-[#191f28] transition-colors cursor-pointer"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Screen size selector */}
+        <div className="space-y-1.5">
+          <div className="text-xs font-medium text-[#4e5968]">쓰는 화면 크기</div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {SCREEN_DEVICES.map((d) => {
+              const active = d.id === deviceId;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => handleDeviceChange(d.id)}
+                  className={`min-h-[44px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#191f28] text-white"
+                      : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
+                  }`}
+                >
+                  {d.inches}&quot;
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desk height & User height sliders */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-xs">
+              <label htmlFor="desk-height" className="font-medium text-[#4e5968]">책상 높이</label>
+              <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
+            </div>
+            <input
+              id="desk-height"
+              type="range"
+              min={65}
+              max={82}
+              step={1}
+              value={deskHeightCm}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setDeskHeightCm(v);
+                syncEstimatedAngle(deviceId, userHeightCm, v);
+              }}
+              className="w-full"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-xs">
+              <label htmlFor="user-height" className="font-medium text-[#4e5968]">내 키</label>
+              <span className="font-bold tabular-nums text-[#191f28]">{userHeightCm}cm</span>
+            </div>
+            <input
+              id="user-height"
+              type="range"
+              min={150}
+              max={195}
+              step={1}
+              value={userHeightCm}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setUserHeightCm(v);
+                syncEstimatedAngle(deviceId, v, deskHeightCm);
+              }}
+              className="w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* STEP 2: Neck Angle Measurement */}
       <section aria-labelledby="measure-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
+            <span className="text-[11px] font-bold text-[#03a66d]">STEP 2</span>
             <h2 id="measure-heading" className="text-xs font-semibold text-[#8b95a1]">
-              지금 내 목 상태
+              {angleManuallySet ? "측정된 내 목 상태" : "내 책상 기준 예상 목 상태"}
             </h2>
             <div className="mt-1 flex items-baseline gap-2.5">
               <span className={`text-5xl font-extrabold tracking-tight tabular-nums ${angleColor}`}>
@@ -442,112 +556,18 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         {/* Camera button + slider */}
         <CameraNeckMeter
           angleDeg={angleDeg}
-          onAngleChange={(deg) => setAngleDeg(deg)}
+          onAngleChange={(deg) => {
+            setAngleDeg(deg);
+            setAngleManuallySet(true);
+          }}
           demoMode={demoMode}
         />
-
-        {/* Quick 1-tap situation presets */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#f2f4f6]">
-          <span className="text-[11px] font-medium text-[#8b95a1] mr-1">상황 예시</span>
-          {DESK_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => {
-                setDeviceId(preset.deviceId);
-                setDeskHeightCm(preset.deskHeightCm);
-                setAngleDeg(preset.angleDeg);
-                setActiveCategory(preset.category);
-              }}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-[#f2f4f6] text-xs font-medium text-[#4e5968] hover:bg-[#e5e8eb] hover:text-[#191f28] transition-colors cursor-pointer"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
       </section>
 
-      {/* CARD 2: Compact Desk & Screen Setup */}
-      <section aria-label="내 책상 조건" className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold text-[#191f28]">쓰는 화면 크기</span>
-          <span className="text-xs text-[#8b95a1] tabular-nums">무게 약 {device.typicalWeightKg}kg</span>
-        </div>
-
-        <div className="grid grid-cols-5 gap-1.5">
-          {SCREEN_DEVICES.map((d) => {
-            const active = d.id === deviceId;
-            return (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => handleDeviceChange(d.id)}
-                className={`min-h-[44px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#191f28] text-white"
-                    : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
-                }`}
-              >
-                {d.inches}&quot;
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Progressive disclosure for desk height & user height */}
-        <button
-          type="button"
-          onClick={() => setDeskExpanded((v) => !v)}
-          className="w-full min-h-[44px] rounded-2xl bg-[#f8f9fb] px-4 py-2.5 flex items-center justify-between text-xs text-[#4e5968] hover:bg-[#f2f4f6] transition-colors cursor-pointer"
-        >
-          <span>
-            책상 높이 <strong className="text-[#191f28] tabular-nums">{deskHeightCm}cm</strong> · 내 키{" "}
-            <strong className="text-[#191f28] tabular-nums">{userHeightCm}cm</strong>
-          </span>
-          <span className="font-semibold text-[#191f28]">{deskExpanded ? "접기" : "조절하기"}</span>
-        </button>
-
-        {deskExpanded && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <label htmlFor="desk-height" className="font-medium text-[#4e5968]">책상 높이</label>
-                <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
-              </div>
-              <input
-                id="desk-height"
-                type="range"
-                min={65}
-                max={82}
-                step={1}
-                value={deskHeightCm}
-                onChange={(e) => setDeskHeightCm(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <label htmlFor="user-height" className="font-medium text-[#4e5968]">내 키</label>
-                <span className="font-bold tabular-nums text-[#191f28]">{userHeightCm}cm</span>
-              </div>
-              <input
-                id="user-height"
-                type="range"
-                min={150}
-                max={195}
-                step={1}
-                value={userHeightCm}
-                onChange={(e) => setUserHeightCm(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* CARD 3: AI Recommended Products Filtered by Desk + Durability + Cost */}
+      {/* STEP 3: AI Recommended Products Filtered by Desk + Durability + Cost */}
       <section aria-labelledby="recommend-heading" className="space-y-3.5 pt-2">
         <div className="px-1">
+          <span className="text-[11px] font-bold text-[#03a66d]">STEP 3</span>
           <h2 id="recommend-heading" className="text-lg font-bold tracking-tight text-[#191f28]">
             내 책상에 맞는 AI 추천 제품
           </h2>
@@ -556,8 +576,8 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </p>
         </div>
 
-        {/* Clean segmented category bar */}
-        <div className="rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-4 gap-1" role="tablist" aria-label="제품군 선택">
+        {/* Clean segmented category bar (5 tabs including 모니터 받침대) */}
+        <div className="rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-5 gap-1" role="tablist" aria-label="제품군 선택">
           {CATEGORY_TABS.map((tab) => {
             const active = tab.id === activeCategory;
             return (

@@ -34,6 +34,12 @@ const TARGET_QUESTIONS = [
     categoryKey: "products-office-desk",
   },
   {
+    slug: "desk-accessories-offer-value-money-ko",
+    category: "monitor-riser",
+    categoryLabel: "모니터 받침대·정리",
+    categoryKey: "products-office-desk",
+  },
+  {
     slug: "electronics-tvs-best-general-3",
     category: "monitor",
     categoryLabel: "사무용 모니터",

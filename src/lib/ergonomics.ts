@@ -129,6 +129,20 @@ export function calcTargetEyeHeightAboveDesk(userHeightCm: number, deskHeightCm:
 }
 
 /**
+ * Estimates initial neck tilt angle (deg) from desk height, user height, and screen device.
+ */
+export function estimateNeckAngleFromDesk(
+  device: ScreenDeviceSpec,
+  userHeightCm: number,
+  deskHeightCm: number,
+): number {
+  const eyeAboveDesk = calcTargetEyeHeightAboveDesk(userHeightCm, deskHeightCm);
+  const dropCm = Math.max(0, eyeAboveDesk - device.defaultTopHeightCm);
+  const rad = Math.atan(dropCm / device.viewingDistanceCm);
+  return Math.max(5, Math.min(55, Math.round((rad * 180) / Math.PI) + 5));
+}
+
+/**
  * Calculates required screen lift (cm) to bring the user's gaze to a neutral ~5 deg angle.
  */
 export function calcRequiredLiftCm(params: {

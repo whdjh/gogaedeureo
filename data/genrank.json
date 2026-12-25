@@ -13,9 +13,9 @@
     "2026-10-25"
   ],
   "summary": {
-    "questionCount": 6,
+    "questionCount": 7,
     "weeksCount": 9,
-    "totalAnswers": 394,
+    "totalAnswers": 397,
     "mentionsEyeLevel": 58,
     "mentionsExactAngleNum": 45,
     "mentionsDeskHeight": 13,
@@ -780,6 +780,208 @@
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": true,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": false,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        }
+      ]
+    },
+    {
+      "slug": "desk-accessories-offer-value-money-ko",
+      "text": "가성비 좋은 데스크 정리용품은?",
+      "category": "monitor-riser",
+      "categoryLabel": "모니터 받침대·정리",
+      "categoryKey": "products-office-desk",
+      "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/desk-accessories-offer-value-money-ko",
+      "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-office-desk",
+      "latestWeek": "2026-09-27",
+      "stats": {
+        "weeksCollected": 1,
+        "totalAnswers": 3,
+        "mentionsEyeLevel": 0,
+        "mentionsExactAngleNum": 0,
+        "mentionsDeskHeight": 0,
+        "mentionsHeightCm": 0,
+        "mentionsLoadMargin": 0,
+        "mentionsWarranty": 0
+      },
+      "weeklyStats": [
+        {
+          "weekStart": "2026-09-27",
+          "answers": 3,
+          "eyeLevel": 0,
+          "exactAngle": 0,
+          "deskHeight": 0
+        }
+      ],
+      "topEntities": [
+        {
+          "id": "482b4141-201f-4304-850e-e4f6bdf3ae72",
+          "slug": "다이소",
+          "name": "다이소",
+          "mentions": 3,
+          "latestMentions": 3,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Sonnet 5",
+            "Gemini 3.7 Flash",
+            "GPT-5.6 Luna"
+          ]
+        },
+        {
+          "id": "19183c7d-6ad6-4429-8d5f-ffd227b496bb",
+          "slug": "이케아",
+          "name": "이케아",
+          "mentions": 2,
+          "latestMentions": 2,
+          "bestRank": 2,
+          "modelsLatest": [
+            "Claude Sonnet 5",
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "a312e8a9-4880-4b92-a68d-1a26cd068ac4",
+          "slug": "쿠팡",
+          "name": "쿠팡",
+          "mentions": 2,
+          "latestMentions": 2,
+          "bestRank": 3,
+          "modelsLatest": [
+            "Claude Sonnet 5",
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "56f43fa5-ebc4-4499-99c2-15cd70b98839",
+          "slug": "알리익스프레스",
+          "name": "알리익스프레스",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 5,
+          "modelsLatest": [
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "3f445e01-bacc-4514-81a4-bd21d673ca04",
+          "slug": "sigfinn",
+          "name": "SIGFINN",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 12,
+          "modelsLatest": [
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "5b3db020-26a4-4142-a032-ba153cffdb76",
+          "slug": "nb-f80",
+          "name": "NB F80",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 13,
+          "modelsLatest": [
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "7d207fbb-e9c1-4157-8288-421ef582e1bf",
+          "slug": "네이버-쇼핑",
+          "name": "네이버 쇼핑",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 15,
+          "modelsLatest": [
+            "Claude Sonnet 5"
+          ]
+        },
+        {
+          "id": "2d6d1997-7247-4093-9168-ef820534ab55",
+          "slug": "이케아-스코디스-타공판",
+          "name": "이케아 스코디스 타공판",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 22,
+          "modelsLatest": [
+            "Gemini 3.7 Flash"
+          ]
+        },
+        {
+          "id": "88a7a2a6-35f3-4f3e-9c58-29c68868a9c8",
+          "slug": "뫼일리그-möjlighet-헤드폰-태블릿-스탠드",
+          "name": "뫼일리그 (MÖJLIGHET) 헤드폰/태블릿 스탠드",
+          "mentions": 1,
+          "latestMentions": 1,
+          "bestRank": 23,
+          "modelsLatest": [
+            "Gemini 3.7 Flash"
+          ]
+        }
+      ],
+      "latestResponses": [
+        {
+          "modelId": "anthropic/claude-sonnet-5",
+          "modelName": "Claude Sonnet 5",
+          "measuredAt": "2026-10-01T08:08:02.384+00:00",
+          "weekStart": "2026-09-27",
+          "excerpt": "가성비 좋은 데스크 정리용품을 고를 때 참고할만한 카테고리와 팁을 정리해드릴게요.  1. 기본 정리함류 - 연필꽂이/소품함: 플라스틱이나 아크릴 소재의 기본형 제품이 가격 대비 만족도가 높습니다 - 다이소/이케아 정…",
+          "entityCount": 4,
+          "topEntities": [
+            "다이소",
+            "이케아",
+            "쿠팡",
+            "네이버 쇼핑"
+          ],
+          "flags": {
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": false,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        },
+        {
+          "modelId": "google/gemini-3.7-flash",
+          "modelName": "Gemini 3.7 Flash",
+          "measuredAt": "2026-10-01T08:08:05.528+00:00",
+          "weekStart": "2026-09-27",
+          "excerpt": "책상을 깔끔하게 정리하면서도 부담 없는 가격으로 구매할 수 있는 가성비 최고의 데스크 테리어/정리용품을 카테고리별로 추천해 드립니다. 주로 다이소, 이케아, 쿠팡 등에서 1만 원 안팎으로 쉽게 구할 수 있는 아이템들…",
+          "entityCount": 8,
+          "topEntities": [
+            "다이소",
+            "이케아",
+            "쿠팡",
+            "알리익스프레스"
+          ],
+          "flags": {
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": false,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        },
+        {
+          "modelId": "openai/gpt-5.6-luna",
+          "modelName": "GPT-5.6 Luna",
+          "measuredAt": "2026-10-01T08:07:59.04+00:00",
+          "weekStart": "2026-09-27",
+          "excerpt": "가성비만 보면 다이소에서 기본 정리용품을 사고, 꼭 필요한 것만 온라인 제품으로 보강하는 조합이 좋습니다. 다이소에는 수납·정리용품과 디지털 액세서리 카테고리가 있고, 매장별 재고가 달라 방문 전 재고 확인이 유용합…",
+          "entityCount": 1,
+          "topEntities": [
+            "다이소"
+          ],
+          "flags": {
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": false,

@@ -24,8 +24,8 @@ async function test(name, fn) {
 
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "genrank.json"), "utf-8"));
 
-await test("GenRank snapshot has 6 questions, valid latestWeek, and multi-week data", () => {
-  assert.equal(data.questions.length, 6);
+await test("GenRank snapshot has 7 questions, valid latestWeek, and multi-week data", () => {
+  assert.equal(data.questions.length, 7);
   assert.match(data.latestWeek, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(data.weeks.length >= 4, `Expected >=4 weeks, got ${data.weeks.length}`);
   assert.ok(data.summary.totalAnswers >= 100, `Expected >=100 real answers, got ${data.summary.totalAnswers}`);
