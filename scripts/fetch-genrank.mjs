@@ -183,6 +183,13 @@ async function main() {
         console.warn(`  Skip ${qMeta.slug} @ ${wk}: ${err.message}`);
         continue;
       }
+      const okCheck = (res.responses || []).filter((r) => r.status === "ok" && r.response_text);
+      if (okCheck.length === 0 && i === 0) {
+        // Fallback: question may not be in the latest weekly panel; fetch its latest available week once
+        try {
+          res = await apiGet(`/questions/${qMeta.slug}/results?language=ko`);
+        } catch {}
+      }
       if (i === 0) latestData = res;
 
       const modelNames = new Map((res.models || []).map((m) => [m.model_id, m.name]));

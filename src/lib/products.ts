@@ -1,4 +1,4 @@
-import { findEntityStats } from "./genrank-data";
+import { findEntityStats, getQuestionBySlug } from "./genrank-data";
 
 export type ProductCategory = "monitor-arm" | "monitor-riser" | "book-stand" | "monitor" | "chair";
 
@@ -427,12 +427,15 @@ export function getProductsWithGenRank(category?: ProductCategory) {
   const list = category ? CURATED_PRODUCTS.filter((p) => p.category === category) : CURATED_PRODUCTS;
   return list.map((p) => {
     const ent = findEntityStats(p.questionSlug, p.genrankEntitySlug);
+    const q = getQuestionBySlug(p.questionSlug);
     return {
       ...p,
       genrankMentions4w: ent?.mentions ?? 0,
       genrankLatestMentions: ent?.latestMentions ?? 0,
       genrankBestRank: ent?.bestRank ?? null,
       genrankModelsLatest: ent?.modelsLatest ?? [],
+      genrankWeeksCollected: q?.stats.weeksCollected ?? 1,
+      genrankLatestWeek: q?.latestWeek ?? "",
       genrankEntityUrl: ent?.slug
         ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(ent.slug)}`
         : `https://www.genrank.com/ko-kr/q/${p.questionSlug}`,

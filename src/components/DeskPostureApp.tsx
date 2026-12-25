@@ -41,6 +41,8 @@ export interface EnrichedProduct {
   genrankLatestMentions: number;
   genrankBestRank: number | null;
   genrankModelsLatest: string[];
+  genrankWeeksCollected: number;
+  genrankLatestWeek: string;
   genrankEntityUrl: string;
   genrankQuestionUrl: string;
 }
@@ -355,53 +357,55 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     ctx.fillRect(80, 80, 920, 920);
 
     ctx.fillStyle = "#4e5968";
-    ctx.font = "600 28px sans-serif";
-    ctx.fillText("고개 들어", 130, 155);
-    ctx.fillText(`${formatWeekKo(snapshot.latestWeek)}`, 680, 155);
+    ctx.font = "600 28px 'Pretendard Variable', sans-serif";
+    ctx.fillText("고개 들어", 130, 155, 480);
+    ctx.fillText(`${formatWeekKo(snapshot.latestWeek)}`, 640, 155, 310);
 
     const color = severity.level === "danger" ? "#f04452" : severity.level === "caution" ? "#d97706" : "#03a66d";
     ctx.fillStyle = "#191f28";
-    ctx.font = "700 38px sans-serif";
-    ctx.fillText(`책상 ${deskHeightCm}cm · ${device.label}`, 130, 248);
+    ctx.font = "700 38px 'Pretendard Variable', sans-serif";
+    ctx.fillText(`책상 ${deskHeightCm}cm · ${device.label}`, 130, 248, 820);
 
     ctx.fillStyle = color;
-    ctx.font = "800 136px sans-serif";
-    ctx.fillText(`${angleDeg}°`, 130, 405);
+    ctx.font = "800 136px 'Pretendard Variable', sans-serif";
+    ctx.fillText(`${angleDeg}°`, 130, 405, 290);
 
     ctx.fillStyle = "#191f28";
-    ctx.font = "800 84px sans-serif";
-    ctx.fillText(`${loadKg}kg`, 440, 385);
+    ctx.font = "800 84px 'Pretendard Variable', sans-serif";
+    ctx.fillText(`${loadKg}kg`, 440, 385, 480);
 
     ctx.fillStyle = "#4e5968";
-    ctx.font = "500 28px sans-serif";
-    ctx.fillText(`2L 생수 ${lift.waterBottles2L}병 무게`, 440, 435);
+    ctx.font = "500 28px 'Pretendard Variable', sans-serif";
+    ctx.fillText(`2L 생수 ${lift.waterBottles2L}병 무게`, 440, 435, 480);
 
     ctx.fillStyle = "#f4f5f7";
     ctx.fillRect(130, 500, 820, 170);
     ctx.fillStyle = "#03a66d";
-    ctx.font = "700 34px sans-serif";
-    ctx.fillText(`눈높이까지 +${lift.neededLiftCm}cm 필요 (전공책 약 ${lift.booksToStack}권)`, 166, 568);
+    ctx.font = "700 32px 'Pretendard Variable', sans-serif";
+    ctx.fillText(`눈높이까지 +${lift.neededLiftCm}cm 필요 (전공책 약 ${lift.booksToStack}권)`, 166, 568, 750);
 
     if (selectedEval) {
       ctx.fillStyle = "#191f28";
-      ctx.font = "600 28px sans-serif";
+      ctx.font = "600 26px 'Pretendard Variable', sans-serif";
       ctx.fillText(
         `${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) → ${selectedEval.sim.afterAngleDeg}° (-${selectedEval.sim.savedKg}kg)`,
         166,
         626,
+        750,
       );
     }
 
     ctx.fillStyle = "#4e5968";
-    ctx.font = "500 26px sans-serif";
+    ctx.font = "500 25px 'Pretendard Variable', sans-serif";
     ctx.fillText(
       `최근 ${snapshot.weeks.length}주 AI 답변 ${snapshot.summary.totalAnswers}편 중 책상 높이 언급 ${snapshot.summary.mentionsDeskHeight}편`,
       130,
       780,
+      820,
     );
     ctx.fillStyle = "#8b95a1";
-    ctx.font = "500 24px sans-serif";
-    ctx.fillText("출처: GenRank.com API v2 · Hansraj (2014)", 130, 935);
+    ctx.font = "500 24px 'Pretendard Variable', sans-serif";
+    ctx.fillText("출처: GenRank.com API v2 · Hansraj (2014)", 130, 935, 820);
 
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
@@ -810,10 +814,14 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             deskHeightCm={deskHeightCm}
             deviceLabel={device.shortLabel}
             productLiftCm={selectedEval?.product.maxLiftCm ?? 0}
+            productCategory={selectedEval?.product.category}
           />
           {selectedEval && (
             <div className="rounded-2xl bg-[#e8f7f1] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#191f28] truncate">{selectedEval.product.name} 적용 시</span>
+              <span className="font-semibold text-[#191f28] truncate">
+                {selectedEval.product.name}
+                {selectedEval.product.category === "chair" ? " (좌판·자세 보정)" : " 적용 시"}
+              </span>
               <span className="font-bold text-[#03a66d] shrink-0 tabular-nums">
                 {angleDeg}° → {selectedEval.sim.afterAngleDeg}° (-{selectedEval.sim.savedKg}kg)
               </span>
@@ -906,6 +914,13 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </div>
         </div>
 
+        {/* Laptop + Monitor Arm VESA tray notice */}
+        {device.kind === "laptop" && activeCategory === "monitor-arm" && (
+          <div className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs leading-relaxed">
+            노트북은 VESA 홀이 없어 모니터암에 거치하려면 별도 <strong>노트북 트레이(약 1~2만 원, +1kg)</strong>가 필요합니다. 트레이 없이 바로 쓰려면 <strong>[독서대]</strong>나 <strong>[받침대]</strong> 탭을 권장합니다.
+          </div>
+        )}
+
         {/* Product cards */}
         {categoryProducts.length === 0 ? (
           <div className="rounded-3xl bg-white p-8 text-center space-y-1.5">
@@ -926,8 +941,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               return (
                 <article
                   key={product.slug}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedSlug(product.slug)}
-                  className={`rounded-3xl bg-white p-5 transition-all cursor-pointer ${
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedSlug(product.slug);
+                    }
+                  }}
+                  className={`rounded-3xl bg-white p-5 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#191f28] ${
                     isSelected
                       ? "ring-2 ring-[#191f28] shadow-[0_4px_14px_rgba(25,31,40,0.08)]"
                       : "border border-[#e5e8eb] hover:border-[#b0b8c1]"
@@ -938,7 +961,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     <div>
                       <h3 className="text-[16px] font-bold text-[#191f28] tracking-tight">{product.name}</h3>
                       <p className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
-                        {snapshot.weeks.length}주 AI 언급 {product.genrankMentions4w}회 · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
+                        {product.genrankWeeksCollected}주 AI 언급 {product.genrankMentions4w}회 · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
                       </p>
                     </div>
                     <div className="text-right shrink-0">

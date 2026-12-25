@@ -56,7 +56,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight">{product.name}</h1>
         <p className="text-xs text-[#4e5968]">
-          GenRank.com 최근 {snapshot.weeks.length}주 AI 언급{" "}
+          GenRank.com 최근 {product.genrankWeeksCollected}주 AI 언급{" "}
           <strong className="text-[#191f28] tabular-nums">{product.genrankMentions4w}회</strong>
           {product.genrankBestRank ? ` (최고 ${product.genrankBestRank}위)` : ""} ·{" "}
           <a

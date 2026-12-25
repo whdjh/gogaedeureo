@@ -38,6 +38,16 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const [faceLost, setFaceLost] = useState<boolean>(false);
   const [lookingUp, setLookingUp] = useState<boolean>(false);
   const [slowNotice, setSlowNotice] = useState<boolean>(false);
+  const [isInAppBrowser, setIsInAppBrowser] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined") {
+      const ua = navigator.userAgent || "";
+      if (/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(ua)) {
+        setIsInAppBrowser(true);
+      }
+    }
+  }, []);
 
   const stopCamera = useCallback(() => {
     if (rafRef.current !== null) {
@@ -251,6 +261,12 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           </li>
         </ol>
       </div>
+
+      {isInAppBrowser && status === "idle" && (
+        <div role="status" className="rounded-xl bg-[#fef7e6] text-[#92400e] px-3.5 py-2.5 text-xs leading-relaxed">
+          카카오톡·인스타그램 인앱 브라우저에서는 카메라 권한이 막힐 수 있습니다. 우측 상단 메뉴에서 Safari/Chrome으로 열거나 아래 슬라이더를 이용해 주세요.
+        </div>
+      )}
 
       {/* Live video preview with eye-level alignment guide overlay */}
       <div className={status === "running" ? "relative rounded-2xl overflow-hidden bg-[#191f28]" : "hidden"}>

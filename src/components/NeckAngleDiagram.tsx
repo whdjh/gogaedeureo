@@ -8,6 +8,7 @@ interface NeckAngleDiagramProps {
   deskHeightCm?: number;
   deviceLabel?: string;
   productLiftCm?: number;
+  productCategory?: "monitor-arm" | "monitor-riser" | "book-stand" | "monitor" | "chair";
 }
 
 export function NeckAngleDiagram({
@@ -16,6 +17,7 @@ export function NeckAngleDiagram({
   deskHeightCm = 72,
   deviceLabel = "27\" 모니터",
   productLiftCm = 0,
+  productCategory,
 }: NeckAngleDiagramProps) {
   const clamped = Math.max(0, Math.min(60, Math.round(angleDeg)));
   const loadKg = calcCervicalLoadKg(clamped);
@@ -48,7 +50,8 @@ export function NeckAngleDiagram({
   const deskY = Math.round(154 - ((deskHeightCm - 65) / (82 - 65)) * 22);
   const screenX = 258;
   const screenH = 40;
-  const liftPx = Math.min(44, Math.round(productLiftCm * 1.4));
+  const effectiveLift = productCategory === "chair" ? 0 : productLiftCm;
+  const liftPx = Math.min(44, Math.round(effectiveLift * 1.4));
   const screenBottomY = deskY - 8 - liftPx;
   const screenTopY = screenBottomY - screenH;
 
@@ -152,9 +155,44 @@ export function NeckAngleDiagram({
           {deskHeightCm}cm
         </text>
 
-        {/* Monitor arm / stand */}
-        {productLiftCm > 0 ? (
+        {/* Product-specific riser / arm / stand visual */}
+        {effectiveLift > 0 && productCategory === "monitor-riser" ? (
           <g>
+            {/* Desk riser block */}
+            <rect
+              x={screenX - 24}
+              y={deskY - Math.max(10, liftPx)}
+              width="48"
+              height={Math.max(10, liftPx)}
+              rx="3"
+              fill="#e8f7f1"
+              stroke="#03a66d"
+              strokeWidth="2"
+            />
+            <line
+              x1={screenX + 1}
+              y1={deskY - Math.max(10, liftPx)}
+              x2={screenX + 1}
+              y2={screenBottomY}
+              stroke="#4e5968"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : effectiveLift > 0 && productCategory === "book-stand" ? (
+          <g>
+            {/* Angled 2-tier stand */}
+            <path
+              d={`M ${screenX - 18} ${deskY} L ${screenX + 16} ${deskY} L ${screenX + 4} ${screenBottomY + 2} Z`}
+              fill="#e8f7f1"
+              stroke="#03a66d"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </g>
+        ) : effectiveLift > 0 ? (
+          <g>
+            {/* Articulated monitor arm */}
             <rect x="286" y={deskY - 3} width="10" height="12" rx="2" fill="#03a66d" />
             <path
               d={`M 291 ${deskY - 3} L 291 ${screenTopY + screenH * 0.55} L ${screenX + 4} ${screenTopY + screenH * 0.55}`}
