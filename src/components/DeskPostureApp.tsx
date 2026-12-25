@@ -3,17 +3,16 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  SCREEN_DEVICES,
-  type ScreenDeviceId,
+  type ScreenDeviceSpec,
   calcCervicalLoadKg,
   calcRequiredLiftCm,
   estimateNeckAngleFromDesk,
   evaluateLoadDurability,
   formatKrw,
   getPostureSeverity,
-  getScreenDevice,
   simulatePostureImprovement,
 } from "@/lib/ergonomics";
+import { POPULAR_USER_DEVICES, searchUserDevices, type UserDeviceModel } from "@/lib/device-catalog";
 import type { ProductCategory } from "@/lib/products";
 import { formatWeekKo, type GenRankSnapshot } from "@/lib/genrank-data";
 import { NeckAngleDiagram } from "./NeckAngleDiagram";
@@ -50,7 +49,11 @@ export interface EnrichedProduct {
 interface SavedDesk {
   angleDeg: number;
   deskHeightCm: number;
-  deviceId: ScreenDeviceId;
+  deviceName: string;
+  deviceKind: "laptop" | "monitor";
+  deviceInches: number;
+  deviceWeightKg: number;
+  deviceTopHeightCm: number;
   savedAt: string;
   savedWeek: string;
   pickedSlug?: string;
@@ -82,7 +85,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const [angleDeg, setAngleDeg] = useState<number>(22);
   const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
-  const [deviceId, setDeviceId] = useState<ScreenDeviceId>("monitor-27");
+
+  // User's actual laptop/monitor info (search/select OR direct manual input)
+  const [deviceQuery, setDeviceQuery] = useState<string>("");
+  const [deviceKind, setDeviceKind] = useState<"laptop" | "monitor">("monitor");
+  const [deviceName, setDeviceName] = useState<string>("LG전자 27MR400 (27\")");
+  const [deviceInches, setDeviceInches] = useState<number>(27);
+  const [deviceWeightKg, setDeviceWeightKg] = useState<number>(3.5);
+  const [deviceTopHeightCm, setDeviceTopHeightCm] = useState<number>(45.4);
+  const [customSpecOpen, setCustomSpecOpen] = useState<boolean>(false);
+
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("monitor-arm");
   const [sortMode, setSortMode] = useState<SortMode>("value");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
@@ -101,7 +113,20 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     } catch {}
   }, []);
 
-  const device = getScreenDevice(deviceId);
+  const device: ScreenDeviceSpec = useMemo(
+    () => ({
+      id: deviceKind === "laptop" ? "laptop-16" : "monitor-27",
+      label: deviceName,
+      shortLabel: `${deviceInches}" ${deviceKind === "laptop" ? "노트북" : "모니터"}`,
+      kind: deviceKind,
+      inches: deviceInches,
+      typicalWeightKg: deviceWeightKg,
+      defaultTopHeightCm: Math.round(deviceTopHeightCm),
+      viewingDistanceCm: deviceKind === "laptop" ? 52 : deviceInches >= 32 ? 75 : 65,
+    }),
+    [deviceKind, deviceName, deviceInches, deviceWeightKg, deviceTopHeightCm],
+  );
+
   const loadKg = calcCervicalLoadKg(angleDeg);
   const severity = getPostureSeverity(angleDeg);
 
@@ -117,23 +142,41 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     [angleDeg, device, deskHeightCm],
   );
 
-  const syncEstimatedAngle = (nextDeviceId: ScreenDeviceId, nextDeskH: number) => {
+  const applyEstimatedAngle = (nextDevice: ScreenDeviceSpec, nextDeskH: number) => {
     if (!angleManuallySet) {
-      const est = estimateNeckAngleFromDesk(getScreenDevice(nextDeviceId), 170, nextDeskH);
-      setAngleDeg(est);
+      setAngleDeg(estimateNeckAngleFromDesk(nextDevice, 170, nextDeskH));
     }
   };
 
-  const handleDeviceChange = (id: ScreenDeviceId) => {
-    setDeviceId(id);
-    syncEstimatedAngle(id, deskHeightCm);
-    const next = getScreenDevice(id);
-    if (next.kind === "laptop" && activeCategory === "monitor-arm") {
+  const handleSelectModel = (model: UserDeviceModel) => {
+    setDeviceKind(model.kind);
+    setDeviceName(model.name);
+    setDeviceInches(model.inches);
+    setDeviceWeightKg(model.weightKg);
+    setDeviceTopHeightCm(model.defaultTopHeightCm);
+    setDeviceQuery("");
+    const nextSpec: ScreenDeviceSpec = {
+      id: model.kind === "laptop" ? "laptop-16" : "monitor-27",
+      label: model.name,
+      shortLabel: `${model.inches}" ${model.kind === "laptop" ? "노트북" : "모니터"}`,
+      kind: model.kind,
+      inches: model.inches,
+      typicalWeightKg: model.weightKg,
+      defaultTopHeightCm: Math.round(model.defaultTopHeightCm),
+      viewingDistanceCm: model.viewingDistanceCm,
+    };
+    applyEstimatedAngle(nextSpec, deskHeightCm);
+    if (model.kind === "laptop" && activeCategory === "monitor-arm") {
       setActiveCategory("book-stand");
-    } else if (next.kind === "monitor" && activeCategory === "book-stand") {
+    } else if (model.kind === "monitor" && activeCategory === "book-stand") {
       setActiveCategory("monitor-arm");
     }
   };
+
+  const matchedModels = useMemo(
+    () => searchUserDevices(deviceQuery, deviceKind).slice(0, 6),
+    [deviceQuery, deviceKind],
+  );
 
   const categoryProducts = useMemo(() => {
     if (demoMode === "empty") return [];
@@ -225,7 +268,11 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     const record: SavedDesk = {
       angleDeg,
       deskHeightCm,
-      deviceId,
+      deviceName,
+      deviceKind,
+      deviceInches,
+      deviceWeightKg,
+      deviceTopHeightCm,
       savedAt: new Date().toISOString().slice(0, 10),
       savedWeek: snapshot.latestWeek,
       pickedSlug: selectedEval?.product.slug,
@@ -431,7 +478,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               </div>
             ) : (
               <div className="text-[#8b95a1]">
-                책상 {savedDesk.deskHeightCm}cm · {getScreenDevice(savedDesk.deviceId).shortLabel}
+                책상 {savedDesk.deskHeightCm}cm · {savedDesk.deviceName || `${savedDesk.deviceInches || 27}"`}
               </div>
             )}
           </div>
@@ -440,7 +487,11 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             onClick={() => {
               setAngleDeg(savedDesk.angleDeg);
               setDeskHeightCm(savedDesk.deskHeightCm);
-              setDeviceId(savedDesk.deviceId);
+              if (savedDesk.deviceName) setDeviceName(savedDesk.deviceName);
+              if (savedDesk.deviceKind) setDeviceKind(savedDesk.deviceKind);
+              if (savedDesk.deviceInches) setDeviceInches(savedDesk.deviceInches);
+              if (savedDesk.deviceWeightKg) setDeviceWeightKg(savedDesk.deviceWeightKg);
+              if (savedDesk.deviceTopHeightCm) setDeviceTopHeightCm(savedDesk.deviceTopHeightCm);
               setAngleManuallySet(true);
               goToStep(3);
             }}
@@ -451,46 +502,166 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
       )}
 
-      {/* STEP 1: Desk & Screen Setup FIRST */}
+      {/* STEP 1: User's Actual Laptop / Monitor & Desk Height */}
       {step === 1 && (
       <section aria-labelledby="setup-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
-            <h2 id="setup-heading" className="text-lg font-bold text-[#191f28] tracking-tight">
-              내 책상 세팅을 알려 주세요
-            </h2>
-          </div>
-          <span className="text-xs text-[#8b95a1] tabular-nums">
-            {device.shortLabel} · {device.typicalWeightKg}kg
-          </span>
+        <div>
+          <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
+          <h2 id="setup-heading" className="text-lg font-bold text-[#191f28] tracking-tight">
+            지금 쓰는 모니터·노트북을 알려 주세요
+          </h2>
+          <p className="text-xs text-[#8b95a1] mt-0.5">
+            모델을 고르거나 크기·무게·높이를 직접 입력하면 내하중과 눈높이를 정확히 계산합니다.
+          </p>
         </div>
 
-        {/* Screen size selector */}
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-[#4e5968]">지금 쓰는 화면</div>
-          <div className="grid grid-cols-5 gap-1.5">
-            {SCREEN_DEVICES.map((d) => {
-              const active = d.id === deviceId;
+        {/* Laptop vs Monitor toggle */}
+        <div className="rounded-2xl bg-[#f2f4f6] p-1 grid grid-cols-2 gap-1">
+          {(
+            [
+              { id: "monitor", label: "모니터" },
+              { id: "laptop", label: "노트북" },
+            ] as Array<{ id: "monitor" | "laptop"; label: string }>
+          ).map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => {
+                setDeviceKind(k.id);
+                const first = POPULAR_USER_DEVICES.find((d) => d.kind === k.id);
+                if (first) handleSelectModel(first);
+              }}
+              className={`min-h-[42px] rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                deviceKind === k.id
+                  ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
+                  : "text-[#4e5968] hover:text-[#191f28]"
+              }`}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search & pick model */}
+        <div className="space-y-2.5">
+          <input
+            type="search"
+            value={deviceQuery}
+            onChange={(e) => setDeviceQuery(e.target.value)}
+            placeholder={
+              deviceKind === "monitor"
+                ? "모델명 검색 (예: LG 27MR400, 삼성, 한성 32, Dell, Studio)"
+                : "모델명 검색 (예: 맥북 에어, 맥북 프로, LG 그램, 갤럭시북)"
+            }
+            className="w-full min-h-[46px] rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] px-4 text-sm text-[#191f28] placeholder:text-[#8b95a1] focus:outline-none focus:border-[#191f28]"
+          />
+
+          <div className="flex flex-wrap gap-1.5">
+            {matchedModels.map((m) => {
+              const selected = m.name === deviceName;
               return (
                 <button
-                  key={d.id}
+                  key={m.id}
                   type="button"
-                  onClick={() => handleDeviceChange(d.id)}
-                  className={`min-h-[54px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#191f28] text-white"
+                  onClick={() => handleSelectModel(m)}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    selected
+                      ? "bg-[#191f28] text-white font-semibold"
                       : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
                   }`}
                 >
-                  <span className="text-xs font-bold tabular-nums">{d.inches}&quot;</span>
-                  <span className={`text-[10px] mt-0.5 ${active ? "text-[#b0b8c1]" : "text-[#8b95a1]"}`}>
-                    {d.kind === "laptop" ? "노트북" : "모니터"}
-                  </span>
+                  {m.name}
                 </button>
               );
             })}
           </div>
+        </div>
+
+        {/* Selected device exact spec summary + direct edit toggle */}
+        <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-[#191f28] truncate">{deviceName}</div>
+              <div className="text-xs text-[#4e5968] tabular-nums mt-0.5">
+                {deviceInches}&quot; · 무게 {deviceWeightKg}kg · 책상 위 화면 상단 {deviceTopHeightCm}cm
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCustomSpecOpen((v) => !v)}
+              className="shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-white border border-[#e5e8eb] text-xs font-semibold text-[#191f28] hover:bg-[#f2f4f6] cursor-pointer"
+            >
+              {customSpecOpen ? "닫기" : "직접 입력"}
+            </button>
+          </div>
+
+          {customSpecOpen && (
+            <div className="pt-3 border-t border-[#e5e8eb] space-y-3">
+              <div>
+                <label htmlFor="custom-name" className="block text-[11px] font-medium text-[#4e5968] mb-1">
+                  내 기기 이름
+                </label>
+                <input
+                  id="custom-name"
+                  type="text"
+                  value={deviceName}
+                  onChange={(e) => setDeviceName(e.target.value)}
+                  className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs text-[#191f28]"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label htmlFor="custom-inches" className="block text-[11px] font-medium text-[#4e5968] mb-1">
+                    화면 (인치)
+                  </label>
+                  <input
+                    id="custom-inches"
+                    type="number"
+                    step="0.1"
+                    min={10}
+                    max={49}
+                    value={deviceInches}
+                    onChange={(e) => setDeviceInches(Math.max(10, Math.min(49, Number(e.target.value) || 14)))}
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="custom-weight" className="block text-[11px] font-medium text-[#4e5968] mb-1">
+                    무게 (kg)
+                  </label>
+                  <input
+                    id="custom-weight"
+                    type="number"
+                    step="0.1"
+                    min={0.5}
+                    max={25}
+                    value={deviceWeightKg}
+                    onChange={(e) => setDeviceWeightKg(Math.max(0.5, Math.min(25, Number(e.target.value) || 1)))}
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="custom-top" className="block text-[11px] font-medium text-[#4e5968] mb-1">
+                    상단 높이 (cm)
+                  </label>
+                  <input
+                    id="custom-top"
+                    type="number"
+                    step="0.5"
+                    min={15}
+                    max={75}
+                    value={deviceTopHeightCm}
+                    onChange={(e) => {
+                      const v = Math.max(15, Math.min(75, Number(e.target.value) || 22));
+                      setDeviceTopHeightCm(v);
+                      applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(v) }, deskHeightCm);
+                    }}
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Desk height slider */}
@@ -511,7 +682,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             onChange={(e) => {
               const v = Number(e.target.value);
               setDeskHeightCm(v);
-              syncEstimatedAngle(deviceId, v);
+              applyEstimatedAngle(device, v);
             }}
             className="w-full"
           />
