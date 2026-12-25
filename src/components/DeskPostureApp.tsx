@@ -50,7 +50,6 @@ export interface EnrichedProduct {
 interface SavedDesk {
   angleDeg: number;
   deskHeightCm: number;
-  userHeightCm: number;
   deviceId: ScreenDeviceId;
   savedAt: string;
   savedWeek: string;
@@ -80,7 +79,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const [angleDeg, setAngleDeg] = useState<number>(22);
   const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
-  const [userHeightCm, setUserHeightCm] = useState<number>(172);
   const [deviceId, setDeviceId] = useState<ScreenDeviceId>("monitor-27");
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("monitor-arm");
   const [sortMode, setSortMode] = useState<SortMode>("value");
@@ -109,23 +107,23 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       calcRequiredLiftCm({
         measuredAngleDeg: angleDeg,
         device,
-        userHeightCm,
+        userHeightCm: 170,
         deskHeightCm,
         useMeasuredAngle: true,
       }),
-    [angleDeg, device, userHeightCm, deskHeightCm],
+    [angleDeg, device, deskHeightCm],
   );
 
-  const syncEstimatedAngle = (nextDeviceId: ScreenDeviceId, nextUserH: number, nextDeskH: number) => {
+  const syncEstimatedAngle = (nextDeviceId: ScreenDeviceId, nextDeskH: number) => {
     if (!angleManuallySet) {
-      const est = estimateNeckAngleFromDesk(getScreenDevice(nextDeviceId), nextUserH, nextDeskH);
+      const est = estimateNeckAngleFromDesk(getScreenDevice(nextDeviceId), 170, nextDeskH);
       setAngleDeg(est);
     }
   };
 
   const handleDeviceChange = (id: ScreenDeviceId) => {
     setDeviceId(id);
-    syncEstimatedAngle(id, userHeightCm, deskHeightCm);
+    syncEstimatedAngle(id, deskHeightCm);
     const next = getScreenDevice(id);
     if (next.kind === "laptop" && activeCategory === "monitor-arm") {
       setActiveCategory("book-stand");
@@ -207,7 +205,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     const record: SavedDesk = {
       angleDeg,
       deskHeightCm,
-      userHeightCm,
       deviceId,
       savedAt: new Date().toISOString().slice(0, 10),
       savedWeek: snapshot.latestWeek,
@@ -386,7 +383,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             onClick={() => {
               setAngleDeg(savedDesk.angleDeg);
               setDeskHeightCm(savedDesk.deskHeightCm);
-              setUserHeightCm(savedDesk.userHeightCm);
               setDeviceId(savedDesk.deviceId);
             }}
             className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-xs font-semibold text-[#191f28] hover:bg-[#e5e8eb] cursor-pointer"
@@ -437,48 +433,31 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </div>
         </div>
 
-        {/* Desk height & User height sliders */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
-              <label htmlFor="desk-height" className="font-medium text-[#4e5968]">책상 높이</label>
-              <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
-            </div>
-            <input
-              id="desk-height"
-              type="range"
-              min={65}
-              max={82}
-              step={1}
-              value={deskHeightCm}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setDeskHeightCm(v);
-                syncEstimatedAngle(deviceId, userHeightCm, v);
-              }}
-              className="w-full"
-            />
+        {/* Desk height slider */}
+        <div className="space-y-1.5 pt-1">
+          <div className="flex justify-between text-xs">
+            <label htmlFor="desk-height" className="font-medium text-[#4e5968]">
+              책상 높이 <span className="text-[#8b95a1] font-normal">(표준 사무용 72cm)</span>
+            </label>
+            <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
           </div>
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
-              <label htmlFor="user-height" className="font-medium text-[#4e5968]">내 키</label>
-              <span className="font-bold tabular-nums text-[#191f28]">{userHeightCm}cm</span>
-            </div>
-            <input
-              id="user-height"
-              type="range"
-              min={150}
-              max={195}
-              step={1}
-              value={userHeightCm}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setUserHeightCm(v);
-                syncEstimatedAngle(deviceId, v, deskHeightCm);
-              }}
-              className="w-full"
-            />
-          </div>
+          <input
+            id="desk-height"
+            type="range"
+            min={65}
+            max={82}
+            step={1}
+            value={deskHeightCm}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setDeskHeightCm(v);
+              syncEstimatedAngle(deviceId, v);
+            }}
+            className="w-full"
+          />
+          <p className="text-[11px] text-[#8b95a1]">
+            상체 길이와 의자 높이는 사람마다 달라서, 아래 STEP 2 카메라로 실제 목 각도를 재면 정확해집니다.
+          </p>
         </div>
       </section>
 
