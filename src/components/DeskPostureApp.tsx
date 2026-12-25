@@ -564,14 +564,18 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           productLiftCm={0}
         />
 
-        {/* Key action summary bar */}
-        <div className="rounded-2xl bg-[#f4f5f7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-[#4e5968]">
-            눈높이까지 <strong className="text-[#191f28] tabular-nums">+{lift.neededLiftCm}cm</strong> 더 올려야 펴짐
-          </span>
-          <span className="font-semibold text-[#03a66d] tabular-nums">
-            전공책 약 {lift.booksToStack}권 높이
-          </span>
+        {/* Key action summary bar with exact desk-relative heights */}
+        <div className="rounded-2xl bg-[#f4f5f7] px-4 py-3 space-y-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[#4e5968]">
+              현재 화면 상단 <strong className="text-[#191f28] tabular-nums">책상 위 {device.defaultTopHeightCm}cm</strong>
+              {" → "}목표 눈높이 <strong className="text-[#03a66d] tabular-nums">{lift.targetTopHeightCm}cm</strong>
+            </span>
+            <span className="font-bold text-[#03a66d] tabular-nums">+{lift.neededLiftCm}cm 필요</span>
+          </div>
+          <div className="text-[11px] text-[#8b95a1] tabular-nums">
+            바닥 기준 {deskHeightCm + device.defaultTopHeightCm}cm → {deskHeightCm + lift.targetTopHeightCm}cm · 당장 급하면 전공책 약 {lift.booksToStack}권 높이
+          </div>
         </div>
 
         {/* Camera button + slider */}
@@ -611,8 +615,8 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs text-[#4e5968] tabular-nums">
               <strong className="text-[#191f28]">{device.shortLabel}</strong> · 책상{" "}
-              <strong className="text-[#191f28]">{deskHeightCm}cm</strong> · 목{" "}
-              <strong className={angleColor}>{angleDeg}° ({loadKg}kg)</strong>
+              <strong className="text-[#191f28]">{deskHeightCm}cm</strong> · 목표 상단{" "}
+              <strong className="text-[#03a66d]">책상 위 {lift.targetTopHeightCm}cm (+{lift.neededLiftCm}cm)</strong>
             </div>
             <button
               type="button"
