@@ -14,6 +14,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+  const mountedRef = useRef<boolean>(true);
   const landmarkerRef = useRef<{
     detectForVideo: (video: HTMLVideoElement, timestampMs: number) => {
       facialTransformationMatrixes?: Array<{ data: number[] }>;
@@ -25,6 +26,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const rawPitchRef = useRef<number>(0);
   const smoothAngleRef = useRef<number>(angleDeg);
   const lastEmitRef = useRef<number>(0);
+  const lastFaceSeenRef = useRef<number>(0);
   const lockedRef = useRef<boolean>(false);
 
   const [status, setStatus] = useState<CamStatus>(
@@ -33,6 +35,8 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const [errorDetail, setErrorDetail] = useState<string>("");
   const [isCalibrated, setIsCalibrated] = useState<boolean>(false);
   const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [faceLost, setFaceLost] = useState<boolean>(false);
+  const [lookingUp, setLookingUp] = useState<boolean>(false);
   const [slowNotice, setSlowNotice] = useState<boolean>(false);
 
   const stopCamera = useCallback(() => {
@@ -49,12 +53,16 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     }
     lockedRef.current = false;
     setIsLocked(false);
+    setFaceLost(false);
+    setLookingUp(false);
     setStatus("idle");
     setSlowNotice(false);
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       stopCamera();
       try {
         landmarkerRef.current?.close();
@@ -72,12 +80,16 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     setStatus("loading");
     setErrorDetail("");
     setSlowNotice(false);
+    setFaceLost(false);
+    setLookingUp(false);
     baselinePitchRef.current = null;
     lockedRef.current = false;
     setIsCalibrated(false);
     setIsLocked(false);
 
-    const slowTimer = window.setTimeout(() => setSlowNotice(true), 3000);
+    const slowTimer = window.setTimeout(() => {
+      if (mountedRef.current) setSlowNotice(true);
+    }, 3000);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -88,6 +100,12 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
         },
         audio: false,
       });
+
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        window.clearTimeout(slowTimer);
+        return;
+      }
       streamRef.current = stream;
 
       if (!landmarkerRef.current) {
@@ -95,7 +113,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
         const fileset = await vision.FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm",
         );
-        landmarkerRef.current = await vision.FaceLandmarker.createFromOptions(fileset, {
+        const created = await vision.FaceLandmarker.createFromOptions(fileset, {
           baseOptions: {
             modelAssetPath:
               "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
@@ -105,6 +123,13 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           numFaces: 1,
           outputFacialTransformationMatrixes: true,
         });
+        if (!mountedRef.current) {
+          created.close();
+          stream.getTracks().forEach((t) => t.stop());
+          window.clearTimeout(slowTimer);
+          return;
+        }
+        landmarkerRef.current = created;
       }
 
       window.clearTimeout(slowTimer);
@@ -117,9 +142,11 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
       }
       video.srcObject = stream;
       await video.play();
+      lastFaceSeenRef.current = performance.now();
       setStatus("running");
 
       const loop = () => {
+        if (!mountedRef.current) return;
         const v = videoRef.current;
         const lm = landmarkerRef.current;
         if (!v || !lm || v.readyState < 2) {
@@ -132,23 +159,35 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           const result = lm.detectForVideo(v, now);
           const mat = result.facialTransformationMatrixes?.[0]?.data;
           if (mat && mat.length >= 11) {
-            const pitchRad = Math.atan2(-mat[6], mat[10]);
-            const pitchDeg = (pitchRad * 180) / Math.PI;
-            rawPitchRef.current = pitchDeg;
+            lastFaceSeenRef.current = now;
+            setFaceLost(false);
+
+            // Yaw-invariant downward pitch from column-major 4x4 matrix:
+            // Forward (+Z) vector is (mat[8], mat[9], mat[10]).
+            // Nodding chin DOWN makes mat[9] negative, so -mat[9] is positive downward flexion.
+            const pitchRad = Math.atan2(-mat[9], Math.hypot(mat[8], mat[10]));
+            const downwardPitchDeg = (pitchRad * 180) / Math.PI;
+            rawPitchRef.current = downwardPitchDeg;
 
             if (baselinePitchRef.current === null) {
-              baselinePitchRef.current = pitchDeg;
+              baselinePitchRef.current = downwardPitchDeg;
             }
 
             if (!lockedRef.current) {
-              const deltaDown = Math.max(0, Math.min(60, Math.abs(pitchDeg - baselinePitchRef.current)));
-              smoothAngleRef.current = smoothAngleRef.current * 0.78 + deltaDown * 0.22;
+              const signedDelta = downwardPitchDeg - baselinePitchRef.current;
+              const isTiltedUp = signedDelta < -4;
+              setLookingUp(isTiltedUp);
+
+              const clampedDown = Math.max(0, Math.min(60, signedDelta));
+              smoothAngleRef.current = smoothAngleRef.current * 0.78 + clampedDown * 0.22;
 
               if (now - lastEmitRef.current > 90) {
                 lastEmitRef.current = now;
                 onAngleChange(Math.round(smoothAngleRef.current), true);
               }
             }
+          } else if (now - lastFaceSeenRef.current > 1500) {
+            setFaceLost(true);
           }
         } catch {}
 
@@ -158,6 +197,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
       rafRef.current = requestAnimationFrame(loop);
     } catch (err) {
       window.clearTimeout(slowTimer);
+      if (!mountedRef.current) return;
       setSlowNotice(false);
       stopCamera();
       const name = err instanceof Error ? err.name : "";
@@ -180,6 +220,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     lockedRef.current = false;
     setIsCalibrated(true);
     setIsLocked(false);
+    setLookingUp(false);
     onAngleChange(0, true);
   }, [onAngleChange]);
 
@@ -219,19 +260,21 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           muted
           className="w-full max-h-[240px] object-cover -scale-x-100 block"
         />
-        {/* Eye-level horizontal dashed guide line */}
         <div className="pointer-events-none absolute inset-x-0 top-[42%] border-t border-dashed border-white/70 flex justify-end px-3">
           <span className="-mt-5 rounded bg-[#191f28]/75 px-2 py-0.5 text-[10px] font-medium text-white">
             눈높이 수평 기준선
           </span>
         </div>
-        {/* Live status badge */}
         <div className="absolute top-3 left-3 rounded-full bg-[#191f28]/85 text-white px-3 py-1 text-xs font-semibold tabular-nums">
-          {isLocked
-            ? `확정됨: ${angleDeg}°`
-            : isCalibrated
-              ? `측정 중 ${angleDeg}° — 평소처럼 화면을 보세요`
-              : `1단계: 정면(수평) 보고 아래 0° 기준 잡기`}
+          {faceLost
+            ? "얼굴이 보이지 않습니다 — 정면을 맞춰 주세요"
+            : isLocked
+              ? `확정됨: ${angleDeg}°`
+              : lookingUp && isCalibrated
+                ? "고개가 위로 들려 있습니다 (0°)"
+                : isCalibrated
+                  ? `측정 중 ${angleDeg}° — 평소처럼 화면을 보세요`
+                  : "1단계: 정면(수평) 보고 아래 0° 기준 잡기"}
         </div>
       </div>
 
@@ -250,7 +293,8 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           <button
             type="button"
             onClick={calibrateZero}
-            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
+            disabled={faceLost}
+            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] disabled:opacity-50 transition-colors cursor-pointer"
           >
             ① 정면 보고 0° 기준 잡기
           </button>

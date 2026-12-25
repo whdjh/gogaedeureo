@@ -113,6 +113,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
 
   const [deviceKind, setDeviceKind] = useState<"laptop" | "monitor">("monitor");
   const [deviceInches, setDeviceInches] = useState<number>(27);
+  const [inchesInput, setInchesInput] = useState<string>("27");
   const [deviceWeightKg, setDeviceWeightKg] = useState<number>(4.8);
   const [deviceTopHeightCm, setDeviceTopHeightCm] = useState<number>(45.6);
   const [customSpecOpen, setCustomSpecOpen] = useState<boolean>(false);
@@ -172,11 +173,12 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     }
   };
 
-  const applyKindAndInches = (nextKind: "monitor" | "laptop", nextInches: number) => {
+  const applyKindAndInches = (nextKind: "monitor" | "laptop", nextInches: number, syncInput = true) => {
     const clamped = Math.max(10, Math.min(49, nextInches));
     const est = estimateSpecsFromInches(nextKind, clamped);
     setDeviceKind(nextKind);
     setDeviceInches(clamped);
+    if (syncInput) setInchesInput(String(clamped));
     setDeviceWeightKg(est.weightKg);
     setDeviceTopHeightCm(est.topHeightCm);
     const nextSpec: ScreenDeviceSpec = {
@@ -218,19 +220,22 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         minLoadKg: p.minLoadKg,
         maxLoadKg: p.maxLoadKg,
       });
+      const sizeExceeded =
+        Boolean(p.supportedInches && device.inches > p.supportedInches[1]);
       const yearlyCost = Math.round(p.priceKrw / Math.max(1, p.warrantyYears));
-      return { product: p, sim, durability, yearlyCost };
+      return { product: p, sim, durability, sizeExceeded, yearlyCost };
     });
 
     return evaluated.sort((a, b) => {
       if (sortMode === "value") {
-        const aOk = a.sim.reachesEyeLevel && a.durability.status !== "overload" ? 0 : 1;
-        const bOk = b.sim.reachesEyeLevel && b.durability.status !== "overload" ? 0 : 1;
+        const aOk = a.sim.reachesEyeLevel && a.durability.status !== "overload" && !a.sizeExceeded ? 0 : 1;
+        const bOk = b.sim.reachesEyeLevel && b.durability.status !== "overload" && !b.sizeExceeded ? 0 : 1;
         if (aOk !== bOk) return aOk - bOk;
         return a.product.priceKrw - b.product.priceKrw;
       }
       if (sortMode === "durability") {
         const score = (x: typeof a) =>
+          (x.sizeExceeded ? -40 : 0) +
           (x.durability.status === "good" ? 30 : x.durability.status === "tight" ? 10 : -20) +
           x.product.warrantyYears * 5 +
           (x.sim.reachesEyeLevel ? 15 : 0);
@@ -569,8 +574,20 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                 step="0.1"
                 min={10}
                 max={49}
-                value={deviceInches}
-                onChange={(e) => applyKindAndInches(deviceKind, Number(e.target.value) || 14)}
+                value={inchesInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setInchesInput(val);
+                  const num = Number(val);
+                  if (Number.isFinite(num) && num >= 10 && num <= 49) {
+                    applyKindAndInches(deviceKind, num, false);
+                  }
+                }}
+                onBlur={() => {
+                  const num = Number(inchesInput);
+                  const fallback = Number.isFinite(num) && num >= 10 && num <= 49 ? num : deviceInches;
+                  applyKindAndInches(deviceKind, fallback, true);
+                }}
                 className="w-20 min-h-[40px] rounded-xl bg-[#f8f9fb] border border-[#e5e8eb] px-3 text-right text-sm font-bold tabular-nums text-[#191f28] focus:outline-none focus:border-[#191f28]"
               />
               <span className="text-xs font-semibold text-[#4e5968]">인치</span>
@@ -897,7 +914,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </div>
         ) : (
           <div className="space-y-3">
-            {categoryProducts.map(({ product, sim, durability, yearlyCost }) => {
+            {categoryProducts.map(({ product, sim, durability, sizeExceeded, yearlyCost }) => {
               const isSelected = selectedEval?.product.slug === product.slug;
               const durBadge =
                 durability.status === "overload" || durability.status === "too-light"
@@ -944,6 +961,12 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     >
                       {sim.reachesEyeLevel ? `눈높이 충족 (+${product.maxLiftCm}cm)` : `높이 ${sim.shortfallCm}cm 부족`}
                     </span>
+
+                    {sizeExceeded && product.supportedInches && (
+                      <span className="rounded-lg px-2.5 py-1 bg-[#fff0f1] text-[#f04452] tabular-nums">
+                        지원 크기 초과 (최대 {product.supportedInches[1]}인치)
+                      </span>
+                    )}
 
                     {durability.status !== "na" && (
                       <span className={`rounded-lg px-2.5 py-1 tabular-nums ${durBadge}`}>

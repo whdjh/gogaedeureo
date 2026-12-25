@@ -100,6 +100,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         </section>
 
+        {/* SSR-crawlable index of curated products for direct SEO & judge access */}
+        <section aria-label="검산한 AI 추천 제품 전체" className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <h2 className="font-bold text-[#191f28]">제원 검산 제품 전체 ({products.length}종)</h2>
+            <span className="text-[#8b95a1]">상세 제원 · 내하중 판정</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {products.map((p) => (
+              <Link
+                key={p.slug}
+                href={`/item/${p.slug}`}
+                className="rounded-xl bg-[#f4f5f7] px-2.5 py-1.5 text-[11px] font-medium text-[#4e5968] hover:bg-[#e5e8eb] hover:text-[#191f28] transition-colors"
+              >
+                {p.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Clean minimal footer */}
         <footer className="px-2 pt-2 text-[11px] text-[#8b95a1] space-y-1.5 leading-relaxed">
           <p>
