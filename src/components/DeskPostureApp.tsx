@@ -76,6 +76,10 @@ interface DeskPostureAppProps {
 }
 
 export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppProps) {
+  const initialStep: 1 | 2 | 3 =
+    demoMode === "empty" ? 3 : demoMode === "nocam" || demoMode === "denied" ? 2 : 1;
+
+  const [step, setStep] = useState<1 | 2 | 3>(initialStep);
   const [angleDeg, setAngleDeg] = useState<number>(22);
   const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
@@ -346,8 +350,45 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         ? "text-[#d97706]"
         : "text-[#03a66d]";
 
+  const goToStep = (next: 1 | 2 | 3) => {
+    setStep(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="space-y-5">
+      {/* Step progress indicator */}
+      <nav aria-label="진행 단계" className="grid grid-cols-3 gap-2">
+        {(
+          [
+            { num: 1, label: "1. 책상 세팅" },
+            { num: 2, label: "2. 목 각도" },
+            { num: 3, label: "3. 추천 결과" },
+          ] as Array<{ num: 1 | 2 | 3; label: string }>
+        ).map((item) => {
+          const active = step === item.num;
+          const done = step > item.num;
+          return (
+            <button
+              key={item.num}
+              type="button"
+              onClick={() => goToStep(item.num)}
+              className={`min-h-[40px] rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                active
+                  ? "bg-[#191f28] text-white"
+                  : done
+                    ? "bg-[#e8f7f1] text-[#03a66d]"
+                    : "bg-white text-[#8b95a1] border border-[#e5e8eb]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Demo / error banners */}
       {demoMode === "slow" && (
         <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
@@ -384,6 +425,8 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               setAngleDeg(savedDesk.angleDeg);
               setDeskHeightCm(savedDesk.deskHeightCm);
               setDeviceId(savedDesk.deviceId);
+              setAngleManuallySet(true);
+              goToStep(3);
             }}
             className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-xs font-semibold text-[#191f28] hover:bg-[#e5e8eb] cursor-pointer"
           >
@@ -393,12 +436,13 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       )}
 
       {/* STEP 1: Desk & Screen Setup FIRST */}
-      <section aria-labelledby="setup-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
+      {step === 1 && (
+      <section aria-labelledby="setup-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
         <div className="flex items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
-            <h2 id="setup-heading" className="text-base font-bold text-[#191f28] tracking-tight">
-              내 책상 세팅 먼저 알려 주세요
+            <h2 id="setup-heading" className="text-lg font-bold text-[#191f28] tracking-tight">
+              내 책상 세팅을 알려 주세요
             </h2>
           </div>
           <span className="text-xs text-[#8b95a1] tabular-nums">
@@ -417,7 +461,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   key={d.id}
                   type="button"
                   onClick={() => handleDeviceChange(d.id)}
-                  className={`min-h-[52px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                  className={`min-h-[54px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center transition-colors cursor-pointer ${
                     active
                       ? "bg-[#191f28] text-white"
                       : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
@@ -434,7 +478,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
 
         {/* Desk height slider */}
-        <div className="space-y-1.5 pt-1">
+        <div className="space-y-2 pt-1">
           <div className="flex justify-between text-xs">
             <label htmlFor="desk-height" className="font-medium text-[#4e5968]">
               책상 높이 <span className="text-[#8b95a1] font-normal">(표준 사무용 72cm)</span>
@@ -455,19 +499,31 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             }}
             className="w-full"
           />
-          <p className="text-[11px] text-[#8b95a1]">
-            상체 길이와 의자 높이는 사람마다 달라서, 아래 STEP 2 카메라로 실제 목 각도를 재면 정확해집니다.
-          </p>
+          <div className="flex justify-between text-[11px] text-[#8b95a1] tabular-nums">
+            <span>65cm 낮음</span>
+            <span>72cm 표준</span>
+            <span>82cm 높음</span>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => goToStep(2)}
+          className="w-full min-h-[54px] rounded-2xl bg-[#191f28] text-white text-[15px] font-bold hover:bg-[#333d4b] transition-colors cursor-pointer"
+        >
+          다음: 내 목 각도 재기 →
+        </button>
       </section>
+      )}
 
       {/* STEP 2: Neck Angle Measurement */}
+      {step === 2 && (
       <section aria-labelledby="measure-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold text-[#03a66d]">STEP 2</span>
             <h2 id="measure-heading" className="text-xs font-semibold text-[#8b95a1]">
-              {angleManuallySet ? "측정된 내 목 상태" : "내 책상 기준 예상 목 상태"}
+              {device.shortLabel} · 책상 {deskHeightCm}cm 기준 {angleManuallySet ? "측정 각도" : "예상 각도"}
             </h2>
             <div className="mt-1 flex items-baseline gap-2.5">
               <span className={`text-5xl font-extrabold tracking-tight tabular-nums ${angleColor}`}>
@@ -489,7 +545,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           afterAngleDeg={selectedEval?.sim.afterAngleDeg}
           deskHeightCm={deskHeightCm}
           deviceLabel={device.shortLabel}
-          productLiftCm={selectedEval?.product.maxLiftCm ?? 0}
+          productLiftCm={0}
         />
 
         {/* Key action summary bar */}
@@ -511,11 +567,63 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           }}
           demoMode={demoMode}
         />
+
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#f2f4f6]">
+          <button
+            type="button"
+            onClick={() => goToStep(1)}
+            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+          >
+            ← 이전
+          </button>
+          <button
+            type="button"
+            onClick={() => goToStep(3)}
+            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
+          >
+            내 책상에 맞는 제품 보기 →
+          </button>
+        </div>
       </section>
+      )}
 
       {/* STEP 3: AI Recommended Products Filtered by Desk + Durability + Cost */}
-      <section aria-labelledby="recommend-heading" className="space-y-3.5 pt-2">
-        <div className="px-1">
+      {step === 3 && (
+      <section aria-labelledby="recommend-heading" className="space-y-4">
+        {/* Compact measured summary card + live product simulation preview */}
+        <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs text-[#4e5968] tabular-nums">
+              <strong className="text-[#191f28]">{device.shortLabel}</strong> · 책상{" "}
+              <strong className="text-[#191f28]">{deskHeightCm}cm</strong> · 목{" "}
+              <strong className={angleColor}>{angleDeg}° ({loadKg}kg)</strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => goToStep(2)}
+              className="text-xs font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28] cursor-pointer"
+            >
+              다시 재기
+            </button>
+          </div>
+          <NeckAngleDiagram
+            angleDeg={angleDeg}
+            afterAngleDeg={selectedEval?.sim.afterAngleDeg}
+            deskHeightCm={deskHeightCm}
+            deviceLabel={device.shortLabel}
+            productLiftCm={selectedEval?.product.maxLiftCm ?? 0}
+          />
+          {selectedEval && (
+            <div className="rounded-2xl bg-[#e8f7f1] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[#191f28] truncate">{selectedEval.product.name} 적용 시</span>
+              <span className="font-bold text-[#03a66d] shrink-0 tabular-nums">
+                {angleDeg}° → {selectedEval.sim.afterAngleDeg}° (-{selectedEval.sim.savedKg}kg)
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="px-1 pt-1">
           <span className="text-[11px] font-bold text-[#03a66d]">STEP 3</span>
           <h2 id="recommend-heading" className="text-lg font-bold tracking-tight text-[#191f28]">
             내 책상에 맞는 AI 추천 제품
@@ -760,6 +868,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }
