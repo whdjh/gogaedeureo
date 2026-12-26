@@ -211,12 +211,24 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       return true;
     });
     const evaluated = filtered.map((p) => {
-      const sim = simulatePostureImprovement({
-        currentAngleDeg: angleDeg,
-        neededLiftCm: lift.neededLiftCm,
-        productLiftCm: p.maxLiftCm,
-        viewingDistanceCm: device.viewingDistanceCm,
-      });
+      // A chair does not raise the screen (raising the seat actually lowers the screen relative to the eyes),
+      // so it never claims a neck-angle improvement.
+      const isChair = p.category === "chair";
+      const sim = isChair
+        ? {
+            afterAngleDeg: angleDeg,
+            beforeLoadKg: calcCervicalLoadKg(angleDeg),
+            afterLoadKg: calcCervicalLoadKg(angleDeg),
+            savedKg: 0,
+            reachesEyeLevel: false,
+            shortfallCm: lift.neededLiftCm,
+          }
+        : simulatePostureImprovement({
+            currentAngleDeg: angleDeg,
+            neededLiftCm: lift.neededLiftCm,
+            productLiftCm: p.maxLiftCm,
+            viewingDistanceCm: device.viewingDistanceCm,
+          });
       const durability = evaluateLoadDurability({
         deviceWeightKg: device.typicalWeightKg,
         minLoadKg: p.minLoadKg,
@@ -387,12 +399,11 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     if (selectedEval) {
       ctx.fillStyle = "#191f28";
       ctx.font = "600 26px 'Pretendard Variable', sans-serif";
-      ctx.fillText(
-        `${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) → ${selectedEval.sim.afterAngleDeg}° (-${selectedEval.sim.savedKg}kg)`,
-        166,
-        626,
-        750,
-      );
+      const line =
+        selectedEval.product.category === "chair"
+          ? `${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) · 허리·좌판 보조`
+          : `${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) → ${selectedEval.sim.afterAngleDeg}° (-${selectedEval.sim.savedKg}kg)`;
+      ctx.fillText(line, 166, 626, 750);
     }
 
     ctx.fillStyle = "#4e5968";
@@ -420,7 +431,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     `현재 ${angleDeg}° / 경추 하중 ${loadKg}kg (책상 ${deskHeightCm}cm · ${device.label})`,
     `눈높이까지 +${lift.neededLiftCm}cm 필요 (전공책 약 ${lift.booksToStack}권)`,
     selectedEval
-      ? `추천: ${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) → ${selectedEval.sim.afterAngleDeg}° (-${selectedEval.sim.savedKg}kg)`
+      ? selectedEval.product.category === "chair"
+        ? `참고 의자: ${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}, 허리·좌판 보조)`
+        : `추천: ${selectedEval.product.name} (${formatKrw(selectedEval.product.priceKrw)}) → ${selectedEval.sim.afterAngleDeg}° (-${selectedEval.sim.savedKg}kg)`
       : "",
     `출처: GenRank.com (${formatWeekKo(snapshot.latestWeek)})`,
   ]
@@ -737,10 +750,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </span>
         </div>
 
-        {/* Clean visual diagram */}
+        {/* Clean visual diagram (current state only — no product chosen yet) */}
         <NeckAngleDiagram
           angleDeg={angleDeg}
-          afterAngleDeg={selectedEval?.sim.afterAngleDeg}
           deskHeightCm={deskHeightCm}
           deviceLabel={device.shortLabel}
           productLiftCm={0}
@@ -816,12 +828,15 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             productLiftCm={selectedEval?.product.maxLiftCm ?? 0}
             productCategory={selectedEval?.product.category}
           />
-          {selectedEval && (
+          {selectedEval && selectedEval.product.category === "chair" && (
+            <div className="rounded-2xl bg-[#fef7e6] px-4 py-2.5 text-xs text-[#92400e] leading-relaxed">
+              <strong>{selectedEval.product.name}</strong>는 화면 높이를 바꾸지 않습니다. 의자를 올리면 오히려 화면이 상대적으로 낮아지니,
+              목 각도는 모니터암·받침대·독서대로 먼저 맞추고 의자는 허리 지지·팔꿈치 높이 보조로 고르세요.
+            </div>
+          )}
+          {selectedEval && selectedEval.product.category !== "chair" && (
             <div className="rounded-2xl bg-[#e8f7f1] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#191f28] truncate">
-                {selectedEval.product.name}
-                {selectedEval.product.category === "chair" ? " (좌판·자세 보정)" : " 적용 시"}
-              </span>
+              <span className="font-semibold text-[#191f28] truncate">{selectedEval.product.name} 적용 시</span>
               <span className="font-bold text-[#03a66d] shrink-0 tabular-nums">
                 {angleDeg}° → {selectedEval.sim.afterAngleDeg}° (-{selectedEval.sim.savedKg}kg)
               </span>
@@ -961,29 +976,39 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     <div>
                       <h3 className="text-[16px] font-bold text-[#191f28] tracking-tight">{product.name}</h3>
                       <p className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
-                        {product.genrankWeeksCollected}주 AI 언급 {product.genrankMentions4w}회 · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
+                        AI 언급 {product.genrankMentions4w}회 ({product.genrankWeeksCollected}주 · {formatWeekKo(product.genrankLatestWeek)} 측정) · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="text-[15px] font-bold text-[#191f28] tabular-nums">
                         {formatKrw(product.priceKrw)}
                       </div>
-                      <div className="text-xs font-bold tabular-nums text-[#03a66d] mt-0.5">
-                        {angleDeg}° → {sim.afterAngleDeg}°
-                        {sim.savedKg > 0 ? ` (-${sim.savedKg}kg)` : ""}
-                      </div>
+                      {product.category === "chair" ? (
+                        <div className="text-xs font-semibold text-[#8b95a1] mt-0.5">화면 높이 변화 없음</div>
+                      ) : (
+                        <div className="text-xs font-bold tabular-nums text-[#03a66d] mt-0.5">
+                          {angleDeg}° → {sim.afterAngleDeg}°
+                          {sim.savedKg > 0 ? ` (-${sim.savedKg}kg)` : ""}
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Clean compact badges */}
                   <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                    <span
-                      className={`rounded-lg px-2.5 py-1 tabular-nums ${
-                        sim.reachesEyeLevel ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
-                      }`}
-                    >
-                      {sim.reachesEyeLevel ? `눈높이 충족 (+${product.maxLiftCm}cm)` : `높이 ${sim.shortfallCm}cm 부족`}
-                    </span>
+                    {product.category === "chair" ? (
+                      <span className="rounded-lg px-2.5 py-1 bg-[#f2f4f6] text-[#4e5968]">
+                        허리 지지 · 좌판 높이로 책상 {deskHeightCm}cm에 팔꿈치 맞춤
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded-lg px-2.5 py-1 tabular-nums ${
+                          sim.reachesEyeLevel ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
+                        }`}
+                      >
+                        {sim.reachesEyeLevel ? `눈높이 충족 (+${product.maxLiftCm}cm)` : `높이 ${sim.shortfallCm}cm 부족`}
+                      </span>
+                    )}
 
                     {sizeExceeded && product.supportedInches && (
                       <span className="rounded-lg px-2.5 py-1 bg-[#fff0f1] text-[#f04452] tabular-nums">

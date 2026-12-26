@@ -48,7 +48,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
             ← 고개 들어
           </Link>
           <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
-            {formatWeekKo(snapshot.latestWeek)}
+            {formatWeekKo(product.genrankLatestWeek || snapshot.latestWeek)}
           </span>
         </div>
         <div className="text-xs font-medium text-[#8b95a1]">
@@ -171,7 +171,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                 rel="noopener noreferrer"
                 className="text-[#4e5968] underline underline-offset-4"
               >
-                GenRank.com ({formatWeekKo(snapshot.latestWeek)})
+                GenRank.com ({formatWeekKo(product.genrankLatestWeek || snapshot.latestWeek)})
               </a>
             </div>
           </footer>
