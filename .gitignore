@@ -5,5 +5,6 @@ out/
 .env.*
 !.env.example
 .DS_Store
+demo-video/
 *.tsbuildinfo
 next-env.d.ts
