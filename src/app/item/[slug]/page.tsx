@@ -71,6 +71,26 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
       </header>
 
       <main className="max-w-[580px] mx-auto px-4 pb-12 space-y-5">
+        {/* Direct shopping action */}
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(product.searchQuery)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold flex items-center justify-center hover:bg-[#028c5c] transition-colors"
+          >
+            네이버 쇼핑에서 가격·재고 확인 ↗
+          </a>
+          <a
+            href={product.genrankEntityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[48px] px-4 rounded-2xl bg-white border border-[#e5e8eb] text-[#191f28] text-xs font-semibold flex items-center justify-center hover:bg-[#f2f4f6]"
+          >
+            GenRank 브랜드 ↗
+          </a>
+        </div>
+
         {/* Spec card */}
         <section className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <h2 className="text-sm font-bold">핵심 제원</h2>

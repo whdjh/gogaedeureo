@@ -52,23 +52,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           내 목 각도와 책상 높이로 다시 고릅니다
         </h1>
 
-        {/* High-impact 0-mention GenRank discovery strip right in header */}
-        <div className="mt-3 rounded-2xl bg-[#191f28] text-white px-4 py-3 text-xs leading-relaxed">
-          <span className="font-bold text-[#ff6b78] tabular-nums">
-            모니터암·노트북·작업용 모니터 AI 답 {zero.zeroDeskAnswers}편 중 책상 높이 언급 {zero.zeroDeskCount}편
-          </span>
-          <span className="text-[#b0b8c1]">
-            {" "}· 노트북 {zero.laptopTotal}편 중 눈높이·거북목 언급{" "}
-            <strong className="text-white tabular-nums">{zero.laptopEye}편</strong>{" "}
-          </span>
-          <a
-            href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#34d399] underline underline-offset-4 font-semibold whitespace-nowrap"
-          >
-            GenRank 질문 원문 ↗
-          </a>
+        {/* High-impact concrete AI mismatch discovery right in header */}
+        <div className="mt-3 rounded-2xl bg-[#191f28] text-white px-4 py-3.5 space-y-1.5 text-xs leading-relaxed">
+          <div className="font-bold text-[#ff6b78]">
+            AI 1위끼리 같이 사면 안 맞습니다 — 9주 397편 실측 발견
+          </div>
+          <p className="text-[#d1d6db]">
+            AI가 권한 사무용 모니터 1위(<strong className="text-white">한성 32인치 · 6.8kg</strong>)를 가성비 모니터암 상위권(
+            <strong className="text-white">NB F80 · 최대 30인치</strong>)에 걸면 <strong className="text-[#ff6b78]">지원 크기 초과·처짐 위험</strong>입니다.
+            그런데 모니터암·노트북·작업용 모니터 AI 답 <strong className="text-white tabular-nums">{zero.zeroDeskAnswers}편 중 책상 높이 언급은 {zero.zeroDeskCount}편</strong>,
+            노트북 <strong className="text-white tabular-nums">{zero.laptopTotal}편 중 눈높이·거북목 언급도 {zero.laptopEye}편</strong>뿐이었습니다.{" "}
+            <a
+              href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#34d399] underline underline-offset-4 font-semibold whitespace-nowrap"
+            >
+              GenRank 질문 원문 ↗
+            </a>
+          </p>
         </div>
       </header>
 

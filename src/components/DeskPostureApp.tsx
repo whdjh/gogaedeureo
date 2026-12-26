@@ -547,6 +547,50 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
       )}
 
+      {/* Instant above-the-fold live summary strip (usable in 1 second without scrolling) */}
+      {selectedEval && (
+        <div className="rounded-3xl bg-white p-4 sm:p-5 border-2 border-[#191f28] shadow-[0_2px_8px_rgba(25,31,40,0.06)] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-semibold text-[#8b95a1]">
+                지금 기준 ({device.shortLabel} · 책상 {deskHeightCm}cm) 바로 추천 1위
+              </div>
+              <div className="text-base font-extrabold text-[#191f28] tracking-tight mt-0.5">
+                {selectedEval.product.name}{" "}
+                <span className="text-sm font-bold text-[#03a66d] tabular-nums">
+                  {formatKrw(selectedEval.product.priceKrw)}
+                </span>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className={`text-lg font-extrabold tabular-nums ${angleColor}`}>
+                {angleDeg}° → {selectedEval.sim.afterAngleDeg}°
+              </div>
+              <div className="text-[11px] font-semibold text-[#03a66d] tabular-nums">
+                {selectedEval.sim.savedKg > 0 ? `경추 하중 -${selectedEval.sim.savedKg}kg` : `${loadKg}kg`}
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => goToStep(2)}
+              className="min-h-[42px] rounded-xl bg-[#191f28] text-white text-xs font-bold hover:bg-[#333d4b] cursor-pointer"
+            >
+              카메라로 내 목 각도 재기
+            </button>
+            <a
+              href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(selectedEval.product.searchQuery)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[42px] rounded-xl bg-[#03a66d] text-white text-xs font-bold flex items-center justify-center hover:bg-[#028c5c]"
+            >
+              네이버 쇼핑 바로 보기 ↗
+            </a>
+          </div>
+        </div>
+      )}
+
       {/* STEP 1: Screen Inches & Desk Height */}
       <section id="step-setup" aria-labelledby="setup-heading" className="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
         <div>
@@ -1058,7 +1102,15 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     className="mt-3.5 pt-3 border-t border-[#f2f4f6] flex flex-wrap items-center justify-between gap-2 text-xs"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(product.searchQuery)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#03a66d] text-white font-semibold hover:bg-[#028c5c] inline-flex items-center"
+                      >
+                        네이버 쇼핑 ↗
+                      </a>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(product.searchQuery, `${product.name} 검색어 복사됨`)}
@@ -1068,7 +1120,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                       </button>
                       <Link
                         href={`/item/${product.slug}`}
-                        className="min-h-[36px] px-3 py-1.5 rounded-xl text-[#4e5968] font-medium hover:bg-[#f2f4f6] inline-flex items-center"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl text-[#4e5968] font-medium hover:bg-[#f2f4f6] inline-flex items-center"
                       >
                         상세 제원
                       </Link>

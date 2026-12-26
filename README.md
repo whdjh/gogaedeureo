@@ -10,6 +10,7 @@
 
 ## GenRank.com 데이터에서 찾은 빈틈 (최근 9주, 397편 실측)
 모니터암·독서대·데스크 정리(받침대)·사무용 모니터·작업용 모니터·사무용 의자·노트북 **7개 질문**의 실제 AI 답변 **397편**을 규칙으로 집계한 결과:
+- **AI 1위끼리 같이 사면 호환 불가:** AI가 권한 사무용 모니터 1위(`한성 TFG32Q10P`, 32인치·6.8kg)를 가성비 모니터암 상위권(`NB F80`, 최대 30인치·9kg)에 걸면 **지원 크기 초과 + 내하중 76% 처짐 위험**이 발생합니다.
 - **모니터암(66편)·노트북(66편)·작업용 모니터(66편) AI 답 198편 중 `책상 높이` 언급: `0편 / 198편` (0%)**
 - **노트북 추천 AI 답 66편 중 `눈높이·거북목` 언급: `0편 / 66편` (0%)**
 - **전체 397편 기준:** 책상·좌판 높이 언급 `13편 (3.3%)`, 내하중 여유·처짐(오래 쓰기) 언급 `23편 (5.8%)`, 구체적 각도(N도) 언급 `45편 (11.4%)`, 눈높이·거북목 언급 `58편 (14.7%)`
@@ -24,8 +25,8 @@
 | :--- | :--- | :--- |
 | GenRank API 데이터 기반 추천 | `src/lib/products.ts` (`getProductsWithGenRank`, `getZeroMentionHighlights`), `data/genrank.json` | 첫 화면 추천 카드별 AI 언급 수·원문 인용구·`GenRank 브랜드 ↗`·`질문 원문 ↗` |
 | 카메라 목 각도 · 경추 하중 | `src/components/CameraNeckMeter.tsx`, `src/lib/ergonomics.ts` (`calcCervicalLoadKg`) | 첫 화면 `#step-angle`에서 카메라 측정 또는 슬라이더 조작 |
-| 다음 행동 · 재방문 | `src/components/DeskPostureApp.tsx` (`copyToClipboard`, `downloadResultCardPng`, `handleSaveDesk`, `downloadWeeklyReminderIcs`) | 첫 화면 `#step-recommend` 하단 버튼 4종 + 저장 후 재방문 상단 비교 카드 |
-| 오류 · 느린 응답 · 빈 결과 안내 | `src/app/page.tsx` (SSR 배너), `CameraNeckMeter.tsx` (카메라 권한/미감지/3초 지연), `DeskPostureApp.tsx` (빈 결과) | `/?demo=nocam`, `/?demo=denied`, `/?demo=slow`, `/?demo=api`, `/?demo=empty` |
+| 다음 행동 · 재방문 | `src/components/DeskPostureApp.tsx` (`네이버 쇼핑 ↗` 구매 링크, `copyToClipboard`, `downloadResultCardPng`, `handleSaveDesk`, `downloadWeeklyReminderIcs`) | 첫 화면 상단 1위 미리보기 및 제품 카드별 `네이버 쇼핑 ↗`·검색어 복사·PNG 저장·내 책상 저장·일요일 알림 |
+| 오류 · 느린 응답 · 빈 결과 안내 | `src/app/error.tsx` (런타임·API 오류 + 다시 불러오기), `src/app/loading.tsx` (3초 지연 안내), `src/app/page.tsx` (SSR 배너), `CameraNeckMeter.tsx` (카메라 권한/미감지/지연), `DeskPostureApp.tsx` (빈 결과) | `/?demo=nocam`, `/?demo=denied`, `/?demo=slow`, `/?demo=api`, `/?demo=empty` |
 | 페이지별 SEO · 동적 OG PNG | `src/app/opengraph-image.tsx`, `src/app/q/[slug]/opengraph-image.tsx`, `src/app/item/[slug]/opengraph-image.tsx`, `src/app/sitemap.ts` | `/`, `/q/[slug]`(7개), `/item/[slug]`(21개) 각각 고유 `title`·`description`·`canonical`·한글 PNG |
 | 주간 자동 갱신 · 키 비노출 | `scripts/fetch-genrank.mjs`, `.github/workflows/weekly-refresh.yml`, `scripts/test.mjs` | `npm test` (API 키 무노출 및 데이터 정합성 자동 검증) |
 
