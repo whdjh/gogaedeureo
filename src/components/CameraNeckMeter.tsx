@@ -39,6 +39,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
   const [lookingUp, setLookingUp] = useState<boolean>(false);
   const [slowNotice, setSlowNotice] = useState<boolean>(false);
   const [isInAppBrowser, setIsInAppBrowser] = useState<boolean>(false);
+  const [privacyBlur, setPrivacyBlur] = useState<boolean>(true);
 
   useEffect(() => {
     if (typeof navigator !== "undefined") {
@@ -268,20 +269,22 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
         </div>
       )}
 
-      {/* Live video preview with eye-level alignment guide overlay */}
+      {/* Live video preview with eye-level alignment guide & privacy blur overlay */}
       <div className={status === "running" ? "relative rounded-2xl overflow-hidden bg-[#191f28]" : "hidden"}>
         <video
           ref={videoRef}
           playsInline
           muted
-          className="w-full max-h-[240px] object-cover -scale-x-100 block"
+          className={`w-full max-h-[240px] object-cover -scale-x-100 block transition-all ${
+            privacyBlur ? "blur-md scale-105 opacity-70" : ""
+          }`}
         />
-        <div className="pointer-events-none absolute inset-x-0 top-[42%] border-t border-dashed border-white/70 flex justify-end px-3">
-          <span className="-mt-5 rounded bg-[#191f28]/75 px-2 py-0.5 text-[10px] font-medium text-white">
+        <div className="pointer-events-none absolute inset-x-0 top-[42%] border-t border-dashed border-white/80 flex justify-end px-3">
+          <span className="-mt-5 rounded bg-[#191f28]/80 px-2 py-0.5 text-[10px] font-medium text-white">
             눈높이 수평 기준선
           </span>
         </div>
-        <div className="absolute top-3 left-3 rounded-full bg-[#191f28]/85 text-white px-3 py-1 text-xs font-semibold tabular-nums">
+        <div className="absolute top-3 left-3 right-24 rounded-full bg-[#191f28]/85 text-white px-3 py-1 text-xs font-semibold tabular-nums truncate">
           {faceLost
             ? "얼굴이 보이지 않습니다 — 정면을 맞춰 주세요"
             : isLocked
@@ -292,6 +295,13 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
                   ? `측정 중 ${angleDeg}° — 평소처럼 화면을 보세요`
                   : "1단계: 정면(수평) 보고 아래 0° 기준 잡기"}
         </div>
+        <button
+          type="button"
+          onClick={() => setPrivacyBlur((v) => !v)}
+          className="absolute top-3 right-3 rounded-full bg-white/90 text-[#191f28] px-2.5 py-1 text-[11px] font-bold hover:bg-white cursor-pointer"
+        >
+          {privacyBlur ? "얼굴 가림 ON" : "얼굴 보기"}
+        </button>
       </div>
 
       {/* Primary CTA */}
