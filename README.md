@@ -55,7 +55,7 @@ GENRANK_API_KEY=grk_your_key npm run refresh
 - `/?demo=empty` — 조건에 맞는 제품이 없을 때 빈 결과 안내
 
 ## 개별 페이지 구조 (검색 노출 · OG 이미지)
-- `/` — 내 목 각도 측정 · 책상 높이 검산 · 6개 질문 빈틈 집계
+- `/` — 내 목 각도 측정 · 책상 높이 검산 · 7개 질문 빈틈 집계
 - `/q/[slug]` — 질문별 4주 집계, AI 모델별 원문 발췌, GenRank.com 원문 링크
 - `/item/[slug]` — 제품별 제원, 화면 크기별 내하중 여유율 판정, GenRank.com 브랜드 페이지 링크
 - 각 경로마다 고유 `<title>`, `meta description`, 동적 `opengraph-image`(1200×630)를 생성합니다.

@@ -117,7 +117,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const [deviceInches, setDeviceInches] = useState<number>(27);
   const [inchesInput, setInchesInput] = useState<string>("27");
   const [deviceWeightKg, setDeviceWeightKg] = useState<number>(4.8);
+  const [weightInput, setWeightInput] = useState<string>("4.8");
   const [deviceTopHeightCm, setDeviceTopHeightCm] = useState<number>(45.6);
+  const [topHeightInput, setTopHeightInput] = useState<string>("45.6");
   const [customSpecOpen, setCustomSpecOpen] = useState<boolean>(false);
 
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("monitor-arm");
@@ -182,7 +184,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
     setDeviceInches(clamped);
     if (syncInput) setInchesInput(String(clamped));
     setDeviceWeightKg(est.weightKg);
+    setWeightInput(String(est.weightKg));
     setDeviceTopHeightCm(est.topHeightCm);
+    setTopHeightInput(String(est.topHeightCm));
     const nextSpec: ScreenDeviceSpec = {
       id: nextKind === "laptop" ? "laptop-16" : "monitor-27",
       label: `${clamped}인치 ${nextKind === "laptop" ? "노트북" : "모니터"}`,
@@ -529,9 +533,18 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               setAngleDeg(savedDesk.angleDeg);
               setDeskHeightCm(savedDesk.deskHeightCm);
               if (savedDesk.deviceKind) setDeviceKind(savedDesk.deviceKind);
-              if (savedDesk.deviceInches) setDeviceInches(savedDesk.deviceInches);
-              if (savedDesk.deviceWeightKg) setDeviceWeightKg(savedDesk.deviceWeightKg);
-              if (savedDesk.deviceTopHeightCm) setDeviceTopHeightCm(savedDesk.deviceTopHeightCm);
+              if (savedDesk.deviceInches) {
+                setDeviceInches(savedDesk.deviceInches);
+                setInchesInput(String(savedDesk.deviceInches));
+              }
+              if (savedDesk.deviceWeightKg) {
+                setDeviceWeightKg(savedDesk.deviceWeightKg);
+                setWeightInput(String(savedDesk.deviceWeightKg));
+              }
+              if (savedDesk.deviceTopHeightCm) {
+                setDeviceTopHeightCm(savedDesk.deviceTopHeightCm);
+                setTopHeightInput(String(savedDesk.deviceTopHeightCm));
+              }
               setAngleManuallySet(true);
               goToStep(3);
             }}
@@ -660,8 +673,21 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   step="0.1"
                   min={0.5}
                   max={25}
-                  value={deviceWeightKg}
-                  onChange={(e) => setDeviceWeightKg(Math.max(0.5, Math.min(25, Number(e.target.value) || 1)))}
+                  value={weightInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setWeightInput(val);
+                    const num = Number(val);
+                    if (Number.isFinite(num) && num >= 0.5 && num <= 25) {
+                      setDeviceWeightKg(num);
+                    }
+                  }}
+                  onBlur={() => {
+                    const num = Number(weightInput);
+                    const clamped = Number.isFinite(num) ? Math.max(0.5, Math.min(25, num)) : deviceWeightKg;
+                    setDeviceWeightKg(clamped);
+                    setWeightInput(String(clamped));
+                  }}
                   className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
                 />
               </div>
@@ -675,11 +701,22 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   step="0.5"
                   min={15}
                   max={75}
-                  value={deviceTopHeightCm}
+                  value={topHeightInput}
                   onChange={(e) => {
-                    const v = Math.max(15, Math.min(75, Number(e.target.value) || 22));
-                    setDeviceTopHeightCm(v);
-                    applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(v) }, deskHeightCm);
+                    const val = e.target.value;
+                    setTopHeightInput(val);
+                    const num = Number(val);
+                    if (Number.isFinite(num) && num >= 15 && num <= 75) {
+                      setDeviceTopHeightCm(num);
+                      applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(num) }, deskHeightCm);
+                    }
+                  }}
+                  onBlur={() => {
+                    const num = Number(topHeightInput);
+                    const clamped = Number.isFinite(num) ? Math.max(15, Math.min(75, num)) : deviceTopHeightCm;
+                    setDeviceTopHeightCm(clamped);
+                    setTopHeightInput(String(clamped));
+                    applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(clamped) }, deskHeightCm);
                   }}
                   className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
                 />
