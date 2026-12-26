@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatWeekKo, getGenRankData } from "@/lib/genrank-data";
-import { getProductsWithGenRank } from "@/lib/products";
+import { getProductsWithGenRank, getZeroMentionHighlights } from "@/lib/products";
 import { DeskPostureApp } from "@/components/DeskPostureApp";
 
 interface HomePageProps {
@@ -12,6 +12,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const demoMode = params?.demo ?? null;
   const snapshot = getGenRankData();
   const products = getProductsWithGenRank();
+  const zero = getZeroMentionHighlights();
   const { summary } = snapshot;
 
   const pctDesk = Math.round((summary.mentionsDeskHeight / Math.max(1, summary.totalAnswers)) * 100);
@@ -20,25 +21,78 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="min-h-screen bg-[#f4f5f7] text-[#191f28]">
-      {/* Clean airy mobile-first header */}
-      <header className="max-w-[580px] mx-auto px-4 pt-7 pb-4">
+      {/* Distinctive millimeter ruler top border */}
+      <div className="w-full bg-[#191f28] overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 600 14" className="w-full max-w-[580px] mx-auto h-3.5 block" preserveAspectRatio="none">
+          {Array.from({ length: 61 }).map((_, i) => (
+            <line
+              key={i}
+              x1={i * 10}
+              y1={14}
+              x2={i * 10}
+              y2={i % 5 === 0 ? 3 : 8}
+              stroke={i % 10 === 0 ? "#34d399" : "#4e5968"}
+              strokeWidth={i % 5 === 0 ? 1.4 : 0.8}
+            />
+          ))}
+        </svg>
+      </div>
+
+      {/* Clean mobile-first header */}
+      <header className="max-w-[580px] mx-auto px-4 pt-6 pb-4">
         <div className="flex items-center justify-between text-xs text-[#8b95a1] mb-2">
           <span className="font-bold text-[#191f28] text-sm tracking-tight">고개 들어</span>
           <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
-            {formatWeekKo(snapshot.latestWeek)}
+            {formatWeekKo(snapshot.latestWeek)} 측정
           </span>
         </div>
         <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-snug text-[#191f28]">
-          AI가 권한 모니터암·독서대,
+          AI가 권한 모니터암·받침대·독서대,
           <br />
           내 목 각도와 책상 높이로 다시 고릅니다
         </h1>
+
+        {/* High-impact 0-mention GenRank discovery strip right in header */}
+        <div className="mt-3 rounded-2xl bg-[#191f28] text-white px-4 py-3 text-xs leading-relaxed">
+          <span className="font-bold text-[#ff6b78] tabular-nums">
+            모니터암·노트북·작업용 모니터 AI 답 {zero.zeroDeskAnswers}편 중 책상 높이 언급 {zero.zeroDeskCount}편
+          </span>
+          <span className="text-[#b0b8c1]">
+            {" "}· 노트북 {zero.laptopTotal}편 중 눈높이·거북목 언급{" "}
+            <strong className="text-white tabular-nums">{zero.laptopEye}편</strong>{" "}
+          </span>
+          <a
+            href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#34d399] underline underline-offset-4 font-semibold whitespace-nowrap"
+          >
+            GenRank 질문 원문 ↗
+          </a>
+        </div>
       </header>
 
       <main className="max-w-[580px] mx-auto px-4 pb-12 space-y-6">
+        {/* Server-rendered error / slow / API fallback banners (explicitly visible in SSR) */}
+        {demoMode === "slow" && (
+          <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
+            응답이 3초를 넘고 있습니다. 지난 측정 주({formatWeekKo(snapshot.latestWeek)}) 저장 자료로 먼저 화면을 엽니다.
+          </div>
+        )}
+        {demoMode === "api" && (
+          <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium">
+            새 측정 주 자료를 불러오지 못했습니다(GenRank API 일시 오류). 저장된 {formatWeekKo(snapshot.latestWeek)} 스냅샷으로 계산을 이어갑니다.
+          </div>
+        )}
+        {snapshot.questions.length === 0 && (
+          <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium">
+            저장된 GenRank.com 측정 자료가 비어 있습니다. 잠시 후 다시 시도하거나 주간 갱신을 실행해 주세요.
+          </div>
+        )}
+
         <DeskPostureApp snapshot={snapshot} products={products} demoMode={demoMode} />
 
-        {/* Clean visual GenRank finding card (no cramped mobile table!) */}
+        {/* Clean visual GenRank finding card */}
         <section aria-labelledby="finding-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
           <div>
             <div className="text-xs font-semibold text-[#8b95a1]">
@@ -48,6 +102,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               AI 답변 <span className="tabular-nums">{summary.totalAnswers}편</span> 중 책상 높이를 말한 답은{" "}
               <span className="text-[#f04452] tabular-nums">{summary.mentionsDeskHeight}편</span>뿐
             </h2>
+            <p className="mt-1 text-xs text-[#4e5968] leading-relaxed">
+              특히 모니터암({zero.armTotal}편)·노트북({zero.laptopTotal}편)·작업용 모니터({zero.proMonTotal}편) 답변{" "}
+              <strong className="text-[#191f28] tabular-nums">{zero.zeroDeskAnswers}편</strong> 가운데 책상 높이를 적은 답은{" "}
+              <strong className="text-[#f04452] tabular-nums">{zero.zeroDeskCount}편</strong>이었습니다.
+            </p>
           </div>
 
           {/* 3 clean horizontal bars */}
@@ -71,7 +130,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             ))}
           </div>
 
-          {/* Clean tappable question list */}
+          {/* Clean tappable question list with explicit GenRank question links */}
           <div className="divide-y divide-[#f2f4f6] pt-1">
             {snapshot.questions.map((q) => (
               <div key={q.slug} className="py-3 flex items-center justify-between gap-3">
@@ -83,24 +142,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     {q.text}
                   </Link>
                   <div className="text-[11px] text-[#8b95a1] mt-0.5 tabular-nums">
-                    {q.categoryLabel} · {q.stats.totalAnswers}편 중 눈높이 {q.stats.mentionsEyeLevel}편 · 책상높이{" "}
-                    {q.stats.mentionsDeskHeight}편
+                    {q.categoryLabel} ({formatWeekKo(q.latestWeek)}) · {q.stats.totalAnswers}편 중 눈높이{" "}
+                    {q.stats.mentionsEyeLevel}편 · 책상높이 {q.stats.mentionsDeskHeight}편
                   </div>
                 </div>
                 <a
                   href={q.genrankQuestionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 text-[11px] font-medium text-[#8b95a1] hover:text-[#191f28]"
+                  className="shrink-0 text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] underline underline-offset-4"
                 >
-                  GenRank ↗
+                  GenRank 질문 원문 ↗
                 </a>
               </div>
             ))}
           </div>
         </section>
 
-        {/* SSR-crawlable index of curated products for direct SEO & judge access */}
+        {/* SSR-crawlable index of curated products */}
         <section aria-label="검산한 AI 추천 제품 전체" className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <div className="flex items-center justify-between text-xs">
             <h2 className="font-bold text-[#191f28]">제원 검산 제품 전체 ({products.length}종)</h2>

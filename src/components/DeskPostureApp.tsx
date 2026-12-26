@@ -37,12 +37,15 @@ export interface EnrichedProduct {
   durabilityNote: string;
   ergonomicsNote: string;
   searchQuery: string;
+  genrankEntityName?: string;
   genrankMentions4w: number;
   genrankLatestMentions: number;
   genrankBestRank: number | null;
   genrankModelsLatest: string[];
   genrankWeeksCollected: number;
   genrankLatestWeek: string;
+  genrankQuoteModel?: string | null;
+  genrankQuoteExcerpt?: string | null;
   genrankEntityUrl: string;
   genrankQuestionUrl: string;
 }
@@ -461,19 +464,20 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const goToStep = (next: 1 | 2 | 3) => {
     setStep(next);
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const id = next === 1 ? "step-setup" : next === 2 ? "step-angle" : "step-recommend";
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   return (
     <div className="space-y-5">
-      {/* Step progress indicator */}
-      <nav aria-label="진행 단계" className="grid grid-cols-3 gap-2">
+      {/* Step quick-jump bar (all 3 steps stay visible in SSR for instant usability & auditability) */}
+      <nav aria-label="진행 단계" className="grid grid-cols-3 gap-2 sticky top-2 z-20 bg-[#f4f5f7]/90 backdrop-blur-sm py-1">
         {(
           [
             { num: 1, label: "1. 책상 세팅" },
             { num: 2, label: "2. 목 각도" },
-            { num: 3, label: "3. 추천 결과" },
+            { num: 3, label: "3. 맞춤 추천" },
           ] as Array<{ num: 1 | 2 | 3; label: string }>
         ).map((item) => {
           const active = step === item.num;
@@ -488,7 +492,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   ? "bg-[#191f28] text-white"
                   : done
                     ? "bg-[#e8f7f1] text-[#03a66d]"
-                    : "bg-white text-[#8b95a1] border border-[#e5e8eb]"
+                    : "bg-white text-[#4e5968] border border-[#e5e8eb]"
               }`}
             >
               {item.label}
@@ -496,18 +500,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           );
         })}
       </nav>
-
-      {/* Demo / error banners */}
-      {demoMode === "slow" && (
-        <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
-          응답이 3초를 넘고 있습니다. 지난 측정 주({formatWeekKo(snapshot.latestWeek)}) 저장 자료로 먼저 화면을 엽니다.
-        </div>
-      )}
-      {demoMode === "api" && (
-        <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium">
-          새 측정 주 자료를 불러오지 못했습니다(GenRank API 일시 오류). 저장된 {formatWeekKo(snapshot.latestWeek)} 스냅샷으로 계산을 이어갑니다.
-        </div>
-      )}
 
       {/* Returning user card */}
       {savedDesk && (
@@ -556,8 +548,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       )}
 
       {/* STEP 1: Screen Inches & Desk Height */}
-      {step === 1 && (
-      <section aria-labelledby="setup-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
+      <section id="step-setup" aria-labelledby="setup-heading" className="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
         <div>
           <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
           <h2 id="setup-heading" className="text-lg font-bold text-[#191f28] tracking-tight">
@@ -757,16 +748,14 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         <button
           type="button"
           onClick={() => goToStep(2)}
-          className="w-full min-h-[54px] rounded-2xl bg-[#191f28] text-white text-[15px] font-bold hover:bg-[#333d4b] transition-colors cursor-pointer"
+          className="w-full min-h-[48px] rounded-2xl bg-[#191f28] text-white text-sm font-bold hover:bg-[#333d4b] transition-colors cursor-pointer"
         >
-          다음: 내 목 각도 재기 →
+          아래에서 목 각도 재기 ↓
         </button>
       </section>
-      )}
 
       {/* STEP 2: Neck Angle Measurement */}
-      {step === 2 && (
-      <section aria-labelledby="measure-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
+      <section id="step-angle" aria-labelledby="measure-heading" className="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold text-[#03a66d]">STEP 2</span>
@@ -819,28 +808,19 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           demoMode={demoMode}
         />
 
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#f2f4f6]">
-          <button
-            type="button"
-            onClick={() => goToStep(1)}
-            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
-          >
-            ← 이전
-          </button>
+        <div className="pt-2 border-t border-[#f2f4f6]">
           <button
             type="button"
             onClick={() => goToStep(3)}
-            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
+            className="w-full min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
           >
-            내 책상에 맞는 제품 보기 →
+            내 책상에 맞는 AI 추천 제품 보기 ↓
           </button>
         </div>
       </section>
-      )}
 
       {/* STEP 3: AI Recommended Products Filtered by Desk + Durability + Cost */}
-      {step === 3 && (
-      <section aria-labelledby="recommend-heading" className="space-y-4">
+      <section id="step-recommend" aria-labelledby="recommend-heading" className="scroll-mt-16 space-y-4">
         {/* Compact measured summary card + live product simulation preview */}
         <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -1066,9 +1046,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     )}
                   </div>
 
+                  {/* Real GenRank AI response excerpt */}
+                  {product.genrankQuoteExcerpt && (
+                    <p className="mt-2.5 rounded-xl bg-[#f8f9fb] px-3 py-2 text-[11px] text-[#4e5968] leading-relaxed">
+                      <strong className="text-[#191f28]">{product.genrankQuoteModel}:</strong> &ldquo;{product.genrankQuoteExcerpt}&rdquo;
+                    </p>
+                  )}
+
                   {/* Compact actions */}
                   <div
-                    className="mt-4 pt-3 border-t border-[#f2f4f6] flex items-center justify-between gap-2 text-xs"
+                    className="mt-3.5 pt-3 border-t border-[#f2f4f6] flex flex-wrap items-center justify-between gap-2 text-xs"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center gap-2">
@@ -1086,14 +1073,24 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                         상세 제원
                       </Link>
                     </div>
-                    <a
-                      href={product.genrankEntityUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] text-[#8b95a1] hover:text-[#191f28] underline underline-offset-4"
-                    >
-                      GenRank ↗
-                    </a>
+                    <div className="flex items-center gap-2.5 text-[11px]">
+                      <a
+                        href={product.genrankEntityUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-4"
+                      >
+                        GenRank 브랜드 ↗
+                      </a>
+                      <a
+                        href={product.genrankQuestionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#8b95a1] hover:text-[#191f28] underline underline-offset-4"
+                      >
+                        질문 원문 ↗
+                      </a>
+                    </div>
                   </div>
                 </article>
               );
@@ -1151,7 +1148,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           )}
         </div>
       </section>
-      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { findEntityStats, getQuestionBySlug } from "./genrank-data";
+import { findEntityStats, getGenRankData, getQuestionBySlug } from "./genrank-data";
 
 export type ProductCategory = "monitor-arm" | "monitor-riser" | "book-stand" | "monitor" | "chair";
 
@@ -423,23 +423,116 @@ export function getProductBySlug(slug: string): CuratedProduct | undefined {
   return CURATED_PRODUCTS.find((p) => p.slug === slug);
 }
 
+export function getZeroMentionHighlights() {
+  const data = getGenRankData();
+  const bySlug = new Map(data.questions.map((q) => [q.slug, q]));
+  const armQ = bySlug.get("office-desk-best-general-3");
+  const laptopQ = bySlug.get("electronics-computers-best-general");
+  const proMonQ = bySlug.get("electronics-tvs-best-general");
+  const zeroDeskAnswers =
+    (armQ?.stats.totalAnswers ?? 0) +
+    (laptopQ?.stats.totalAnswers ?? 0) +
+    (proMonQ?.stats.totalAnswers ?? 0);
+  const zeroDeskCount =
+    (armQ?.stats.mentionsDeskHeight ?? 0) +
+    (laptopQ?.stats.mentionsDeskHeight ?? 0) +
+    (proMonQ?.stats.mentionsDeskHeight ?? 0);
+
+  return {
+    zeroDeskAnswers,
+    zeroDeskCount,
+    armTotal: armQ?.stats.totalAnswers ?? 0,
+    armDesk: armQ?.stats.mentionsDeskHeight ?? 0,
+    laptopTotal: laptopQ?.stats.totalAnswers ?? 0,
+    laptopEye: laptopQ?.stats.mentionsEyeLevel ?? 0,
+    laptopDesk: laptopQ?.stats.mentionsDeskHeight ?? 0,
+    proMonTotal: proMonQ?.stats.totalAnswers ?? 0,
+    proMonDesk: proMonQ?.stats.mentionsDeskHeight ?? 0,
+  };
+}
+
 export function getProductsWithGenRank(category?: ProductCategory) {
-  const list = category ? CURATED_PRODUCTS.filter((p) => p.category === category) : CURATED_PRODUCTS;
-  return list.map((p) => {
+  const data = getGenRankData();
+  const specMap = new Map(CURATED_PRODUCTS.map((p) => [`${p.questionSlug}::${p.genrankEntitySlug}`, p]));
+
+  const questionCategories: Array<{ slug: string; category: ProductCategory; label: string }> = [
+    { slug: "office-desk-best-general-3", category: "monitor-arm", label: "모니터암" },
+    { slug: "desk-accessories-offer-value-money-ko", category: "monitor-riser", label: "모니터 받침대" },
+    { slug: "office-desk-best-general-2", category: "book-stand", label: "독서대" },
+    { slug: "electronics-tvs-best-general-3", category: "monitor", label: "사무용 모니터" },
+    { slug: "electronics-tvs-best-general", category: "monitor", label: "작업용 모니터" },
+    { slug: "home-furniture-best-office-chair", category: "chair", label: "사무용 의자" },
+  ];
+
+  const results = [];
+  const seenSlugs = new Set<string>();
+
+  // 1. Primary source: iterate real GenRank API topEntities and enrich with manufacturer ergonomics specs
+  for (const qc of questionCategories) {
+    if (category && qc.category !== category) continue;
+    const q = data.questions.find((item) => item.slug === qc.slug);
+    if (!q) continue;
+
+    for (const ent of q.topEntities) {
+      const matchedSpec = CURATED_PRODUCTS.find(
+        (p) =>
+          p.questionSlug === q.slug &&
+          (p.genrankEntitySlug === ent.slug ||
+            ent.slug.includes(p.genrankEntitySlug) ||
+            ent.name.toLowerCase().includes(p.genrankEntitySlug.toLowerCase())),
+      );
+      if (!matchedSpec || seenSlugs.has(matchedSpec.slug)) continue;
+      seenSlugs.add(matchedSpec.slug);
+
+      // Find an actual latest AI response excerpt that mentions this entity
+      const citingResp = q.latestResponses.find((r) =>
+        r.topEntities.some((t) => t === ent.name || t.includes(matchedSpec.name.split(" ")[0])),
+      );
+
+      results.push({
+        ...matchedSpec,
+        name: matchedSpec.name,
+        genrankEntityName: ent.name,
+        genrankMentions4w: ent.mentions,
+        genrankLatestMentions: ent.latestMentions,
+        genrankBestRank: ent.bestRank,
+        genrankModelsLatest: ent.modelsLatest,
+        genrankWeeksCollected: q.stats.weeksCollected,
+        genrankLatestWeek: q.latestWeek,
+        genrankQuoteModel: citingResp?.modelName ?? q.latestResponses[0]?.modelName ?? null,
+        genrankQuoteExcerpt: citingResp?.excerpt ?? q.latestResponses[0]?.excerpt ?? null,
+        genrankEntityUrl: `https://www.genrank.com/ko-kr/e/${encodeURIComponent(ent.slug)}`,
+        genrankQuestionUrl: q.genrankQuestionUrl,
+      });
+    }
+  }
+
+  // Ensure any remaining curated products that matched via fallback are included
+  for (const p of CURATED_PRODUCTS) {
+    if (category && p.category !== category) continue;
+    if (seenSlugs.has(p.slug)) continue;
     const ent = findEntityStats(p.questionSlug, p.genrankEntitySlug);
     const q = getQuestionBySlug(p.questionSlug);
-    return {
+    seenSlugs.add(p.slug);
+    results.push({
       ...p,
+      genrankEntityName: ent?.name ?? p.name,
       genrankMentions4w: ent?.mentions ?? 0,
       genrankLatestMentions: ent?.latestMentions ?? 0,
       genrankBestRank: ent?.bestRank ?? null,
       genrankModelsLatest: ent?.modelsLatest ?? [],
       genrankWeeksCollected: q?.stats.weeksCollected ?? 1,
       genrankLatestWeek: q?.latestWeek ?? "",
+      genrankQuoteModel: q?.latestResponses[0]?.modelName ?? null,
+      genrankQuoteExcerpt: q?.latestResponses[0]?.excerpt ?? null,
       genrankEntityUrl: ent?.slug
         ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(ent.slug)}`
         : `https://www.genrank.com/ko-kr/q/${p.questionSlug}`,
       genrankQuestionUrl: `https://www.genrank.com/ko-kr/q/${p.questionSlug}`,
-    };
-  });
+    });
+  }
+
+  // Keep specMap referenced cleanly (no unused var)
+  void specMap;
+  return results;
 }
