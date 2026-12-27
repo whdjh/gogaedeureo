@@ -1,26 +1,26 @@
 {
-  "fetchedAt": "2026-12-25T13:31:43.214Z",
-  "latestWeek": "2026-12-20",
+  "fetchedAt": "2026-12-27T20:30:13.253Z",
+  "latestWeek": "2026-12-27",
   "weeks": [
+    "2026-12-27",
+    "2026-12-27",
     "2026-12-20",
     "2026-12-13",
     "2026-12-06",
     "2026-11-29",
     "2026-11-22",
     "2026-11-15",
-    "2026-11-08",
-    "2026-11-01",
-    "2026-10-25"
+    "2026-11-08"
   ],
   "summary": {
     "questionCount": 7,
     "weeksCount": 9,
-    "totalAnswers": 397,
-    "mentionsEyeLevel": 58,
-    "mentionsExactAngleNum": 45,
-    "mentionsDeskHeight": 13,
-    "mentionsLoadMargin": 23,
-    "mentionsWarranty": 151
+    "totalAnswers": 370,
+    "mentionsEyeLevel": 57,
+    "mentionsExactAngleNum": 39,
+    "mentionsDeskHeight": 15,
+    "mentionsLoadMargin": 21,
+    "mentionsWarranty": 140
   },
   "questions": [
     {
@@ -31,18 +31,32 @@
       "categoryKey": "products-office-desk",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-office-desk",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 66,
-        "mentionsEyeLevel": 8,
+        "totalAnswers": 62,
+        "mentionsEyeLevel": 9,
         "mentionsExactAngleNum": 3,
         "mentionsDeskHeight": 0,
-        "mentionsHeightCm": 46,
-        "mentionsLoadMargin": 18,
-        "mentionsWarranty": 15
+        "mentionsHeightCm": 45,
+        "mentionsLoadMargin": 17,
+        "mentionsWarranty": 14
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 2,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 2,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -91,20 +105,6 @@
           "eyeLevel": 1,
           "exactAngle": 0,
           "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 2,
-          "exactAngle": 0,
-          "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 1,
-          "exactAngle": 0,
-          "deskHeight": 0
         }
       ],
       "topEntities": [
@@ -113,9 +113,10 @@
           "slug": "카멜마운트-pma2x",
           "name": "카멜마운트 PMA2X",
           "mentions": 29,
-          "latestMentions": 3,
+          "latestMentions": 4,
           "bestRank": 1,
           "modelsLatest": [
+            "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
             "Google AI Overviews",
             "Naver AI Tab"
@@ -125,32 +126,32 @@
           "id": "5b3db020-26a4-4142-a032-ba153cffdb76",
           "slug": "nb-f80",
           "name": "NB F80",
-          "mentions": 28,
-          "latestMentions": 1,
+          "mentions": 25,
+          "latestMentions": 2,
           "bestRank": 1,
           "modelsLatest": [
-            "Claude Haiku 5.5"
+            "Claude Haiku 5.5",
+            "Gemini 3.5 Flash-Lite"
           ]
         },
         {
           "id": "b1c0e433-7db8-41d0-b90b-17d8749fa66b",
           "slug": "mss1h",
           "name": "MSS1H",
-          "mentions": 22,
-          "latestMentions": 2,
+          "mentions": 20,
+          "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Naver AI Tab",
-            "Naver AI Briefing"
+            "Naver AI Tab"
           ]
         },
         {
-          "id": "de629839-401f-40c9-a298-723c4c0ee617",
-          "slug": "카멜마운트-ca1",
-          "name": "카멜마운트 CA1",
-          "mentions": 18,
+          "id": "bfdef42e-98a1-4149-9b42-065166f31c3b",
+          "slug": "어고트론-trace-및-어고트론-lx",
+          "name": "어고트론 TRACE 및 어고트론 LX",
+          "mentions": 17,
           "latestMentions": 3,
-          "bestRank": 1,
+          "bestRank": 2,
           "modelsLatest": [
             "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
@@ -162,52 +163,43 @@
           "slug": "노스바유-h100",
           "name": "노스바유 H100",
           "mentions": 14,
-          "latestMentions": 0,
-          "bestRank": 2,
-          "modelsLatest": []
-        },
-        {
-          "id": "cb7a29d1-1172-41a8-88d5-6aead706c495",
-          "slug": "루나랩-스탠다드",
-          "name": "루나랩 스탠다드",
-          "mentions": 13,
           "latestMentions": 2,
-          "bestRank": 1,
+          "bestRank": 2,
           "modelsLatest": [
             "Claude Haiku 5.5",
-            "GPT-6 Luna"
-          ]
-        },
-        {
-          "id": "bfdef42e-98a1-4149-9b42-065166f31c3b",
-          "slug": "어고트론-trace-및-어고트론-lx",
-          "name": "어고트론 TRACE 및 어고트론 LX",
-          "mentions": 13,
-          "latestMentions": 0,
-          "bestRank": 2,
-          "modelsLatest": []
-        },
-        {
-          "id": "eddc8853-dd6e-4a46-8726-bad9d44e1b1e",
-          "slug": "어고트론-lx-모니터암",
-          "name": "어고트론 LX 모니터암",
-          "mentions": 12,
-          "latestMentions": 2,
-          "bestRank": 2,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite",
-            "GPT-6 Luna"
+            "Naver AI Tab"
           ]
         },
         {
           "id": "2734affb-c7d1-4c78-9d5a-9a4c68a3b320",
           "slug": "카멜마운트-amads",
           "name": "카멜마운트 AMADS",
-          "mentions": 11,
+          "mentions": 13,
+          "latestMentions": 2,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Google AI Overviews",
+            "Naver AI Tab"
+          ]
+        },
+        {
+          "id": "de629839-401f-40c9-a298-723c4c0ee617",
+          "slug": "카멜마운트-ca1",
+          "name": "카멜마운트 CA1",
+          "mentions": 13,
+          "latestMentions": 0,
+          "bestRank": 1,
+          "modelsLatest": []
+        },
+        {
+          "id": "cb7a29d1-1172-41a8-88d5-6aead706c495",
+          "slug": "루나랩-스탠다드",
+          "name": "루나랩 스탠다드",
+          "mentions": 12,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Google AI Overviews"
+            "Gemini 3.5 Flash-Lite"
           ]
         },
         {
@@ -215,15 +207,6 @@
           "slug": "카멜마운트-ca2",
           "name": "카멜마운트 CA2",
           "mentions": 10,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "284a55ef-daba-4bb4-8997-471b1ab00285",
-          "slug": "카멜마운트-pma-2",
-          "name": "카멜마운트 PMA-2",
-          "mentions": 9,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
@@ -231,47 +214,61 @@
           ]
         },
         {
-          "id": "424e4422-409e-4b26-86ac-d0ded2f92f8b",
-          "slug": "카멜마운트-mss2",
-          "name": "카멜마운트 MSS2",
-          "mentions": 7,
-          "latestMentions": 2,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Naver AI Tab",
-            "Naver AI Briefing"
-          ]
+          "id": "eddc8853-dd6e-4a46-8726-bad9d44e1b1e",
+          "slug": "어고트론-lx-모니터암",
+          "name": "어고트론 LX 모니터암",
+          "mentions": 10,
+          "latestMentions": 0,
+          "bestRank": 2,
+          "modelsLatest": []
         },
         {
-          "id": "1a96c5e2-0bcc-44c0-8760-630e2187516c",
-          "slug": "루나랩-헤비-모니터암",
-          "name": "루나랩 헤비 모니터암",
-          "mentions": 6,
-          "latestMentions": 2,
+          "id": "6ce0dd8e-b10d-4337-a51b-c534528a0541",
+          "slug": "카멜마운트-mss2p",
+          "name": "카멜마운트 MSS2P",
+          "mentions": 7,
+          "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "GPT-6 Luna",
-            "Naver AI Briefing"
+            "Claude Haiku 5.5"
           ]
         },
         {
           "id": "b514e047-0de8-49bc-8462-53b4d7966969",
           "slug": "카멜-ca1n",
           "name": "카멜 CA1N",
-          "mentions": 5,
+          "mentions": 6,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
+            "Naver AI Tab"
           ]
         },
         {
-          "id": "2be27eb8-efce-4f67-9931-016ea242b07e",
-          "slug": "루나랩-슬림-벽밀착-모니터암",
-          "name": "루나랩 슬림 / 벽밀착 모니터암",
+          "id": "284a55ef-daba-4bb4-8997-471b1ab00285",
+          "slug": "카멜마운트-pma-2",
+          "name": "카멜마운트 PMA-2",
           "mentions": 5,
           "latestMentions": 0,
           "bestRank": 1,
+          "modelsLatest": []
+        },
+        {
+          "id": "1a96c5e2-0bcc-44c0-8760-630e2187516c",
+          "slug": "루나랩-헤비-모니터암",
+          "name": "루나랩 헤비 모니터암",
+          "mentions": 5,
+          "latestMentions": 0,
+          "bestRank": 1,
+          "modelsLatest": []
+        },
+        {
+          "id": "4ff2d82e-27dd-476e-b61b-17c14a3afbd5",
+          "slug": "알파스캔-aoc-am400",
+          "name": "알파스캔 AOC AM400",
+          "mentions": 5,
+          "latestMentions": 0,
+          "bestRank": 3,
           "modelsLatest": []
         }
       ],
@@ -279,22 +276,22 @@
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T16:15:40.886+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상을 넓게 쓰려면 받침대를 없애고 모니터를 허공에 띄우는 싱글 모니터암이 가장 효과적입니다. 2026년 기준으로 많이 언급되는 모델은 다음과 같습니다. 1. 카멜마운트 CA1 (가성비 1순위) - 2만 원대이고,…",
-          "entityCount": 5,
+          "measuredAt": "2026-12-26T16:09:34.981+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상 공간을 넓게 쓰려면 책상 위 받침대를 없애는 기둥형(폴타입) 싱글암이 가장 잘 맞습니다. 아래는 검색된 2026년 후기·비교 글을 기준으로 정리한 후보입니다. 1. 카멜마운트 MSS2P (폴타입 이지밸런스) 기…",
+          "entityCount": 6,
           "topEntities": [
-            "카멜마운트 CA1",
+            "카멜마운트 MSS2P",
+            "노스바유 H100",
             "NB F80",
-            "알파스캔 AOC AM400",
-            "루나랩 스탠다드"
+            "카멜마운트 PMA2X"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": true,
-            "mentionsExactAngleNum": true,
+            "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": true,
+            "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
             "mentionsWarranty": false
           }
@@ -302,38 +299,37 @@
         {
           "modelId": "google/gemini-3.5-flash-lite",
           "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T16:14:58.62+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상 위 공간을 가장 극적으로 넓혀주는 핵심 아이템은 단연 모니터암입니다. 모니터 받침대가 사라지는 것만으로도 책상 면적이 두 배로 넓어지는 효과를 볼 수 있습니다. 예산, 모니터 무게, 그리고 책상 공간 활용도에…",
-          "entityCount": 6,
+          "measuredAt": "2026-12-26T16:10:45.227+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상 공간을 넓게 쓰기 위해 모니터암을 찾으시는군요! 모니터 스탠드만 없애도 책상 활용도가 최소 2배 이상 넓어지는 효과를 볼 수 있습니다. 예산과 모니터 크기에 맞춰 가장 평이 좋은 대표적인 모니터암들을 정리해 드…",
+          "entityCount": 7,
           "topEntities": [
-            "카멜마운트 CA1",
-            "카멜 CA1N",
-            "노스바유 NB F100A",
-            "어고트론 LX 모니터암"
+            "NB F80",
+            "카멜마운트 CA2",
+            "카멜마운트 GMA2",
+            "루나랩 스탠다드"
           ],
           "flags": {
             "mentionsEyeLevel": false,
-            "mentionsAngleDeg": true,
+            "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
-            "mentionsLoadMargin": true,
-            "mentionsWarranty": false
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "openai/gpt-6-luna",
           "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T16:15:07.588+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상 공간을 넓히려면 받침대형보다 클램프 고정식 싱글 모니터암이 좋아요. 모니터 받침대 자리가 통째로 비어서 키보드나 노트를 놓기 편해집니다. - 무난한 추천: 루나랩 스탠다드 싱글 — 17~34인치, 최대 9.5k…",
-          "entityCount": 4,
+          "measuredAt": "2026-12-26T16:10:28.872+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상 공간을 넓히려는 목적이면 카멜마운트 AMA2 싱글부터 추천해요. 스탠드를 치워 모니터 아래를 비울 수 있고, 장력 조절이 간편한 셀프밸런스 방식입니다. 모니터 무게 최대 9kg, VESA 75×75/100×10…",
+          "entityCount": 3,
           "topEntities": [
-            "루나랩 스탠다드",
-            "어고트론 LX 모니터암",
-            "카멜마운트 CA1",
-            "루나랩 헤비 모니터암"
+            "카멜마운트 AMA2 싱글",
+            "어고트론 TRACE 및 어고트론 LX",
+            "카멜마운트 BMA-2"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -341,45 +337,45 @@
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": true
-          }
-        },
-        {
-          "modelId": "serpapi/google-ai-overview",
-          "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T16:15:06.841+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상을 넓게 쓰려면 벽면 밀착형(스페이스 세이빙) 구조나 하중 지지력이 탄탄한 암 타입 을 고르는 게 핵심입니다. 스탠드 자리를 없애고 모니터를 뒤로 당길 수 있으면 키보드·노트북·필기 공간을 훨씬 확보할 수 있습니…",
-          "entityCount": 4,
-          "topEntities": [
-            "카멜마운트 AMADS",
-            "루나랩 스페이스 세이빙 듀얼 모니터암",
-            "에르고트론 LX 듀얼",
-            "카멜마운트 PMA2X"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
             "mentionsLoadMargin": true,
             "mentionsWarranty": false
           }
         },
         {
+          "modelId": "serpapi/google-ai-overview",
+          "modelName": "Google AI Overviews",
+          "measuredAt": "2026-12-26T16:09:50.912+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상을 넓게 쓰려면 듀얼 벽면밀착형은 루나랩 스페이스 세이빙 듀얼 모니터암 또는 카멜마운트 AMADS, 초고중량 싱글·확장성은 카멜마운트 PMA2X, 장기 내구성과 잦은 위치 조절이 핵심이면 에르고트론 LX 듀얼 을…",
+          "entityCount": 4,
+          "topEntities": [
+            "루나랩 스페이스 세이빙 듀얼 모니터암",
+            "카멜마운트 AMADS",
+            "카멜마운트 PMA2X",
+            "에르고트론 LX 듀얼"
+          ],
+          "flags": {
+            "mentionsEyeLevel": true,
+            "mentionsAngleDeg": true,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": true,
+            "mentionsLoadMargin": true,
+            "mentionsWarranty": true
+          }
+        },
+        {
           "modelId": "serpapi/naver-ai-mode",
           "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T16:15:42.76+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상 공간을 넓게 쓰려면 카멜마운트 PMA2X는 큰 모니터를 지탱하기 좋고, 카멜마운트 MPS2는 49인치까지 지원해요. 어고트론 LX 폴타입은 기둥형으로 공간을 활용하기 좋지만, 구매 전 모니터 무게와 책상 두께를…",
-          "entityCount": 8,
+          "measuredAt": "2026-12-26T16:09:38.492+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상 공간을 넓게 쓰려면 카멜마운트 MSS1H를 추천해요. 모니터 받침대가 차지하는 공간을 줄이고, 가스스프링으로 높이와 위치를 조절할 수 있습니다. 모니터가 무겁다면 PMA2X, 두 대를 함께 쓴다면 AMADS도…",
+          "entityCount": 6,
           "topEntities": [
+            "MSS1H",
             "카멜마운트 PMA2X",
-            "카멜마운트 MPS2",
-            "어고트론 LX 45-241-224",
-            "MSS1H"
+            "카멜마운트 AMADS",
+            "노스바유 H100"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -388,27 +384,23 @@
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": true
+            "mentionsWarranty": false
           }
         },
         {
           "modelId": "serpapi/naver-ai-overview",
           "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T16:14:57.805+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "책상을 넓게 사용하기 위한 모니터암은 모니터 받침대를 제거하여 작업 공간을 확보하고, 원하는 높이와 각도로 모니터를 자유롭게 조절할 수 있게 해줍니다.  모니터암 선택 시 고려 사항  모니터암 선택 시에는 단순히 화…",
-          "entityCount": 3,
-          "topEntities": [
-            "루나랩 헤비 모니터암",
-            "MSS1H",
-            "카멜마운트 MSS2"
-          ],
+          "measuredAt": "2026-12-26T16:09:51.285+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "책상을 넓게 사용하기 위해 모니터암을 선택할 때는 모니터의 무게와 크기, 책상과의 고정 방식, 그리고 원하는 조절 범위를 꼼꼼히 확인하는 것이 중요합니다.  모니터암 선택 시 주요 고려 사항  모니터암은 모니터 받침…",
+          "entityCount": 0,
+          "topEntities": [],
           "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
+            "mentionsEyeLevel": true,
+            "mentionsAngleDeg": true,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
+            "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
             "mentionsWarranty": false
           }
@@ -423,18 +415,32 @@
       "categoryKey": "products-office-desk",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/office-desk-best-general-2",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-office-desk",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 64,
-        "mentionsEyeLevel": 40,
-        "mentionsExactAngleNum": 23,
+        "totalAnswers": 60,
+        "mentionsEyeLevel": 35,
+        "mentionsExactAngleNum": 21,
         "mentionsDeskHeight": 1,
-        "mentionsHeightCm": 61,
+        "mentionsHeightCm": 57,
         "mentionsLoadMargin": 0,
-        "mentionsWarranty": 1
+        "mentionsWarranty": 0
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 4,
+          "exactAngle": 2,
+          "deskHeight": 0
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 4,
+          "exactAngle": 2,
+          "deskHeight": 0
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -483,20 +489,6 @@
           "eyeLevel": 6,
           "exactAngle": 4,
           "deskHeight": 1
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 7,
-          "exactAngle": 3,
-          "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 6,
-          "exactAngle": 3,
-          "deskHeight": 0
         }
       ],
       "topEntities": [
@@ -504,31 +496,27 @@
           "id": "4a66afab-a930-4234-a5bf-b9941f1fb229",
           "slug": "노르잇-pr02a",
           "name": "노르잇 PR02A",
-          "mentions": 19,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "6bc937ab-a4cb-4c2c-8ef3-882f88f87f18",
-          "slug": "알파-103-독서대",
-          "name": "알파 103 독서대",
-          "mentions": 14,
-          "latestMentions": 1,
+          "mentions": 22,
+          "latestMentions": 3,
           "bestRank": 1,
           "modelsLatest": [
-            "Claude Haiku 5.5"
+            "Claude Haiku 5.5",
+            "Naver AI Tab",
+            "Naver AI Briefing"
           ]
         },
         {
           "id": "406f6dfb-9081-4153-8833-6b13b7d136d6",
           "slug": "노르잇-투명독서대-pr01a",
           "name": "노르잇 투명독서대 PR01A",
-          "mentions": 14,
-          "latestMentions": 2,
+          "mentions": 21,
+          "latestMentions": 5,
           "bestRank": 1,
           "modelsLatest": [
+            "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
+            "GPT-6 Luna",
+            "Google AI Overviews",
             "Naver AI Tab"
           ]
         },
@@ -536,7 +524,41 @@
           "id": "a22f7dbf-58b5-4a2e-b4ca-0ba049a9445a",
           "slug": "위즈독서대-루미60-2단",
           "name": "위즈독서대 루미60 2단",
-          "mentions": 13,
+          "mentions": 14,
+          "latestMentions": 2,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5",
+            "Google AI Overviews"
+          ]
+        },
+        {
+          "id": "6bc937ab-a4cb-4c2c-8ef3-882f88f87f18",
+          "slug": "알파-103-독서대",
+          "name": "알파 103 독서대",
+          "mentions": 12,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "248c0006-8c27-4bb5-a618-7c43f2fa0e30",
+          "slug": "나이스-독서대-o-101",
+          "name": "나이스 독서대 O.101",
+          "mentions": 9,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "8c7fadcb-9e3d-49db-9479-d0e7393273be",
+          "slug": "oyeah-다용도-360도-회전-독서대",
+          "name": "OYEAH 다용도 360도 회전 독서대",
+          "mentions": 9,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
@@ -547,132 +569,117 @@
           "id": "1196acc9-5970-4f96-986c-69abf0363054",
           "slug": "노르잇-pr01a",
           "name": "노르잇 PR01A",
-          "mentions": 10,
-          "latestMentions": 1,
+          "mentions": 9,
+          "latestMentions": 0,
           "bestRank": 1,
-          "modelsLatest": [
-            "Naver AI Tab"
-          ]
+          "modelsLatest": []
         },
         {
           "id": "d429a385-42fa-45ee-a6f4-20d7c3b9f637",
           "slug": "이룸-프라임-2단",
           "name": "이룸 프라임 2단",
-          "mentions": 9,
+          "mentions": 7,
           "latestMentions": 1,
-          "bestRank": 1,
+          "bestRank": 2,
           "modelsLatest": [
-            "Naver AI Tab"
+            "Gemini 3.5 Flash-Lite"
           ]
-        },
-        {
-          "id": "8c7fadcb-9e3d-49db-9479-d0e7393273be",
-          "slug": "oyeah-다용도-360도-회전-독서대",
-          "name": "OYEAH 다용도 360도 회전 독서대",
-          "mentions": 8,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
         },
         {
           "id": "c2bda620-ffa4-4dc5-9664-e61b949bab52",
           "slug": "북스테이션-bs02bw",
           "name": "북스테이션 BS02BW",
-          "mentions": 8,
-          "latestMentions": 0,
-          "bestRank": 4,
-          "modelsLatest": []
-        },
-        {
-          "id": "248c0006-8c27-4bb5-a618-7c43f2fa0e30",
-          "slug": "나이스-독서대-o-101",
-          "name": "나이스 독서대 O.101",
           "mentions": 7,
           "latestMentions": 1,
-          "bestRank": 1,
+          "bestRank": 4,
           "modelsLatest": [
             "Claude Haiku 5.5"
-          ]
-        },
-        {
-          "id": "e1367410-cc49-4e82-94d3-971b8b823810",
-          "slug": "동아-퍼스트-2단-독서대",
-          "name": "동아 퍼스트 2단 독서대",
-          "mentions": 7,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
           ]
         },
         {
           "id": "4cf24944-8314-4111-9d52-602354d2b498",
           "slug": "원드림-스카이-원목-2단-독서대",
           "name": "원드림 스카이 원목 2단 독서대",
-          "mentions": 7,
-          "latestMentions": 0,
+          "mentions": 6,
+          "latestMentions": 1,
           "bestRank": 2,
-          "modelsLatest": []
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
         },
         {
-          "id": "ade30108-89dc-4d8a-978f-2db6160fb14b",
-          "slug": "위너-2단-독서대",
-          "name": "위너 2단 독서대",
+          "id": "59d472e6-790c-4813-926b-0a5f908fa032",
+          "slug": "아이레벨-독서대-제품",
+          "name": "아이레벨 독서대 (제품)",
           "mentions": 6,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
+          "latestMentions": 1,
+          "bestRank": 2,
+          "modelsLatest": [
+            "Naver AI Tab"
+          ]
         },
         {
-          "id": "11b3e747-1a26-4f55-9154-6a387b832c39",
-          "slug": "조르벨리스-360도-접이식-독서대",
-          "name": "조르벨리스 360도 접이식 독서대",
+          "id": "f7902911-9441-4028-8d4f-17e38531a292",
+          "slug": "프로살림-컨시어북",
+          "name": "프로살림 컨시어북",
           "mentions": 6,
-          "latestMentions": 0,
+          "latestMentions": 1,
           "bestRank": 2,
-          "modelsLatest": []
+          "modelsLatest": [
+            "Naver AI Tab"
+          ]
+        },
+        {
+          "id": "0002a198-1263-4825-9051-4626e7ee86a8",
+          "slug": "이룸-프라임-필기용-독서대",
+          "name": "이룸 프라임 필기용 독서대",
+          "mentions": 6,
+          "latestMentions": 2,
+          "bestRank": 4,
+          "modelsLatest": [
+            "Gemini 3.5 Flash-Lite",
+            "Naver AI Tab"
+          ]
+        },
+        {
+          "id": "ced2c7ec-c1da-4eac-a059-afe72283b99b",
+          "slug": "이룸-프라임-엘리베이터-2단-독서대",
+          "name": "이룸 프라임 엘리베이터 2단 독서대",
+          "mentions": 6,
+          "latestMentions": 1,
+          "bestRank": 4,
+          "modelsLatest": [
+            "Gemini 3.5 Flash-Lite"
+          ]
         },
         {
           "id": "84cc69f1-f91d-4d1b-b6b0-170e9f0d9939",
           "slug": "코믈리-다용도-높이-조절-접이식",
           "name": "코믈리 다용도 높이 조절 접이식",
           "mentions": 5,
-          "latestMentions": 1,
+          "latestMentions": 0,
           "bestRank": 1,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
-        },
-        {
-          "id": "43c2e0df-f28a-4e39-a511-7165d84d77b3",
-          "slug": "hk-sell-접이식-높이-각도조절-북스탠드-화이트",
-          "name": "HK.sell 접이식 높이·각도조절 북스탠드 (화이트)",
-          "mentions": 5,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
+          "modelsLatest": []
         }
       ],
       "latestResponses": [
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T16:23:43.515+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부용 독서대는 쓰는 장소와 책 두께에 따라 고르면 됩니다. 최근 자료를 기준으로 정리했습니다. 1. 가성비 위주라면 - 코믈리 다용도 높이 조절 접이식 독서대는 접이식이라 보관이 편하고, 공간이 좁은 학생에게 맞는…",
+          "measuredAt": "2026-12-26T16:22:05.358+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부용으로 많이 추천되는 독서대를 용도별로 정리했습니다. 참고로 아래 자료 대부분은 쿠팡 파트너스 링크가 포함된 추천 글이라 가격은 바뀔 수 있고, 직접 써본 후기보다는 제품 사양 위주로 봐 주세요. 1. 가성비 입…",
           "entityCount": 9,
           "topEntities": [
-            "코믈리 다용도 높이 조절 접이식",
             "나이스 독서대 O.101",
-            "노르잇 높이조절 독서대(PR01A/PR02A)",
-            "이룸 프라임 엘리베이터 2단 독서대"
+            "알파 103 독서대",
+            "OYEAH 다용도 360도 회전 독서대",
+            "노르잇 투명독서대 PR01A"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": true,
-            "mentionsExactAngleNum": false,
+            "mentionsExactAngleNum": true,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
@@ -682,15 +689,38 @@
         {
           "modelId": "google/gemini-3.5-flash-lite",
           "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T16:23:38.416+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부할 때 쓰는 독서대는 ‘어떤 책(또는 기기)으로 얼마나 오래 공부하는가’에 따라 선택 기준이 완전히 달라집니다. 공부 목적과 스타일에 따른 대표적인 추천 제품군과 특징을 정리해 드릴 테니 본인에게 맞는 타입을 골…",
-          "entityCount": 9,
+          "measuredAt": "2026-12-26T16:21:18.802+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부할 때 쓰는 독서대는 목과 허리의 피로를 줄여주고, 오랜 시간 집중할 수 있도록 도와주는 핵심 스터디 기템입니다. 공부 목적(암기, 문제풀이, 인강 시청 등)에 따라 선호되는 제품군이 다르므로, 대표적인 추천 제…",
+          "entityCount": 13,
           "topEntities": [
-            "위즈독서대 에이블",
-            "위너 독서대 (알리미)",
-            "동아 퍼스트 2단 독서대",
+            "노르잇 독서대",
+            "메르마",
+            "그리디파머스",
             "노르잇 투명독서대 PR01A"
+          ],
+          "flags": {
+            "mentionsEyeLevel": true,
+            "mentionsAngleDeg": true,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": true,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        },
+        {
+          "modelId": "openai/gpt-6-luna",
+          "modelName": "GPT-6 Luna",
+          "measuredAt": "2026-12-26T16:21:25.591+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부용으로 하나만 고른다면 아이레벨 N40을 추천해요. 상판이 넓고 높이·각도를 조절할 수 있어서 큰 교재를 올려놓고 보기 좋습니다. 다만 공식몰 표시 가격은 52,500원이고, 확인 시점에 판매 상태가 달라질 수…",
+          "entityCount": 4,
+          "topEntities": [
+            "아이레벨 N40",
+            "노르잇 투명독서대 PR01A",
+            "아이레벨 L40",
+            "에이스 502S"
           ],
           "flags": {
             "mentionsEyeLevel": true,
@@ -703,38 +733,16 @@
           }
         },
         {
-          "modelId": "openai/gpt-6-luna",
-          "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T16:23:40.208+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부용으로 딱 하나만 고른다면 아이레벨 N40-B를 추천해요. 높이와 각도를 조절할 수 있고, 상판이 40×26.5cm라 교재를 올려놓고 문제를 풀기에도 괜찮은 편입니다. 공식몰 기준 52,500원이에요. ([eye…",
-          "entityCount": 3,
-          "topEntities": [
-            "아이레벨 N40-B",
-            "ABKO READING DESK01",
-            "플레이블 2단 독서대"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": true,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": true,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        },
-        {
           "modelId": "serpapi/google-ai-overview",
           "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T16:23:46.787+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부 스타일과 책상 환경에 따라 시야를 확보해 거북목을 예방하는 높이·각도 조절형, 필기와 독서를 병행하는 2단 원목형, 휴대성이 뛰어난 슬림 철제형  주요 추천 독서대 - 무아스 투명 와이드 접이식 프리미엄 높이조…",
+          "measuredAt": "2026-12-26T16:21:41.416+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부 스타일에 따라 선택하기 좋도록 필기·수험용 2단 독서대, 눈높이 조절용 투명 독서대, 휴대용 독서대 세 가지 유형의 대표 제품을 추천해 드립니다.  장시간 수험생·필기 겸용 (2단 독서대) 책과 노트를 동시에…",
           "entityCount": 3,
           "topEntities": [
-            "무아스 투명 와이드 접이식 프리미엄 높이조절 독서대",
-            "문구/GIFT 니스툴 각도조절 높이조절 3in1 독서대 실버",
-            "(모닝글로리) 18 슬림철재 독서대 L 다크브라운 휴대용독서대"
+            "위즈독서대 루미60 2단",
+            "노르잇 투명독서대 PR01A",
+            "북스테이션 독서대 휴대용 북스탠드 소형"
           ],
           "flags": {
             "mentionsEyeLevel": true,
@@ -749,15 +757,15 @@
         {
           "modelId": "serpapi/naver-ai-mode",
           "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T16:23:45.185+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부용으로는 노르잇 투명독서대, 이룸 프라임 2단 독서대, 아이레벨 독서대를 추천해요. 세 제품 모두 높이와 각도를 조절할 수 있고, 노르잇은 투명한 디자인, 이룸은 넓은 가로 폭, 아이레벨은 중간 크기의 가로 폭이…",
-          "entityCount": 12,
+          "measuredAt": "2026-12-26T16:22:32.756+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부용으로는 노르잇 PR02A와 PR01A를 추천해요. 둘 다 높이와 각도를 조절할 수 있고, PR02A는 PR01A보다 가로 폭이 넓지만 가격이 더 높습니다. [1, 2]  추천 독서대별 특징과 가격  노르잇 투명…",
+          "entityCount": 10,
           "topEntities": [
+            "노르잇 PR02A",
             "노르잇 투명독서대 PR01A",
-            "이룸 프라임 2단",
-            "아이레벨 독서대 (제품)",
-            "노르잇 투명독서대 높이조절 아크릴 책받침대 북스탠드 PR02A"
+            "2단 독서대 각도 높이 조절 독서대 PL260(W)",
+            "아이레벨 독서대 (제품)"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -772,17 +780,20 @@
         {
           "modelId": "serpapi/naver-ai-overview",
           "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T16:24:36.51+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "공부할 때 사용하기 좋은 독서대는 사용 목적과 환경에 따라 투명 아크릴, 원목, 또는 다기능 거치대 형태로 다양하게 추천될 수 있습니다.  독서대 종류별 특징 비교[1] [3] | 독서대 종류 | 주요 특징 | 추천…",
-          "entityCount": 0,
-          "topEntities": [],
+          "measuredAt": "2026-12-26T16:21:19.855+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "공부할 때 사용하기 좋은 독서대는 사용 목적과 환경에 따라 다양한 종류가 있으며, 특히 독서와 필기를 병행하거나 자세 교정에 도움을 주는 제품들이 추천됩니다.  독서대 선택 시 고려 사항  사용 목적에 따라 독서대…",
+          "entityCount": 2,
+          "topEntities": [
+            "노르잇 PR02A",
+            "노르잇 PR02B"
+          ],
           "flags": {
-            "mentionsEyeLevel": false,
+            "mentionsEyeLevel": true,
             "mentionsAngleDeg": true,
-            "mentionsExactAngleNum": false,
+            "mentionsExactAngleNum": true,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
+            "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
             "mentionsWarranty": false
           }
@@ -791,16 +802,16 @@
     },
     {
       "slug": "desk-accessories-offer-value-money-ko",
-      "text": "가성비 좋은 데스크 정리용품은?",
+      "text": "desk-accessories-offer-value-money-ko",
       "category": "monitor-riser",
       "categoryLabel": "모니터 받침대·정리",
       "categoryKey": "products-office-desk",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/desk-accessories-offer-value-money-ko",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-office-desk",
-      "latestWeek": "2026-09-27",
+      "latestWeek": "2026-12-27",
       "stats": {
-        "weeksCollected": 1,
-        "totalAnswers": 3,
+        "weeksCollected": 0,
+        "totalAnswers": 0,
         "mentionsEyeLevel": 0,
         "mentionsExactAngleNum": 0,
         "mentionsDeskHeight": 0,
@@ -808,188 +819,9 @@
         "mentionsLoadMargin": 0,
         "mentionsWarranty": 0
       },
-      "weeklyStats": [
-        {
-          "weekStart": "2026-09-27",
-          "answers": 3,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
-        }
-      ],
-      "topEntities": [
-        {
-          "id": "482b4141-201f-4304-850e-e4f6bdf3ae72",
-          "slug": "다이소",
-          "name": "다이소",
-          "mentions": 3,
-          "latestMentions": 3,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Claude Sonnet 5",
-            "Gemini 3.7 Flash",
-            "GPT-5.6 Luna"
-          ]
-        },
-        {
-          "id": "19183c7d-6ad6-4429-8d5f-ffd227b496bb",
-          "slug": "이케아",
-          "name": "이케아",
-          "mentions": 2,
-          "latestMentions": 2,
-          "bestRank": 2,
-          "modelsLatest": [
-            "Claude Sonnet 5",
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "a312e8a9-4880-4b92-a68d-1a26cd068ac4",
-          "slug": "쿠팡",
-          "name": "쿠팡",
-          "mentions": 2,
-          "latestMentions": 2,
-          "bestRank": 3,
-          "modelsLatest": [
-            "Claude Sonnet 5",
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "56f43fa5-ebc4-4499-99c2-15cd70b98839",
-          "slug": "알리익스프레스",
-          "name": "알리익스프레스",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 5,
-          "modelsLatest": [
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "3f445e01-bacc-4514-81a4-bd21d673ca04",
-          "slug": "sigfinn",
-          "name": "SIGFINN",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 12,
-          "modelsLatest": [
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "5b3db020-26a4-4142-a032-ba153cffdb76",
-          "slug": "nb-f80",
-          "name": "NB F80",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 13,
-          "modelsLatest": [
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "7d207fbb-e9c1-4157-8288-421ef582e1bf",
-          "slug": "네이버-쇼핑",
-          "name": "네이버 쇼핑",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 15,
-          "modelsLatest": [
-            "Claude Sonnet 5"
-          ]
-        },
-        {
-          "id": "2d6d1997-7247-4093-9168-ef820534ab55",
-          "slug": "이케아-스코디스-타공판",
-          "name": "이케아 스코디스 타공판",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 22,
-          "modelsLatest": [
-            "Gemini 3.7 Flash"
-          ]
-        },
-        {
-          "id": "88a7a2a6-35f3-4f3e-9c58-29c68868a9c8",
-          "slug": "뫼일리그-möjlighet-헤드폰-태블릿-스탠드",
-          "name": "뫼일리그 (MÖJLIGHET) 헤드폰/태블릿 스탠드",
-          "mentions": 1,
-          "latestMentions": 1,
-          "bestRank": 23,
-          "modelsLatest": [
-            "Gemini 3.7 Flash"
-          ]
-        }
-      ],
-      "latestResponses": [
-        {
-          "modelId": "anthropic/claude-sonnet-5",
-          "modelName": "Claude Sonnet 5",
-          "measuredAt": "2026-10-01T08:08:02.384+00:00",
-          "weekStart": "2026-09-27",
-          "excerpt": "가성비 좋은 데스크 정리용품을 고를 때 참고할만한 카테고리와 팁을 정리해드릴게요.  1. 기본 정리함류 - 연필꽂이/소품함: 플라스틱이나 아크릴 소재의 기본형 제품이 가격 대비 만족도가 높습니다 - 다이소/이케아 정…",
-          "entityCount": 4,
-          "topEntities": [
-            "다이소",
-            "이케아",
-            "쿠팡",
-            "네이버 쇼핑"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        },
-        {
-          "modelId": "google/gemini-3.7-flash",
-          "modelName": "Gemini 3.7 Flash",
-          "measuredAt": "2026-10-01T08:08:05.528+00:00",
-          "weekStart": "2026-09-27",
-          "excerpt": "책상을 깔끔하게 정리하면서도 부담 없는 가격으로 구매할 수 있는 가성비 최고의 데스크 테리어/정리용품을 카테고리별로 추천해 드립니다. 주로 다이소, 이케아, 쿠팡 등에서 1만 원 안팎으로 쉽게 구할 수 있는 아이템들…",
-          "entityCount": 8,
-          "topEntities": [
-            "다이소",
-            "이케아",
-            "쿠팡",
-            "알리익스프레스"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        },
-        {
-          "modelId": "openai/gpt-5.6-luna",
-          "modelName": "GPT-5.6 Luna",
-          "measuredAt": "2026-10-01T08:07:59.04+00:00",
-          "weekStart": "2026-09-27",
-          "excerpt": "가성비만 보면 다이소에서 기본 정리용품을 사고, 꼭 필요한 것만 온라인 제품으로 보강하는 조합이 좋습니다. 다이소에는 수납·정리용품과 디지털 액세서리 카테고리가 있고, 매장별 재고가 달라 방문 전 재고 확인이 유용합…",
-          "entityCount": 1,
-          "topEntities": [
-            "다이소"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        }
-      ]
+      "weeklyStats": [],
+      "topEntities": [],
+      "latestResponses": []
     },
     {
       "slug": "electronics-tvs-best-general-3",
@@ -999,18 +831,32 @@
       "categoryKey": "products-electronics-tvs",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/electronics-tvs-best-general-3",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-electronics-tvs",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 66,
-        "mentionsEyeLevel": 5,
+        "totalAnswers": 62,
+        "mentionsEyeLevel": 7,
         "mentionsExactAngleNum": 2,
         "mentionsDeskHeight": 2,
-        "mentionsHeightCm": 49,
+        "mentionsHeightCm": 46,
         "mentionsLoadMargin": 2,
-        "mentionsWarranty": 18
+        "mentionsWarranty": 19
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 1,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 1,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -1059,54 +905,52 @@
           "eyeLevel": 0,
           "exactAngle": 0,
           "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
         }
       ],
       "topEntities": [
-        {
-          "id": "1d3619ab-f87b-4060-b45f-57328e467efe",
-          "slug": "lg전자-27mr400",
-          "name": "LG전자 27MR400",
-          "mentions": 16,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Naver AI Briefing"
-          ]
-        },
         {
           "id": "1c7de228-3950-45f9-bc63-3bc4d8f426a3",
           "slug": "한성-tfg32q10p",
           "name": "한성 TFG32Q10P",
           "mentions": 16,
-          "latestMentions": 1,
+          "latestMentions": 2,
           "bestRank": 2,
           "modelsLatest": [
-            "Claude Haiku 5.5"
+            "Claude Haiku 5.5",
+            "Naver AI Tab"
           ]
         },
         {
-          "id": "eff3bba0-6352-44f5-8522-5a2322811520",
-          "slug": "lg-27ms500",
-          "name": "LG 27MS500",
+          "id": "cf8feff5-5051-4ab2-85d3-ac0dc89f33e9",
+          "slug": "크로스오버-27fd100sb",
+          "name": "크로스오버 27FD100SB",
           "mentions": 12,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
+            "Google AI Overviews"
+          ]
+        },
+        {
+          "id": "1d3619ab-f87b-4060-b45f-57328e467efe",
+          "slug": "lg전자-27mr400",
+          "name": "LG전자 27MR400",
+          "mentions": 11,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Google AI Overviews"
+          ]
+        },
+        {
+          "id": "5a3913f5-0b9d-450e-a373-40fb9d173c70",
+          "slug": "삼성-ls27hg310",
+          "name": "삼성 LS27HG310",
+          "mentions": 11,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Naver AI Tab"
           ]
         },
         {
@@ -1121,33 +965,34 @@
           ]
         },
         {
+          "id": "eff3bba0-6352-44f5-8522-5a2322811520",
+          "slug": "lg-27ms500",
+          "name": "LG 27MS500",
+          "mentions": 9,
+          "latestMentions": 0,
+          "bestRank": 1,
+          "modelsLatest": []
+        },
+        {
           "id": "6ac862f8-ccc9-4772-a264-f9dd6c2f6aec",
           "slug": "lg-24ms500",
           "name": "LG 24MS500",
-          "mentions": 10,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "cf8feff5-5051-4ab2-85d3-ac0dc89f33e9",
-          "slug": "크로스오버-27fd100sb",
-          "name": "크로스오버 27FD100SB",
-          "mentions": 10,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "5a3913f5-0b9d-450e-a373-40fb9d173c70",
-          "slug": "삼성-ls27hg310",
-          "name": "삼성 LS27HG310",
           "mentions": 9,
-          "latestMentions": 2,
-          "bestRank": 1,
+          "latestMentions": 1,
+          "bestRank": 2,
           "modelsLatest": [
-            "Naver AI Tab",
-            "Naver AI Briefing"
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "7918660a-a84b-4ea0-a0b9-85cc0214115d",
+          "slug": "디엑스-dx275f100",
+          "name": "디엑스 DX275F100",
+          "mentions": 9,
+          "latestMentions": 1,
+          "bestRank": 2,
+          "modelsLatest": [
+            "Naver AI Tab"
           ]
         },
         {
@@ -1162,38 +1007,13 @@
           ]
         },
         {
-          "id": "7918660a-a84b-4ea0-a0b9-85cc0214115d",
-          "slug": "디엑스-dx275f100",
-          "name": "디엑스 DX275F100",
-          "mentions": 8,
-          "latestMentions": 2,
-          "bestRank": 2,
-          "modelsLatest": [
-            "Claude Haiku 5.5",
-            "Naver AI Tab"
-          ]
-        },
-        {
-          "id": "5f8a6db7-ba2f-48ae-898f-91af6d1d2b8b",
-          "slug": "삼성-22형-ls22c45k",
-          "name": "삼성 22형 LS22C45K",
-          "mentions": 7,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
-        },
-        {
           "id": "81e2f3ab-03c1-4b45-aedb-b7511060822a",
           "slug": "msi-mp242l650",
           "name": "MSI MP242L650",
           "mentions": 7,
-          "latestMentions": 1,
+          "latestMentions": 0,
           "bestRank": 1,
-          "modelsLatest": [
-            "Naver AI Tab"
-          ]
+          "modelsLatest": []
         },
         {
           "id": "4507abf5-c352-4bbb-96ce-c1da8a7d8d7a",
@@ -1210,115 +1030,127 @@
           "name": "LG 27UP850K",
           "mentions": 7,
           "latestMentions": 1,
-          "bestRank": 3,
+          "bestRank": 5,
           "modelsLatest": [
             "Claude Haiku 5.5"
           ]
         },
         {
-          "id": "dba09b6f-d2db-416c-91fc-d51e572ccc7b",
-          "slug": "삼성-뷰피니티-s6-ls27f610",
-          "name": "삼성 뷰피니티 S6 LS27F610",
+          "id": "e830c0a7-b9c3-44ce-b2ca-f18cb0c51ecb",
+          "slug": "lg-27u631a",
+          "name": "LG 27U631A",
+          "mentions": 6,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "GPT-6 Luna"
+          ]
+        },
+        {
+          "id": "5f8a6db7-ba2f-48ae-898f-91af6d1d2b8b",
+          "slug": "삼성-22형-ls22c45k",
+          "name": "삼성 22형 LS22C45K",
           "mentions": 6,
           "latestMentions": 0,
           "bestRank": 1,
           "modelsLatest": []
         },
         {
-          "id": "af529679-10b0-45bf-8d7f-ac3f0f93c081",
-          "slug": "필립스-27e1n1300",
-          "name": "필립스 27E1N1300",
+          "id": "bb35a6a2-d6ff-42d5-9e1d-14dcb7fb3711",
+          "slug": "이트로이-27인치-fhd-100hz",
+          "name": "이트로이 27인치 FHD 100Hz",
           "mentions": 5,
-          "latestMentions": 0,
-          "bestRank": 2,
-          "modelsLatest": []
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
         }
       ],
       "latestResponses": [
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T15:27:01.025+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "사무용 가성비 모니터는 예산과 주로 쓰는 기기에 따라 고르면 됩니다. 가격은 수시로 바뀌니 구매 전에 최저가를 한 번 더 확인하세요. 1. 저예산 (3~6만 원대, 보조용·단순 업무) - 삼성 LS22C45K (22…",
-          "entityCount": 7,
+          "measuredAt": "2026-12-26T15:28:56.103+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "예산별 사무용 모니터 추천 10만 원대 초반: 24~27인치 FHD - 이트로이 27인치 FHD 100Hz (VSG271DP100): 약 10만 6천 원에 DP 포트를 지원하고 100Hz 주사율을 갖췄습니다. 사무와…",
+          "entityCount": 9,
           "topEntities": [
-            "삼성 22형 LS22C45K",
+            "이트로이 27인치 FHD 100Hz",
             "MSI MP242L850",
-            "디엑스 DX275F100",
-            "클라인즈 KXM2400FH75"
+            "LG 24MS500",
+            "한성 TFG32Q10P"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": true,
+            "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "google/gemini-3.5-flash-lite",
           "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T15:27:05.127+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "가성비 좋은 사무용 모니터를 고를 때는 1) 눈이 편안한지(플리커 프리,블루라이트 차단 등), 2) 문서 작업이나 엑셀을 보기에 해상도가 적당한지, 3) 가격이 합리적인지를 따져보는 것이 좋습니다. 용도와 예산에 맞…",
-          "entityCount": 6,
+          "measuredAt": "2026-12-26T15:28:51.102+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "가성비 좋은 사무용 모니터를 고를 때는 ① 선명한 화질(IPS 패널 권장), ② 장시간 작업 시 눈이 편한 기능(시력보호, 플리커프리), ③ 가성비(10만 원대~20만 원대)를 주로 보게 됩니다. 가장 많이 추천되는…",
+          "entityCount": 7,
           "topEntities": [
-            "LG 27MS500",
-            "레노버 L27i-4A",
-            "레노버 L27q-4A",
-            "필립스 275S1"
+            "알파스캔 AOC 27B36H3",
+            "주연테크 V27Q120MC",
+            "MSI",
+            "크로스오버 (모니터 브랜드)"
           ],
           "flags": {
-            "mentionsEyeLevel": true,
+            "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "openai/gpt-6-luna",
           "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T15:27:28.143+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "가성비만 보면 24인치 FHD, 문서·엑셀을 넓게 띄우려면 27인치 QHD가 무난해요. 2026년 12월 19일 기준으로 확인한 가격은 판매처·쿠폰에 따라 달라질 수 있습니다. | 추천 | 대략 가격 | 이런 경우에…",
-          "entityCount": 3,
+          "measuredAt": "2026-12-26T15:28:58.124+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "가성비와 업무 편의성을 함께 보면 27인치 QHD IPS를 우선 추천해요. 문서·웹페이지를 띄워두기 편하고, 100Hz면 스크롤도 부드럽습니다.  가장 무난한 추천: LG 27U631A - 27인치 QHD·IPS·1…",
+          "entityCount": 2,
           "topEntities": [
-            "알파스캔 AOC 24B36XE",
-            "삼성 S24D400",
-            "Dell SE2726D"
+            "LG 27U631A",
+            "Dell S2725DC"
           ],
           "flags": {
-            "mentionsEyeLevel": false,
+            "mentionsEyeLevel": true,
             "mentionsAngleDeg": true,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "serpapi/google-ai-overview",
           "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T15:27:38.842+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "사무용 가성비 모니터는 작업 공간과 문서 양에 따라 27인치 QHD 해상도, 24인치 FHD 해상도, 그리고 27인치 4K UHD 해상도 제품군  27인치 QHD (창 두 개 띄우기 좋은 표준 스펙) 창을 여러 개…",
-          "entityCount": 6,
+          "measuredAt": "2026-12-26T15:28:50.851+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "국내 기준으로 가성비 좋은 사무용 모니터는 27인치 FHD(100~120Hz, IPS) 라인업 이 무난하며, 문서·엑셀 작업 비중이 크면 27인치 QHD나 USB-C/멀티스탠드 모델을 고려하는 편이 좋습니다.  27…",
+          "entityCount": 7,
           "topEntities": [
-            "인터픽셀 IPQ2710 QHD IPS 100Hz C타입 화이트 모니터",
-            "이노스 27GS120CM",
-            "레노버 L24-4e",
-            "LG PC 모니터 U4 FHD BKR"
+            "LG전자 27MR400",
+            "크로스오버 27FD100SB",
+            "알파스캔 AOC 27B3C",
+            "알파스캔 AOC Q27B30E"
           ],
           "flags": {
-            "mentionsEyeLevel": true,
-            "mentionsAngleDeg": true,
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
@@ -1329,39 +1161,34 @@
         {
           "modelId": "serpapi/naver-ai-mode",
           "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T15:27:05.219+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "가성비 사무용으로는 크로스오버 245F199가 24인치 IPS 화면에 75Hz 주사율로 84,000원, MSI MP242L650이 24인치 IPS 화면에 100Hz 주사율로 84,000원입니다. 더 큰 화면을 원한다…",
+          "measuredAt": "2026-12-26T15:28:59.953+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "가성비 사무용으로는 인터픽셀 IP2434를 추천해요. 24인치 IPS 화면에 FHD 해상도와 100Hz 주사율을 갖췄고, 검색된 가격은 10만 9천 원입니다. [1]  24인치 FHD 가성비 모니터  인터픽셀 IP2…",
           "entityCount": 9,
           "topEntities": [
+            "인터픽셀 IP2434",
             "크로스오버 245F199",
-            "MSI MP242L650",
-            "디엑스 DX275F100",
-            "인터픽셀 IP2434"
+            "삼성 LS24HG310",
+            "LG 24U411B"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": true,
+            "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": true
+            "mentionsWarranty": false
           }
         },
         {
           "modelId": "serpapi/naver-ai-overview",
           "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T15:27:06.631+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "가성비 좋은 사무용 모니터를 선택할 때는 사용 목적(문서 작업, 게임 등), 선호하는 해상도(FHD 또는 QHD), 그리고 주사율을 고려하는 것이 중요합니다.  사무용 모니터 선택 시 고려 사항  문서 작업이나 웹서…",
-          "entityCount": 4,
-          "topEntities": [
-            "한성 TFG27F14P2",
-            "인터픽셀 IPQ2726",
-            "삼성 LS27HG310",
-            "LG전자 27MR400"
-          ],
+          "measuredAt": "2026-12-26T15:28:56.999+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "가성비 좋은 사무용 모니터를 선택할 때는 사용 목적과 예산에 맞춰 화면 크기, 해상도, 주사율 등의 사양을 비교하는 것이 중요합니다.  사무용 모니터 추천 사양 비교[1] [5] | 구분 | 추천 사양 | 주요 특징…",
+          "entityCount": 0,
+          "topEntities": [],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
@@ -1382,18 +1209,32 @@
       "categoryKey": "products-electronics-tvs",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/electronics-tvs-best-general",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-electronics-tvs",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 66,
+        "totalAnswers": 62,
         "mentionsEyeLevel": 1,
         "mentionsExactAngleNum": 5,
         "mentionsDeskHeight": 0,
-        "mentionsHeightCm": 20,
-        "mentionsLoadMargin": 1,
-        "mentionsWarranty": 41
+        "mentionsHeightCm": 19,
+        "mentionsLoadMargin": 0,
+        "mentionsWarranty": 39
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 0,
+          "exactAngle": 1,
+          "deskHeight": 0
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 0,
+          "exactAngle": 1,
+          "deskHeight": 0
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -1442,44 +1283,19 @@
           "eyeLevel": 0,
           "exactAngle": 1,
           "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 2,
-          "deskHeight": 0
         }
       ],
       "topEntities": [
         {
-          "id": "6d5d8ccb-8e22-4bd1-adbc-1970ccc1bc1a",
-          "slug": "apple-studio-display-27-inch",
-          "name": "Apple Studio Display (27-inch)",
-          "mentions": 20,
-          "latestMentions": 2,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite",
-            "Naver AI Briefing"
-          ]
-        },
-        {
           "id": "eabfe852-1e3e-4a52-a035-bec7d8817d5f",
           "slug": "asus-proart-pa279crv-2",
           "name": "ASUS ProArt PA279CRV",
-          "mentions": 19,
-          "latestMentions": 2,
+          "mentions": 21,
+          "latestMentions": 3,
           "bestRank": 1,
           "modelsLatest": [
             "Claude Haiku 5.5",
+            "Gemini 3.5 Flash-Lite",
             "GPT-6 Luna"
           ]
         },
@@ -1487,13 +1303,34 @@
           "id": "84b79194-1f4d-4b40-862f-0f9fc0a304d9",
           "slug": "dell-ultrasharp-u2725qe",
           "name": "Dell UltraSharp U2725QE",
-          "mentions": 16,
-          "latestMentions": 4,
+          "mentions": 19,
+          "latestMentions": 3,
           "bestRank": 1,
           "modelsLatest": [
             "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
-            "GPT-6 Luna",
+            "Google AI Overviews"
+          ]
+        },
+        {
+          "id": "6d5d8ccb-8e22-4bd1-adbc-1970ccc1bc1a",
+          "slug": "apple-studio-display-27-inch",
+          "name": "Apple Studio Display (27-inch)",
+          "mentions": 17,
+          "latestMentions": 1,
+          "bestRank": 3,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "5d5e0521-5fe5-49fa-bbfa-b72a577aa20f",
+          "slug": "benq-pd2706u",
+          "name": "BenQ PD2706U",
+          "mentions": 13,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
             "Google AI Overviews"
           ]
         },
@@ -1501,23 +1338,23 @@
           "id": "66c698ba-1653-4e9e-beca-ad087270b01c",
           "slug": "dell-ultrasharp-u2723qe",
           "name": "Dell UltraSharp U2723QE",
-          "mentions": 16,
-          "latestMentions": 2,
+          "mentions": 13,
+          "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Claude Haiku 5.5",
             "Naver AI Briefing"
           ]
         },
         {
-          "id": "5d5e0521-5fe5-49fa-bbfa-b72a577aa20f",
-          "slug": "benq-pd2706u",
-          "name": "BenQ PD2706U",
-          "mentions": 15,
-          "latestMentions": 1,
+          "id": "04152437-5a5b-4034-b5e0-c63de098acdc",
+          "slug": "benq-pd3205u",
+          "name": "BenQ PD3205U",
+          "mentions": 11,
+          "latestMentions": 2,
           "bestRank": 1,
           "modelsLatest": [
-            "GPT-6 Luna"
+            "Gemini 3.5 Flash-Lite",
+            "Naver AI Tab"
           ]
         },
         {
@@ -1528,18 +1365,17 @@
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Claude Haiku 5.5"
+            "Google AI Overviews"
           ]
         },
         {
-          "id": "04152437-5a5b-4034-b5e0-c63de098acdc",
-          "slug": "benq-pd3205u",
-          "name": "BenQ PD3205U",
+          "id": "77e966d2-ca81-479e-a547-6c11a796a209",
+          "slug": "benq-ma320u-2",
+          "name": "BenQ MA320U",
           "mentions": 10,
-          "latestMentions": 2,
-          "bestRank": 1,
+          "latestMentions": 1,
+          "bestRank": 2,
           "modelsLatest": [
-            "Claude Haiku 5.5",
             "Naver AI Tab"
           ]
         },
@@ -1547,15 +1383,6 @@
           "id": "43f0cd70-daec-4b23-b993-6c1186e56461",
           "slug": "dell-ultrasharp",
           "name": "Dell UltraSharp",
-          "mentions": 10,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "5cbfcdc5-0a9d-419b-bbb7-f42773c9b7e2",
-          "slug": "benq-pd-series-2",
-          "name": "BenQ PD series",
           "mentions": 9,
           "latestMentions": 1,
           "bestRank": 1,
@@ -1564,43 +1391,10 @@
           ]
         },
         {
-          "id": "77e966d2-ca81-479e-a547-6c11a796a209",
-          "slug": "benq-ma320u-2",
-          "name": "BenQ MA320U",
-          "mentions": 9,
-          "latestMentions": 2,
-          "bestRank": 2,
-          "modelsLatest": [
-            "Claude Haiku 5.5",
-            "Naver AI Tab"
-          ]
-        },
-        {
-          "id": "74aaa59c-7d01-46bd-a524-fedd6d0a51e8",
-          "slug": "benq",
-          "name": "BenQ",
-          "mentions": 8,
-          "latestMentions": 2,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite",
-            "Naver AI Briefing"
-          ]
-        },
-        {
-          "id": "ec8a583c-6d36-4a49-8282-1b770c540849",
-          "slug": "asus-proart-2",
-          "name": "ASUS ProArt",
-          "mentions": 8,
-          "latestMentions": 0,
-          "bestRank": 3,
-          "modelsLatest": []
-        },
-        {
           "id": "020460f3-908b-496a-945c-c59a8e791ea5",
           "slug": "asus-proart-pa278qv-2",
           "name": "ASUS ProArt PA278QV",
-          "mentions": 7,
+          "mentions": 8,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
@@ -1608,41 +1402,72 @@
           ]
         },
         {
-          "id": "58036cca-3117-446c-9d96-258c31ac82fb",
-          "slug": "포인트프로덕트-27um01",
-          "name": "포인트프로덕트 27UM01",
-          "mentions": 7,
+          "id": "9637d8ad-b10f-4cf3-96f2-94c6b722e618",
+          "slug": "benq-ma270u",
+          "name": "BenQ MA270U",
+          "mentions": 8,
           "latestMentions": 1,
-          "bestRank": 1,
+          "bestRank": 2,
           "modelsLatest": [
-            "Naver AI Tab"
+            "Claude Haiku 5.5"
           ]
         },
         {
           "id": "9284cd96-efaa-4923-8159-85ae17e27e4b",
           "slug": "msi-mp273u",
           "name": "MSI MP273U",
+          "mentions": 8,
+          "latestMentions": 1,
+          "bestRank": 2,
+          "modelsLatest": [
+            "Naver AI Tab"
+          ]
+        },
+        {
+          "id": "ec8a583c-6d36-4a49-8282-1b770c540849",
+          "slug": "asus-proart-2",
+          "name": "ASUS ProArt",
+          "mentions": 8,
+          "latestMentions": 1,
+          "bestRank": 3,
+          "modelsLatest": [
+            "Gemini 3.5 Flash-Lite"
+          ]
+        },
+        {
+          "id": "6a5a3485-c860-4156-96a5-b356502f5be8",
+          "slug": "benq-pd2725u",
+          "name": "BenQ PD2725U",
           "mentions": 7,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "Naver AI Tab"
+            "GPT-6 Luna"
           ]
+        },
+        {
+          "id": "58036cca-3117-446c-9d96-258c31ac82fb",
+          "slug": "포인트프로덕트-27um01",
+          "name": "포인트프로덕트 27UM01",
+          "mentions": 7,
+          "latestMentions": 0,
+          "bestRank": 1,
+          "modelsLatest": []
         }
       ],
       "latestResponses": [
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T15:51:18.082+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용이라면 색 정확도(색역 커버리지, ΔE, 출고 시 캘리브레이션)와 해상도를 먼저 보시는 게 좋습니다. 최근 리뷰 사이트들에서 자주 언급되는 모델을 예산대별로 정리했습니다. 다만 아래 내용은 주로 해외 리…",
-          "entityCount": 12,
+          "measuredAt": "2026-12-26T15:48:24.422+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "디자인 작업용으로 많이 추천되는 모델을 용도별로 정리했습니다. 예산, 맥/윈도우 사용 여부, 인쇄물 색 작업이 중요한지에 따라 고르는 기준이 달라집니다. 1. 색 정확도가 중요한 작업 (전문가용 추천) - ASUS…",
+          "entityCount": 10,
           "topEntities": [
             "ASUS ProArt PA279CRV",
-            "BenQ MA320U",
+            "Dell UltraSharp U2725QE",
             "BenQ MA270U",
-            "BenQ PD3205U"
+            "S2725QC"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -1657,38 +1482,37 @@
         {
           "modelId": "google/gemini-3.5-flash-lite",
           "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T15:49:47.032+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용 모니터를 고를 때는 단순히 화면이 크고 선명한 것을 넘어, 색 정확도(Delta-E), 공장 캘리브레이션 여부, 넓은 색영역(sRGB, DCI-P3, Adobe RGB 지원), 그리고 패널 종류(IPS…",
-          "entityCount": 15,
+          "measuredAt": "2026-12-26T15:48:18.667+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "디자인 작업용 모니터를 고를 때는 색 정확도(Delta E), 색공간(sRGB, DCI-P3, Adobe RGB 지원 여부), 해상도(PPI), 그리고 팩토리 캘리브레이션(공장 출고 시 색보정 여부)이 가장 중요합니…",
+          "entityCount": 8,
           "topEntities": [
-            "울트라샤프",
+            "Dell UltraSharp",
+            "Dell UltraSharp U2724Q",
             "Dell UltraSharp U2725QE",
-            "Apple Studio Display (27-inch)",
-            "BenQ"
+            "벤큐 프로페셔널 (BenQ PD) 시리즈"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": true,
+            "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "openai/gpt-6-luna",
           "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T15:51:13.78+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용이라면 27인치 4K IPS를 기준으로 보고, 인쇄물 작업 비중이 크면 Adobe RGB, 웹·영상·일반 그래픽 작업이면 sRGB/P3 색역과 색 정확도를 우선하면 좋아요.  추천 모델 - 가장 무난한…",
-          "entityCount": 4,
+          "measuredAt": "2026-12-26T15:48:22.33+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "예산을 아직 정하지 않았다면 ASUS ProArt PA279CRV를 먼저 추천해요. 27인치 4K IPS라 디자인 작업에 무난하고, Adobe RGB·DCI-P3 색역 99%, USB-C 96W 충전을 지원해 노트북…",
+          "entityCount": 3,
           "topEntities": [
             "ASUS ProArt PA279CRV",
             "BenQ PD2732U",
-            "BenQ PD2706U",
-            "Dell UltraSharp U2725QE"
+            "BenQ PD2725U"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -1703,13 +1527,15 @@
         {
           "modelId": "serpapi/google-ai-overview",
           "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T15:49:53.285+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용 모니터는 Dell UltraSharp U2725QE나 ASUS ProArt Display PA278QGV  밸런스·범용 추천 - : 27인치 4K IPS Black 패널에 120Hz 주사율, sRGB…",
-          "entityCount": 2,
+          "measuredAt": "2026-12-26T15:48:23.689+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "디자인 작업용 모니터는 작업 분야(그래픽·영상·3D)와 예산에 따라 선택 기준이 달라지지만, 27인치 4K UHD 해상도에 광색역(DCI-P3 95% 이상)과 USB-C(PD 충전)를 지원하는 IPS 모니터 를 기준…",
+          "entityCount": 4,
           "topEntities": [
             "Dell UltraSharp U2725QE",
-            "에이수스 프로아트 디스플레이 PA278QGV"
+            "BenQ PD2706U",
+            "BenQ PD2706UA",
+            "LG 27UP850K"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -1718,51 +1544,50 @@
             "mentionsDeskHeight": false,
             "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": true
+            "mentionsWarranty": false
           }
         },
         {
           "modelId": "serpapi/naver-ai-mode",
           "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T15:49:54.321+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용으로는 델 울트라샤프 27인치 4K, 벤큐 PD3205U 32인치 4K, 벤큐 MA320U 32인치 4K를 추천해요. 세 제품 모두 IPS 패널과 4K 해상도를 갖췄으며, 작업 환경에 맞춰 화면 크기와…",
-          "entityCount": 6,
+          "measuredAt": "2026-12-26T15:49:06.69+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "디자인 작업용으로는 ASUS ProArt PA278QGV, MSI MP273U, 벤큐 PD3205U를 추천해요. 해상도와 색 표현 범위를 비교해 고르고, 큰 화면이 필요하면 벤큐 PD3205U를 살펴보세요. [1,…",
+          "entityCount": 4,
           "topEntities": [
-            "델 울트라샤프 27인치 4K",
+            "ASUS ProArt PA278QGV",
+            "MSI MP273U",
             "BenQ PD3205U",
-            "BenQ MA320U",
-            "BenQ MA270U"
+            "BenQ MA320U"
           ],
           "flags": {
             "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
+            "mentionsAngleDeg": true,
+            "mentionsExactAngleNum": true,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "serpapi/naver-ai-overview",
           "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T15:50:25.469+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "디자인 작업용 모니터를 선택할 때는 색상 정확도, 해상도, 패널 종류 등을 고려하는 것이 중요하며, 작업의 종류에 따라 필요한 색역이 다를 수 있습니다.  디자인 모니터 선택 시 고려 사항  패널 종류는 넓은 시야각…",
-          "entityCount": 8,
+          "measuredAt": "2026-12-26T15:48:18.853+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "디자인 작업용 모니터를 선택할 때는 작업의 종류(웹/앱, 인쇄, 영상 등)와 예산, 그리고 필요한 색 재현율과 해상도를 종합적으로 고려해야 합니다.  디자인 작업용 모니터 선택 시 고려사항  색 재현율: 디지털 콘텐…",
+          "entityCount": 3,
           "topEntities": [
-            "울트라샤프",
-            "LG 울트라HD",
-            "Apple Studio Display (27-inch)",
-            "프로아트"
+            "Dell UltraSharp U2723QE",
+            "LG 27UL850",
+            "Apple Studio Display XDR"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
+            "mentionsHeightCm": true,
             "mentionsLoadMargin": false,
             "mentionsWarranty": false
           }
@@ -1777,18 +1602,32 @@
       "categoryKey": "products-home-furniture",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-home-furniture",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 66,
-        "mentionsEyeLevel": 4,
-        "mentionsExactAngleNum": 9,
-        "mentionsDeskHeight": 10,
-        "mentionsHeightCm": 30,
+        "totalAnswers": 62,
+        "mentionsEyeLevel": 5,
+        "mentionsExactAngleNum": 5,
+        "mentionsDeskHeight": 12,
+        "mentionsHeightCm": 29,
         "mentionsLoadMargin": 0,
-        "mentionsWarranty": 31
+        "mentionsWarranty": 28
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 1,
+          "exactAngle": 0,
+          "deskHeight": 2
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 1,
+          "exactAngle": 0,
+          "deskHeight": 2
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -1837,20 +1676,6 @@
           "eyeLevel": 0,
           "exactAngle": 2,
           "deskHeight": 2
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 2,
-          "deskHeight": 1
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 1,
-          "exactAngle": 2,
-          "deskHeight": 1
         }
       ],
       "topEntities": [
@@ -1858,24 +1683,13 @@
           "id": "a44072ef-9a6d-443f-ba56-ac77ef1182df",
           "slug": "허먼밀러-에어론",
           "name": "허먼밀러 에어론",
-          "mentions": 45,
-          "latestMentions": 3,
+          "mentions": 41,
+          "latestMentions": 4,
           "bestRank": 1,
           "modelsLatest": [
             "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
-            "Google AI Overviews"
-          ]
-        },
-        {
-          "id": "1a818df5-5160-4ed2-a074-ec94811769a2",
-          "slug": "sidiz-t50",
-          "name": "Sidiz T50",
-          "mentions": 30,
-          "latestMentions": 2,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite",
+            "GPT-6 Luna",
             "Google AI Overviews"
           ]
         },
@@ -1883,12 +1697,26 @@
           "id": "1485d8c9-e714-499d-8496-66c35732c906",
           "slug": "sidiz-t80",
           "name": "Sidiz T80",
-          "mentions": 21,
+          "mentions": 25,
+          "latestMentions": 4,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5",
+            "Gemini 3.5 Flash-Lite",
+            "Google AI Overviews",
+            "Naver AI Briefing"
+          ]
+        },
+        {
+          "id": "1a818df5-5160-4ed2-a074-ec94811769a2",
+          "slug": "sidiz-t50",
+          "name": "Sidiz T50",
+          "mentions": 23,
           "latestMentions": 2,
           "bestRank": 1,
           "modelsLatest": [
             "Claude Haiku 5.5",
-            "Google AI Overviews"
+            "Naver AI Briefing"
           ]
         },
         {
@@ -1901,26 +1729,6 @@
           "modelsLatest": [
             "Claude Haiku 5.5"
           ]
-        },
-        {
-          "id": "a73cd52c-c5cf-48d4-9655-1f0235b87e59",
-          "slug": "steelcase-leap-v2",
-          "name": "Steelcase Leap V2",
-          "mentions": 11,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
-          ]
-        },
-        {
-          "id": "749787a3-b5ba-4d48-bd6f-a966d5f8d738",
-          "slug": "네오체어-cps-h",
-          "name": "네오체어 CPS-H",
-          "mentions": 11,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
         },
         {
           "id": "3c86e9e3-078c-4a05-a242-3ed106e9ca2a",
@@ -1941,7 +1749,18 @@
           "latestMentions": 1,
           "bestRank": 2,
           "modelsLatest": [
-            "Google AI Overviews"
+            "Gemini 3.5 Flash-Lite"
+          ]
+        },
+        {
+          "id": "cbbe3135-1a1e-4888-be9d-62173ad7a8de",
+          "slug": "시디즈-t50-2세대",
+          "name": "시디즈 T50 2세대",
+          "mentions": 9,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "GPT-6 Luna"
           ]
         },
         {
@@ -1949,20 +1768,20 @@
           "slug": "시디즈-t50-air",
           "name": "시디즈 T50 Air",
           "mentions": 9,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "cbbe3135-1a1e-4888-be9d-62173ad7a8de",
-          "slug": "시디즈-t50-2세대",
-          "name": "시디즈 T50 2세대",
-          "mentions": 8,
           "latestMentions": 1,
           "bestRank": 1,
           "modelsLatest": [
-            "GPT-6 Luna"
+            "Google AI Overviews"
           ]
+        },
+        {
+          "id": "749787a3-b5ba-4d48-bd6f-a966d5f8d738",
+          "slug": "네오체어-cps-h",
+          "name": "네오체어 CPS-H",
+          "mentions": 9,
+          "latestMentions": 0,
+          "bestRank": 1,
+          "modelsLatest": []
         },
         {
           "id": "6638f066-8633-4630-8d8d-acc2a6d0541e",
@@ -1976,12 +1795,12 @@
           ]
         },
         {
-          "id": "e42fef4f-01a5-4276-9139-66ddb45289cd",
-          "slug": "steelcase-gesture-2",
-          "name": "Steelcase Gesture",
-          "mentions": 8,
+          "id": "a73cd52c-c5cf-48d4-9655-1f0235b87e59",
+          "slug": "steelcase-leap-v2",
+          "name": "Steelcase Leap V2",
+          "mentions": 7,
           "latestMentions": 0,
-          "bestRank": 2,
+          "bestRank": 1,
           "modelsLatest": []
         },
         {
@@ -1989,28 +1808,39 @@
           "slug": "투노-넥트론",
           "name": "투노 넥트론",
           "mentions": 7,
-          "latestMentions": 1,
+          "latestMentions": 0,
           "bestRank": 1,
+          "modelsLatest": []
+        },
+        {
+          "id": "9b6c0216-5b39-45d1-a0e3-904bb498be26",
+          "slug": "듀오백-q1w-aero",
+          "name": "듀오백 Q1W AERO",
+          "mentions": 7,
+          "latestMentions": 1,
+          "bestRank": 2,
           "modelsLatest": [
-            "Naver AI Tab"
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "0c89300a-01d4-4c83-9369-7a060ec34298",
+          "slug": "체어클럽-m2",
+          "name": "체어클럽 M2",
+          "mentions": 7,
+          "latestMentions": 1,
+          "bestRank": 2,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
           ]
         },
         {
           "id": "1cb7a026-8913-434b-9d25-140245caacbf",
           "slug": "듀오백-q7-05hlda-c",
           "name": "듀오백 Q7-05HLDA-C",
-          "mentions": 7,
-          "latestMentions": 0,
-          "bestRank": 1,
-          "modelsLatest": []
-        },
-        {
-          "id": "0c89300a-01d4-4c83-9369-7a060ec34298",
-          "slug": "체어클럽-m2",
-          "name": "체어클럽 M2",
           "mentions": 6,
           "latestMentions": 0,
-          "bestRank": 2,
+          "bestRank": 1,
           "modelsLatest": []
         }
       ],
@@ -2018,15 +1848,38 @@
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T15:53:05.881+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "허리 부담을 줄이려면 요추(허리) 받침의 높이·깊이 조절과 등받이 지지력을 먼저 보세요. 아래는 예산별로 정리한 추천입니다. 가격은 시기에 따라 달라지니 구매 전에 확인하세요. 예산별 추천 - 최고급 (예산 무관):…",
-          "entityCount": 7,
+          "measuredAt": "2026-12-26T15:50:08.577+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리 때문에 고른다면 요추(허리) 지지대 높이 조절, 좌판 깊이 조절, 틸팅 기능이 있는지를 먼저 보세요. 아래는 최근 국내 리뷰에서 자주 언급된 모델을 예산대별로 정리한 것입니다. 다만 출처 대부분이 블로그나 쇼핑…",
+          "entityCount": 10,
           "topEntities": [
             "허먼밀러 에어론",
+            "Sidiz T50",
             "Sidiz T80",
-            "듀오백 D2500",
-            "HOMEY NEST 조절식 메쉬 (HN-OC1006)"
+            "시디즈 T20 탭플러스"
+          ],
+          "flags": {
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": true,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": true
+          }
+        },
+        {
+          "modelId": "google/gemini-3.5-flash-lite",
+          "modelName": "Gemini 3.5 Flash-Lite",
+          "measuredAt": "2026-12-26T15:50:04.013+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리 건강을 지키기 위한 사무용 의자는 '요추 지지대(럼버 서포트)'가 허리의 S자 곡선을 잘 받쳐주는지, 그리고 내 체형과 예산에 맞는지가 가장 중요합니다. 예산대별로 허리에 좋다고 평판이 나 있는 대표적인 사무용…",
+          "entityCount": 10,
+          "topEntities": [
+            "허먼밀러 에어론",
+            "Herman Miller Embody",
+            "Steelcase Gesture",
+            "스틸케이스 립체어 V2"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -2035,47 +1888,24 @@
             "mentionsDeskHeight": false,
             "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        },
-        {
-          "modelId": "google/gemini-3.5-flash-lite",
-          "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T15:53:01.724+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "허리에 좋은 사무용 의자를 고를 때는 척추의 S라인(요추)을 자연스럽게 받쳐주는 지지력(럼버서포트)과 체형에 맞는 미세 조절 기능이 가장 중요합니다. 예산과 성향에 따라 가장 선호되는 대표적인 사무용 의자들을 가격대…",
-          "entityCount": 14,
-          "topEntities": [
-            "허먼밀러 에어론",
-            "Steelcase Leap V2",
-            "Sidiz T50",
-            "T50 아이블"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": true,
-            "mentionsHeightCm": false,
-            "mentionsLoadMargin": false,
             "mentionsWarranty": true
           }
         },
         {
           "modelId": "openai/gpt-6-luna",
           "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T15:53:05.571+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "한국에서 사무용 의자를 고른다면 시디즈 T50 2세대를 먼저 추천해요. 좌판 깊이와 요추 받침 높이·깊이, 팔걸이, 등받이 기울기를 조절할 수 있어 체형에 맞추기 쉽고, 공식몰에서 확인되는 가격은 약 42만 원대예요…",
+          "measuredAt": "2026-12-26T15:50:10.767+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리 지지와 조절 기능을 우선하면 시디즈 T50 2세대를 먼저 앉아 보시는 걸 추천해요. 가격대와 체형을 모르는 상태에서 고른, 무난한 첫 후보입니다. - 가장 무난한 선택 — 시디즈 T50 2세대: 요추 받침의 높…",
           "entityCount": 3,
           "topEntities": [
             "시디즈 T50 2세대",
-            "시디즈 T50 AIR 2세대",
-            "스틸케이스 Leap"
+            "에르고휴먼 i2",
+            "허먼밀러 에어론"
           ],
           "flags": {
             "mentionsEyeLevel": false,
-            "mentionsAngleDeg": true,
+            "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
             "mentionsHeightCm": false,
@@ -2086,42 +1916,19 @@
         {
           "modelId": "serpapi/google-ai-overview",
           "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T15:53:00.314+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "한국 기준으로는 시디즈 T50 / T80 / T90, 듀오백 브라보 200M, 그리고 예산이 넉넉하다면 허먼 밀러 뉴 에어론·엠바디 계열  추천 모델 - 시디즈 T50: 입문용으로 자주 거론되는 스테디셀러로, 등판·…",
-          "entityCount": 7,
+          "measuredAt": "2026-12-26T15:50:03.249+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리 부담을 줄이려면 럼버서포트(요추 지지력), 좌판 하중 분산(메쉬·깊이 조절), 몸을 따라 움직이는 틸팅을 기준으로 고르는 것이 좋고, 국내 기준으로는 예산대에 따라 시디즈·듀오백·허먼밀러 라인업 이 대표적으로…",
+          "entityCount": 5,
           "topEntities": [
-            "Sidiz T50",
+            "시디즈 T50 Air",
+            "듀오백 브라보 200M",
             "Sidiz T80",
-            "시디즈 T90",
-            "듀오백 브라보 200M"
+            "시디즈 T90"
           ],
           "flags": {
             "mentionsEyeLevel": false,
             "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": true,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
-          }
-        },
-        {
-          "modelId": "serpapi/naver-ai-mode",
-          "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T15:53:09.649+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "허리 지지 기능을 고려하면 투노 넥트론, 패러데이 메쉬, 듀오백 DX3를 추천해요. 세 제품 모두 요추 지지대 높낮이를 조절할 수 있고, 투노는 목받침도 높이와 각도를 조절할 수 있습니다. [1, 2, 3]  추천…",
-          "entityCount": 10,
-          "topEntities": [
-            "투노 넥트론",
-            "일해라의자",
-            "패러데이 (의자)",
-            "노바디체어 K-55"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": true,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": true,
             "mentionsHeightCm": false,
@@ -2130,15 +1937,42 @@
           }
         },
         {
-          "modelId": "serpapi/naver-ai-overview",
-          "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T15:53:01.458+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "허리에 좋은 사무용 의자를 선택할 때는 요추 지지 기능, 소재의 통기성, 그리고 개인의 체형에 맞는 조절 가능 여부를 고려하는 것이 중요합니다.  사무용 의자 선택 시 고려 사항  요추 지지대(럼버 서포트)는 허리…",
-          "entityCount": 0,
-          "topEntities": [],
+          "modelId": "serpapi/naver-ai-mode",
+          "modelName": "Naver AI Tab",
+          "measuredAt": "2026-12-26T15:50:55.087+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리받침과 높이 조절 기능이 있는 일해라의자 풀메쉬는 9만 원대, 노바디체어 K-55는 20만 원대, 듀오백 DX3-C는 50만 원대로 추천해요. K-55와 DX3-C는 요추 지지대 높이 조절도 가능하니, 허리 곡선…",
+          "entityCount": 10,
+          "topEntities": [
+            "일해라의자 풀메쉬",
+            "노바디체어 K-55",
+            "듀오백 DX3-C",
+            "생명사랑 요고S체어"
+          ],
           "flags": {
             "mentionsEyeLevel": false,
+            "mentionsAngleDeg": true,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": true,
+            "mentionsHeightCm": true,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        },
+        {
+          "modelId": "serpapi/naver-ai-overview",
+          "modelName": "Naver AI Briefing",
+          "measuredAt": "2026-12-26T15:51:10.18+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "허리에 좋은 사무용 의자를 선택할 때는 개인의 체형에 맞는 기능 조절 여부, 사용 목적, 그리고 예산을 종합적으로 고려하는 것이 중요합니다.  사무용 의자 선택 시 고려 사항  인체공학적 요추 지지대와 팔걸이 조절…",
+          "entityCount": 3,
+          "topEntities": [
+            "Sidiz T50",
+            "Sidiz T80",
+            "클라우드백 마이사이즈체어 M900MQ"
+          ],
+          "flags": {
+            "mentionsEyeLevel": true,
             "mentionsAngleDeg": false,
             "mentionsExactAngleNum": false,
             "mentionsDeskHeight": false,
@@ -2157,18 +1991,32 @@
       "categoryKey": "products-electronics-computers",
       "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/electronics-computers-best-general",
       "genrankCategoryUrl": "https://www.genrank.com/ko-kr/c/products-electronics-computers",
-      "latestWeek": "2026-12-20",
+      "latestWeek": "2026-12-27",
       "stats": {
         "weeksCollected": 9,
-        "totalAnswers": 66,
+        "totalAnswers": 62,
         "mentionsEyeLevel": 0,
         "mentionsExactAngleNum": 3,
         "mentionsDeskHeight": 0,
-        "mentionsHeightCm": 3,
+        "mentionsHeightCm": 7,
         "mentionsLoadMargin": 2,
-        "mentionsWarranty": 45
+        "mentionsWarranty": 40
       },
       "weeklyStats": [
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 0,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
+        {
+          "weekStart": "2026-12-27",
+          "answers": 6,
+          "eyeLevel": 0,
+          "exactAngle": 0,
+          "deskHeight": 0
+        },
         {
           "weekStart": "2026-12-20",
           "answers": 6,
@@ -2217,20 +2065,6 @@
           "eyeLevel": 0,
           "exactAngle": 0,
           "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-11-01",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
-        },
-        {
-          "weekStart": "2026-10-25",
-          "answers": 8,
-          "eyeLevel": 0,
-          "exactAngle": 0,
-          "deskHeight": 0
         }
       ],
       "topEntities": [
@@ -2238,23 +2072,23 @@
           "id": "118f2f53-5344-4456-8703-91492a3eb9fb",
           "slug": "레노버-아이디어패드-슬림3",
           "name": "레노버 아이디어패드 슬림3",
-          "mentions": 28,
-          "latestMentions": 3,
+          "mentions": 29,
+          "latestMentions": 2,
           "bestRank": 1,
           "modelsLatest": [
             "Claude Haiku 5.5",
-            "Gemini 3.5 Flash-Lite",
-            "Google AI Overviews"
+            "Gemini 3.5 Flash-Lite"
           ]
         },
         {
           "id": "cfe59b1f-d76c-4c2b-8dca-f5508a9c211c",
           "slug": "lg-그램",
           "name": "LG 그램",
-          "mentions": 20,
-          "latestMentions": 2,
+          "mentions": 22,
+          "latestMentions": 3,
           "bestRank": 1,
           "modelsLatest": [
+            "Claude Haiku 5.5",
             "Gemini 3.5 Flash-Lite",
             "Naver AI Briefing"
           ]
@@ -2263,74 +2097,78 @@
           "id": "d0c73d6c-5948-4d3b-bf25-fca7a5a61136",
           "slug": "lg-그램-14",
           "name": "LG 그램 14",
-          "mentions": 20,
-          "latestMentions": 1,
+          "mentions": 19,
+          "latestMentions": 3,
           "bestRank": 2,
           "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
-        },
-        {
-          "id": "fecd1cf7-6fff-4560-992b-b53643623f46",
-          "slug": "베이직북14",
-          "name": "베이직북14",
-          "mentions": 17,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
-        },
-        {
-          "id": "42431ab6-a592-41ed-b02d-d98af234026a",
-          "slug": "삼성-갤럭시북4",
-          "name": "삼성 갤럭시북4",
-          "mentions": 16,
-          "latestMentions": 1,
-          "bestRank": 1,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
+            "Claude Haiku 5.5",
+            "Gemini 3.5 Flash-Lite",
+            "GPT-6 Luna"
           ]
         },
         {
           "id": "0c718852-fb1f-41ee-b34e-470cacb57c46",
           "slug": "삼성-갤럭시북-계열",
           "name": "삼성 갤럭시북 계열",
-          "mentions": 15,
-          "latestMentions": 1,
-          "bestRank": 1,
+          "mentions": 18,
+          "latestMentions": 3,
+          "bestRank": 2,
           "modelsLatest": [
+            "Claude Haiku 5.5",
+            "Gemini 3.5 Flash-Lite",
             "Naver AI Briefing"
           ]
         },
         {
-          "id": "bb98ae55-d4d2-4a26-bf01-ab53da962a1f",
-          "slug": "apple-맥북-에어-m3",
-          "name": "Apple 맥북 에어 M3",
-          "mentions": 13,
+          "id": "fecd1cf7-6fff-4560-992b-b53643623f46",
+          "slug": "베이직북14",
+          "name": "베이직북14",
+          "mentions": 15,
           "latestMentions": 2,
-          "bestRank": 3,
+          "bestRank": 1,
           "modelsLatest": [
-            "Gemini 3.5 Flash-Lite",
+            "Claude Haiku 5.5",
             "Naver AI Tab"
+          ]
+        },
+        {
+          "id": "42431ab6-a592-41ed-b02d-d98af234026a",
+          "slug": "삼성-갤럭시북4",
+          "name": "삼성 갤럭시북4",
+          "mentions": 12,
+          "latestMentions": 1,
+          "bestRank": 1,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
           ]
         },
         {
           "id": "4ece2e5f-f53a-437d-bfcf-a5f48c3eca7e",
           "slug": "lenovo-loq-15-2",
           "name": "Lenovo LOQ 15",
-          "mentions": 13,
-          "latestMentions": 0,
+          "mentions": 12,
+          "latestMentions": 1,
           "bestRank": 4,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
+          ]
+        },
+        {
+          "id": "bb98ae55-d4d2-4a26-bf01-ab53da962a1f",
+          "slug": "apple-맥북-에어-m3",
+          "name": "Apple 맥북 에어 M3",
+          "mentions": 11,
+          "latestMentions": 0,
+          "bestRank": 3,
           "modelsLatest": []
         },
         {
           "id": "9be7680b-0374-4644-837d-8a20cb1d8b85",
           "slug": "lenovo-thinkpad-x1-carbon-2",
           "name": "Lenovo ThinkPad X1 Carbon",
-          "mentions": 12,
+          "mentions": 10,
           "latestMentions": 1,
-          "bestRank": 5,
+          "bestRank": 6,
           "modelsLatest": [
             "Claude Haiku 5.5"
           ]
@@ -2339,75 +2177,77 @@
           "id": "d4f2ace2-aca2-4d06-b8cc-c21ab080be27",
           "slug": "asus-비보북",
           "name": "ASUS 비보북",
-          "mentions": 11,
-          "latestMentions": 0,
+          "mentions": 9,
+          "latestMentions": 1,
           "bestRank": 3,
-          "modelsLatest": []
+          "modelsLatest": [
+            "Naver AI Briefing"
+          ]
+        },
+        {
+          "id": "140f1eb6-88c0-48b1-a17b-fb5bdb1db97f",
+          "slug": "asus-tuf-시리즈",
+          "name": "ASUS TUF 시리즈",
+          "mentions": 8,
+          "latestMentions": 1,
+          "bestRank": 8,
+          "modelsLatest": [
+            "Gemini 3.5 Flash-Lite"
+          ]
         },
         {
           "id": "812b8db7-2263-4537-a58e-1ce7fcff2221",
           "slug": "레노버-아이디어패드-slim-5",
           "name": "레노버 아이디어패드 Slim 5",
-          "mentions": 9,
+          "mentions": 7,
           "latestMentions": 0,
-          "bestRank": 1,
+          "bestRank": 2,
           "modelsLatest": []
         },
         {
-          "id": "4ecea97f-e2d7-4a9a-9e43-78870abf76e9",
-          "slug": "애플-맥북-에어-m2-또는-m3-모델",
-          "name": "애플 맥북 에어 (M2 또는 M3 모델)",
-          "mentions": 8,
+          "id": "64e667de-5fda-439d-8892-944542650678",
+          "slug": "삼성-갤럭시북6-프로",
+          "name": "삼성 갤럭시북6 프로",
+          "mentions": 6,
           "latestMentions": 1,
-          "bestRank": 3,
+          "bestRank": 2,
           "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
+            "Google AI Overviews"
+          ]
+        },
+        {
+          "id": "f5ad9658-5bf9-4316-9d6f-136c0b02da1e",
+          "slug": "레노버-v15-g5",
+          "name": "레노버 V15 G5",
+          "mentions": 6,
+          "latestMentions": 1,
+          "bestRank": 6,
+          "modelsLatest": [
+            "Claude Haiku 5.5"
           ]
         },
         {
           "id": "240eac0f-651d-450a-a50d-442c7a0c501d",
           "slug": "맥북-프로-m4-pro",
           "name": "맥북 프로 M4 Pro",
-          "mentions": 8,
-          "latestMentions": 1,
-          "bestRank": 7,
-          "modelsLatest": [
-            "Claude Haiku 5.5"
-          ]
-        },
-        {
-          "id": "1cb4bc88-7892-4615-9e81-302b345a7157",
-          "slug": "lg-그램-프로",
-          "name": "LG 그램 프로",
-          "mentions": 7,
+          "mentions": 6,
           "latestMentions": 0,
-          "bestRank": 3,
+          "bestRank": 9,
           "modelsLatest": []
-        },
-        {
-          "id": "140f1eb6-88c0-48b1-a17b-fb5bdb1db97f",
-          "slug": "asus-tuf-시리즈",
-          "name": "ASUS TUF 시리즈",
-          "mentions": 7,
-          "latestMentions": 1,
-          "bestRank": 7,
-          "modelsLatest": [
-            "Gemini 3.5 Flash-Lite"
-          ]
         }
       ],
       "latestResponses": [
         {
           "modelId": "anthropic/claude-haiku-5.5",
           "modelName": "Claude Haiku 5.5",
-          "measuredAt": "2026-12-19T16:18:54.926+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "대학생 노트북은 예산, 전공, 휴대성 기준으로 고르면 됩니다. 아래는 최근 후기와 추천 글을 바탕으로 정리한 것이며, 가격은 시점에 따라 달라서 구매 전에 확인이 필요합니다. 1. 예산 100만 원 이하 (가성비)…",
-          "entityCount": 9,
+          "measuredAt": "2026-12-26T16:14:42.176+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "2026년 기준으로 많이 언급되는 모델을 예산과 전공별로 정리했습니다. 가격은 수집 시점마다 달라서 구매 전에 최신가를 꼭 확인하세요. 전반적으로 무난한 선택 - 맥북 에어 13 (M5 / M4): 해외 리뷰에서 대…",
+          "entityCount": 18,
           "topEntities": [
-            "레노버 아이디어패드 슬림3",
-            "삼성 갤럭시북4",
-            "베이직북14",
+            "맥북 에어 13인치",
+            "삼성 갤럭시북 계열",
+            "LG 그램",
             "LG 그램 14"
           ],
           "flags": {
@@ -2423,15 +2263,15 @@
         {
           "modelId": "google/gemini-3.5-flash-lite",
           "modelName": "Gemini 3.5 Flash-Lite",
-          "measuredAt": "2026-12-19T16:18:44.245+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "대학생 노트북은 전공, 예산, 그리고 학교를 오갈 때의 휴대성(무게)에 따라 선택지가 완전히 달라집니다. 현재 가장 인기 있고 후회 없는 선택지를 용도 및 스타일별로 정리해 드릴게요. ---  1. 가성비 & 무난한…",
-          "entityCount": 8,
+          "measuredAt": "2026-12-26T16:14:27.413+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "대학생 노트북은 전공, 예산, 휴대성(통학 여부)에 따라 선택지가 완전히 달라집니다. 4년 동안 후회 없이 쓰기 위해 가장 추천받는 대표 모델들을 용도별·예산별로 정리해 드릴게요. ---  1. 가성비 & 문서·인강…",
+          "entityCount": 11,
           "topEntities": [
             "레노버 아이디어패드 슬림3",
-            "LG 그램",
-            "애플 맥북 에어 (M2 또는 M3 모델)",
-            "Apple 맥북 에어 M2"
+            "HP 옴니북",
+            "HP 자비스 AI 계열",
+            "LG 그램"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -2440,20 +2280,20 @@
             "mentionsDeskHeight": false,
             "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
-            "mentionsWarranty": false
+            "mentionsWarranty": true
           }
         },
         {
           "modelId": "openai/gpt-6-luna",
           "modelName": "GPT-6 Luna",
-          "measuredAt": "2026-12-19T16:18:50.461+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "예산·전공을 아직 모른다는 기준으로 고르면, 대부분의 대학생에게는 윈도우 노트북 14~16인치, RAM 16GB 이상, SSD 512GB 구성이 무난해요. - 무난한 윈도우 선택: 삼성 갤럭시 북6 — 문서·강의·팀…",
+          "measuredAt": "2026-12-26T16:14:34.118+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "대학생이 문서·강의·웹서핑·팀플 위주로 쓴다면, 일단 윈도우 노트북 14~16인치, RAM 16GB 이상, SSD 512GB 이상을 기준으로 보세요. 예산과 전공을 모르는 상태에서 고르면: - 무난한 윈도우 선택:…",
           "entityCount": 3,
           "topEntities": [
-            "뉴 갤럭시북6",
-            "LG 그램 AI 2026",
-            "Apple MacBook Air 13/15인치 (M3/M4)"
+            "New 갤럭시 북6 14형",
+            "LG 그램 14",
+            "MacBook Air M5 13형"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -2468,15 +2308,38 @@
         {
           "modelId": "serpapi/google-ai-overview",
           "modelName": "Google AI Overviews",
-          "measuredAt": "2026-12-19T16:18:47.877+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "대학생 노트북은 전공(문서·인강 위주 vs 코딩·3D·영상 편집)과 휴대성·예산  가성비·문서/인강 위주 - 레노버 아이디어패드 Slim 3: 약 1.55kg대 무게에 50만 원대 후반대로 거론되는 가성비 모델로,…",
-          "entityCount": 4,
+          "measuredAt": "2026-12-26T16:14:34.929+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "대학생 노트북은 전공 프로그램 호환성(윈도우 vs 맥), 통학 휴대성, 메모리(RAM) 16GB 이상 을 기준으로 고르면 4년 내내 무난하게 쓸 수 있어요.  전공·용도별 추천 모델 - LG 그램 AI 2026: 문…",
+          "entityCount": 8,
           "topEntities": [
-            "레노버 아이디어패드 슬림3",
-            "ASUS 비보북 Go 15",
+            "LG 그램 AI 2026",
             "삼성 갤럭시북6 프로",
-            "삼성 갤럭시북6 울트라"
+            "갤럭시 북6",
+            "MacBook Air 13 (M4)"
+          ],
+          "flags": {
+            "mentionsEyeLevel": false,
+            "mentionsAngleDeg": false,
+            "mentionsExactAngleNum": false,
+            "mentionsDeskHeight": false,
+            "mentionsHeightCm": true,
+            "mentionsLoadMargin": false,
+            "mentionsWarranty": false
+          }
+        },
+        {
+          "modelId": "serpapi/naver-ai-mode",
+          "modelName": "Naver AI Tab",
+          "measuredAt": "2026-12-26T16:14:40.456+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "대학생용으로는 맥북에어 13을 추천해요. 1.23kg으로 휴대하기 좋고, M5 칩과 16GB 메모리를 갖춰 과제와 영상 편집에 활용하기 좋습니다. 윈도우가 필요하다면 LG그램 16 올데이가 가볍고, 게임이나 그래픽…",
+          "entityCount": 5,
+          "topEntities": [
+            "맥북 에어 13인치",
+            "LG 그램 16 올데이",
+            "ASUS 비보북 16",
+            "베이직북14"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -2489,17 +2352,17 @@
           }
         },
         {
-          "modelId": "serpapi/naver-ai-mode",
-          "modelName": "Naver AI Tab",
-          "measuredAt": "2026-12-19T16:19:58.206+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "대학생용으로는 베이직북 16을 가성비 선택으로, LG 그램북 14를 휴대용으로, 맥북 에어 M3를 애플 생태계에서 쓰기 좋은 선택으로 추천해요. 베이직북은 인강과 문서 작업에, 그램북은 강의실에 자주 들고 다니는 용…",
-          "entityCount": 6,
+          "modelId": "serpapi/naver-ai-overview",
+          "modelName": "Naver AI Briefing",
+          "measuredAt": "2026-12-26T16:14:34.63+00:00",
+          "weekStart": "2026-12-27",
+          "excerpt": "대학생에게 적합한 노트북은 주된 사용 용도와 휴대성, 예산에 따라 추천 모델과 사양이 달라집니다.  용도별 추천 노트북 및 사양[1] [4] | 용도 | 추천 모델/계열 | 권장 사양 | 주요 특징 | |---|--…",
+          "entityCount": 5,
           "topEntities": [
-            "베이직스 노트북 베이직북 16인치 사무용 업무용 대학생 인강용 가벼운 16GB 512GB",
-            "LG전자 그램북 14인치",
-            "Apple 맥북 에어 M3",
-            "갤럭시북5"
+            "LG 그램",
+            "삼성 갤럭시북 계열",
+            "ASUS 젠북 시리즈",
+            "레노버 V15 G4"
           ],
           "flags": {
             "mentionsEyeLevel": false,
@@ -2509,28 +2372,6 @@
             "mentionsHeightCm": false,
             "mentionsLoadMargin": false,
             "mentionsWarranty": true
-          }
-        },
-        {
-          "modelId": "serpapi/naver-ai-overview",
-          "modelName": "Naver AI Briefing",
-          "measuredAt": "2026-12-19T16:18:46.512+00:00",
-          "weekStart": "2026-12-20",
-          "excerpt": "대학생 노트북을 선택할 때는 휴대성, 배터리 수명, 그리고 주된 사용 목적에 맞는 성능을 고려하는 것이 중요합니다.  대학생 노트북 선택 시 고려 사항  휴대성과 화면 크기 균형이 좋은 LG 그램 시리즈는 캠퍼스 생…",
-          "entityCount": 3,
-          "topEntities": [
-            "LG 그램",
-            "삼성 갤럭시북 계열",
-            "베이직스 베이직북16 Pro"
-          ],
-          "flags": {
-            "mentionsEyeLevel": false,
-            "mentionsAngleDeg": false,
-            "mentionsExactAngleNum": false,
-            "mentionsDeskHeight": false,
-            "mentionsHeightCm": false,
-            "mentionsLoadMargin": false,
-            "mentionsWarranty": false
           }
         }
       ]
