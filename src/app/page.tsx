@@ -47,54 +47,87 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </span>
         </div>
         <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-snug text-[#191f28]">
-          AI가 권한 모니터암·받침대·독서대,
+          고개 30도면 목에 2L 생수 9병 —
           <br />
-          내 목 각도와 책상 높이로 다시 고릅니다
+          내 목 각도로 AI 추천 모니터암·받침대 다시 고르기
         </h1>
 
-        {/* High-impact concrete AI mismatch discovery right in header */}
+        {/* High-impact concrete AI mismatch discovery with direct GenRank links bound to each datum */}
         <div className="mt-3 rounded-2xl bg-[#191f28] text-white px-4 py-3.5 space-y-1.5 text-xs leading-relaxed">
           <div className="font-bold text-[#ff6b78]">
-            AI 1위끼리 같이 사면 안 맞습니다 — 9주 397편 실측 발견
+            AI 1위끼리 같이 사면 안 맞습니다 · 9주 {summary.totalAnswers}편 실측
           </div>
           <p className="text-[#d1d6db]">
-            AI가 권한 사무용 모니터 1위(<strong className="text-white">한성 32인치 · 6.8kg</strong>)를 가성비 모니터암 상위권(
-            <strong className="text-white">NB F80 · 최대 30인치</strong>)에 걸면 <strong className="text-[#ff6b78]">지원 크기 초과·처짐 위험</strong>입니다.
-            그런데 모니터암·노트북·작업용 모니터 AI 답 <strong className="text-white tabular-nums">{zero.zeroDeskAnswers}편 중 책상 높이 언급은 {zero.zeroDeskCount}편</strong>,
-            노트북 <strong className="text-white tabular-nums">{zero.laptopTotal}편 중 눈높이·거북목 언급도 {zero.laptopEye}편</strong>뿐이었습니다.{" "}
+            AI가 권한{" "}
+            <a
+              href="https://www.genrank.com/ko-kr/q/electronics-tvs-best-general-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white font-bold underline underline-offset-4"
+            >
+              사무용 모니터 1위(한성 32인치·6.8kg)
+            </a>
+            를{" "}
             <a
               href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#34d399] underline underline-offset-4 font-semibold whitespace-nowrap"
+              className="text-white font-bold underline underline-offset-4"
             >
-              GenRank 질문 원문 ↗
+              가성비 모니터암(NB F80·최대 30인치)
             </a>
+            에 걸면 크기 초과·처짐 위험입니다. 실제로{" "}
+            <a
+              href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#34d399] font-bold underline underline-offset-4 tabular-nums"
+            >
+              모니터암 {zero.armTotal}편 중 책상 높이 {zero.armDesk}편
+            </a>
+            ,{" "}
+            <a
+              href="https://www.genrank.com/ko-kr/q/electronics-computers-best-general"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#34d399] font-bold underline underline-offset-4 tabular-nums"
+            >
+              노트북 {zero.laptopTotal}편 중 눈높이·거북목 {zero.laptopEye}편
+            </a>
+            에 그쳤습니다.
           </p>
         </div>
       </header>
 
       <main className="max-w-[580px] mx-auto px-4 pb-12 space-y-6">
-        {/* Server-rendered error / slow / API fallback banners (explicitly visible in SSR) */}
+        {/* Explicit SSR error / slow / API / empty state handlers */}
         {demoMode === "slow" && (
           <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
             응답이 3초를 넘고 있습니다. 지난 측정 주({formatWeekKo(snapshot.latestWeek)}) 저장 자료로 먼저 화면을 엽니다.
           </div>
         )}
         {demoMode === "api" && (
-          <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium">
-            새 측정 주 자료를 불러오지 못했습니다(GenRank API 일시 오류). 저장된 {formatWeekKo(snapshot.latestWeek)} 스냅샷으로 계산을 이어갑니다.
+          <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium flex items-center justify-between gap-2">
+            <span>
+              새 측정 주 자료를 불러오지 못했습니다(GenRank API 일시 오류). 저장된 {formatWeekKo(snapshot.latestWeek)} 스냅샷으로 계산을 이어갑니다.
+            </span>
+            <Link href="/" className="shrink-0 underline underline-offset-4 font-bold">
+              다시 시도
+            </Link>
           </div>
         )}
-        {snapshot.questions.length === 0 && (
-          <div role="alert" className="rounded-2xl bg-[#fff0f1] text-[#c81e2b] px-4 py-3 text-xs font-medium">
-            저장된 GenRank.com 측정 자료가 비어 있습니다. 잠시 후 다시 시도하거나 주간 갱신을 실행해 주세요.
+        {demoMode === "empty" && (
+          <div role="status" className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] text-[#4e5968] px-4 py-3 text-xs font-medium flex items-center justify-between gap-2">
+            <span>조건에 맞는 제품 자료가 없습니다. 필터를 초기화해 전체 추천을 확인하세요.</span>
+            <Link href="/" className="shrink-0 text-[#191f28] underline underline-offset-4 font-bold">
+              초기화
+            </Link>
           </div>
         )}
 
         <DeskPostureApp snapshot={snapshot} products={products} demoMode={demoMode} />
 
-        {/* Clean visual GenRank finding card */}
+        {/* Clean visual GenRank finding card with direct GenRank links bound to each stat */}
         <section aria-labelledby="finding-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
           <div>
             <div className="text-xs font-semibold text-[#8b95a1]">
@@ -105,7 +138,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <span className="text-[#f04452] tabular-nums">{summary.mentionsDeskHeight}편</span>뿐
             </h2>
             <p className="mt-1 text-xs text-[#4e5968] leading-relaxed">
-              특히 모니터암({zero.armTotal}편)·노트북({zero.laptopTotal}편)·작업용 모니터({zero.proMonTotal}편) 답변{" "}
+              모니터암({zero.armTotal}편)·노트북({zero.laptopTotal}편)·작업용 모니터({zero.proMonTotal}편) 답변{" "}
               <strong className="text-[#191f28] tabular-nums">{zero.zeroDeskAnswers}편</strong> 가운데 책상 높이를 적은 답은{" "}
               <strong className="text-[#f04452] tabular-nums">{zero.zeroDeskCount}편</strong>이었습니다.
             </p>
@@ -132,50 +165,57 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             ))}
           </div>
 
-          {/* Clean tappable question list with explicit GenRank question links */}
+          {/* Question list where the stat text itself links to GenRank.com */}
           <div className="divide-y divide-[#f2f4f6] pt-1">
             {snapshot.questions.map((q) => (
-              <div key={q.slug} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
+              <div key={q.slug} className="py-3 space-y-1">
+                <div className="flex items-center justify-between gap-2">
                   <Link
                     href={`/q/${q.slug}`}
-                    className="text-xs sm:text-sm font-semibold text-[#191f28] hover:underline underline-offset-4 block truncate"
+                    className="text-xs sm:text-sm font-semibold text-[#191f28] hover:underline underline-offset-4 truncate"
                   >
                     {q.text}
                   </Link>
-                  <div className="text-[11px] text-[#8b95a1] mt-0.5 tabular-nums">
-                    {q.categoryLabel} ({formatWeekKo(q.latestWeek)}) · {q.stats.totalAnswers}편 중 눈높이{" "}
-                    {q.stats.mentionsEyeLevel}편 · 책상높이 {q.stats.mentionsDeskHeight}편
-                  </div>
+                  <span className="shrink-0 text-[11px] text-[#8b95a1] tabular-nums">
+                    {formatWeekKo(q.latestWeek)}
+                  </span>
                 </div>
-                <a
-                  href={q.genrankQuestionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] underline underline-offset-4"
-                >
-                  GenRank 질문 원문 ↗
-                </a>
+                <div className="text-[11px] text-[#4e5968] tabular-nums">
+                  <a
+                    href={q.genrankQuestionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 hover:text-[#191f28] font-medium"
+                  >
+                    GenRank.com {q.stats.totalAnswers}편 원문 (눈높이 {q.stats.mentionsEyeLevel}편 · 책상높이 {q.stats.mentionsDeskHeight}편) ↗
+                  </a>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* SSR-crawlable index of curated products */}
+        {/* SSR-crawlable index of curated products with direct GenRank brand links */}
         <section aria-label="검산한 AI 추천 제품 전체" className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <div className="flex items-center justify-between text-xs">
             <h2 className="font-bold text-[#191f28]">제원 검산 제품 전체 ({products.length}종)</h2>
-            <span className="text-[#8b95a1]">상세 제원 · 내하중 판정</span>
+            <span className="text-[#8b95a1]">상세 제원 · GenRank 브랜드</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {products.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/item/${p.slug}`}
-                className="rounded-xl bg-[#f4f5f7] px-2.5 py-1.5 text-[11px] font-medium text-[#4e5968] hover:bg-[#e5e8eb] hover:text-[#191f28] transition-colors"
-              >
-                {p.name}
-              </Link>
+              <span key={p.slug} className="inline-flex items-center rounded-xl bg-[#f4f5f7] px-2.5 py-1.5 text-[11px] gap-1.5">
+                <Link href={`/item/${p.slug}`} className="font-semibold text-[#191f28] hover:underline underline-offset-4">
+                  {p.name}
+                </Link>
+                <a
+                  href={p.genrankEntityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
+                >
+                  {p.genrankMentions4w}회↗
+                </a>
+              </span>
             ))}
           </div>
         </section>

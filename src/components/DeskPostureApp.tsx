@@ -15,6 +15,7 @@ import {
 import type { ProductCategory } from "@/lib/products";
 import { formatWeekKo, type GenRankSnapshot } from "@/lib/genrank-data";
 import { NeckAngleDiagram } from "./NeckAngleDiagram";
+import { NeckBottleCanvas } from "./NeckBottleCanvas";
 import { CameraNeckMeter } from "./CameraNeckMeter";
 
 export interface EnrichedProduct {
@@ -108,13 +109,10 @@ function estimateSpecsFromInches(kind: "monitor" | "laptop", inches: number) {
 }
 
 export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppProps) {
-  const initialStep: 1 | 2 | 3 =
-    demoMode === "empty" ? 3 : demoMode === "nocam" || demoMode === "denied" ? 2 : 1;
-
-  const [step, setStep] = useState<1 | 2 | 3>(initialStep);
-  const [angleDeg, setAngleDeg] = useState<number>(22);
+  const [angleDeg, setAngleDeg] = useState<number>(28);
   const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
+  const [setupOpen, setSetupOpen] = useState<boolean>(false);
 
   const [deviceKind, setDeviceKind] = useState<"laptop" | "monitor">("monitor");
   const [deviceInches, setDeviceInches] = useState<number>(27);
@@ -461,45 +459,14 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         ? "text-[#d97706]"
         : "text-[#03a66d]";
 
-  const goToStep = (next: 1 | 2 | 3) => {
-    setStep(next);
+  const scrollToSection = (id: string) => {
     if (typeof window !== "undefined") {
-      const id = next === 1 ? "step-setup" : next === 2 ? "step-angle" : "step-recommend";
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   return (
     <div className="space-y-5">
-      {/* Step quick-jump bar (all 3 steps stay visible in SSR for instant usability & auditability) */}
-      <nav aria-label="진행 단계" className="grid grid-cols-3 gap-2 sticky top-2 z-20 bg-[#f4f5f7]/90 backdrop-blur-sm py-1">
-        {(
-          [
-            { num: 1, label: "1. 책상 세팅" },
-            { num: 2, label: "2. 목 각도" },
-            { num: 3, label: "3. 맞춤 추천" },
-          ] as Array<{ num: 1 | 2 | 3; label: string }>
-        ).map((item) => {
-          const active = step === item.num;
-          const done = step > item.num;
-          return (
-            <button
-              key={item.num}
-              type="button"
-              onClick={() => goToStep(item.num)}
-              className={`min-h-[40px] rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                active
-                  ? "bg-[#191f28] text-white"
-                  : done
-                    ? "bg-[#e8f7f1] text-[#03a66d]"
-                    : "bg-white text-[#4e5968] border border-[#e5e8eb]"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Returning user card */}
       {savedDesk && (
@@ -538,7 +505,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                 setTopHeightInput(String(savedDesk.deviceTopHeightCm));
               }
               setAngleManuallySet(true);
-              goToStep(3);
+              scrollToSection("recommend-section");
             }}
             className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-xs font-semibold text-[#191f28] hover:bg-[#e5e8eb] cursor-pointer"
           >
@@ -547,266 +514,14 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
       )}
 
-      {/* Instant above-the-fold live summary strip (usable in 1 second without scrolling) */}
-      {selectedEval && (
-        <div className="rounded-3xl bg-white p-4 sm:p-5 border-2 border-[#191f28] shadow-[0_2px_8px_rgba(25,31,40,0.06)] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="text-[11px] font-semibold text-[#8b95a1]">
-                지금 기준 ({device.shortLabel} · 책상 {deskHeightCm}cm) 바로 추천 1위
-              </div>
-              <div className="text-base font-extrabold text-[#191f28] tracking-tight mt-0.5">
-                {selectedEval.product.name}{" "}
-                <span className="text-sm font-bold text-[#03a66d] tabular-nums">
-                  {formatKrw(selectedEval.product.priceKrw)}
-                </span>
-              </div>
-            </div>
-            <div className="text-right shrink-0">
-              <div className={`text-lg font-extrabold tabular-nums ${angleColor}`}>
-                {angleDeg}° → {selectedEval.sim.afterAngleDeg}°
-              </div>
-              <div className="text-[11px] font-semibold text-[#03a66d] tabular-nums">
-                {selectedEval.sim.savedKg > 0 ? `경추 하중 -${selectedEval.sim.savedKg}kg` : `${loadKg}kg`}
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => goToStep(2)}
-              className="min-h-[42px] rounded-xl bg-[#191f28] text-white text-xs font-bold hover:bg-[#333d4b] cursor-pointer"
-            >
-              카메라로 내 목 각도 재기
-            </button>
-            <a
-              href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(selectedEval.product.searchQuery)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[42px] rounded-xl bg-[#03a66d] text-white text-xs font-bold flex items-center justify-center hover:bg-[#028c5c]"
-            >
-              네이버 쇼핑 바로 보기 ↗
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 1: Screen Inches & Desk Height */}
-      <section id="step-setup" aria-labelledby="setup-heading" className="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
-        <div>
-          <span className="text-[11px] font-bold text-[#03a66d]">STEP 1</span>
-          <h2 id="setup-heading" className="text-lg font-bold text-[#191f28] tracking-tight">
-            지금 쓰는 화면 크기와 책상 높이
-          </h2>
-          <p className="text-xs text-[#8b95a1] mt-0.5">
-            인치만 넣으면 표준 화면 상단 높이와 무게가 자동 계산됩니다.
-          </p>
-        </div>
-
-        {/* Laptop vs Monitor toggle */}
-        <div className="rounded-2xl bg-[#f2f4f6] p-1 grid grid-cols-2 gap-1">
-          {(
-            [
-              { id: "monitor", label: "모니터" },
-              { id: "laptop", label: "노트북" },
-            ] as Array<{ id: "monitor" | "laptop"; label: string }>
-          ).map((k) => (
-            <button
-              key={k.id}
-              type="button"
-              onClick={() => applyKindAndInches(k.id, k.id === "laptop" ? 14 : 27)}
-              className={`min-h-[42px] rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-                deviceKind === k.id
-                  ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
-                  : "text-[#4e5968] hover:text-[#191f28]"
-              }`}
-            >
-              {k.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Direct inch input + quick inch buttons */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="screen-inches" className="text-xs font-medium text-[#4e5968]">
-              화면 크기 (인치 직접 입력)
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                id="screen-inches"
-                type="number"
-                step="0.1"
-                min={10}
-                max={49}
-                value={inchesInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setInchesInput(val);
-                  const num = Number(val);
-                  if (Number.isFinite(num) && num >= 10 && num <= 49) {
-                    applyKindAndInches(deviceKind, num, false);
-                  }
-                }}
-                onBlur={() => {
-                  const num = Number(inchesInput);
-                  const fallback = Number.isFinite(num) && num >= 10 && num <= 49 ? num : deviceInches;
-                  applyKindAndInches(deviceKind, fallback, true);
-                }}
-                className="w-20 min-h-[40px] rounded-xl bg-[#f8f9fb] border border-[#e5e8eb] px-3 text-right text-sm font-bold tabular-nums text-[#191f28] focus:outline-none focus:border-[#191f28]"
-              />
-              <span className="text-xs font-semibold text-[#4e5968]">인치</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-5 gap-1.5">
-            {QUICK_INCHES[deviceKind].map((inch) => {
-              const active = Math.abs(deviceInches - inch) < 0.05;
-              return (
-                <button
-                  key={inch}
-                  type="button"
-                  onClick={() => applyKindAndInches(deviceKind, inch)}
-                  className={`min-h-[42px] rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#191f28] text-white"
-                      : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"
-                  }`}
-                >
-                  {inch}&quot;
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Auto-calculated height & weight with optional fine-tune */}
-        <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] px-4 py-3 space-y-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-[#4e5968] tabular-nums">
-              추정 무게 <strong className="text-[#191f28]">{deviceWeightKg}kg</strong> · 화면 상단{" "}
-              <strong className="text-[#191f28]">책상 위 {deviceTopHeightCm}cm</strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => setCustomSpecOpen((v) => !v)}
-              className="shrink-0 font-semibold text-[#191f28] underline underline-offset-4 cursor-pointer"
-            >
-              {customSpecOpen ? "닫기" : "수정"}
-            </button>
-          </div>
-
-          {customSpecOpen && (
-            <div className="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-[#e5e8eb]">
-              <div>
-                <label htmlFor="custom-weight" className="block text-[11px] font-medium text-[#4e5968] mb-1">
-                  무게 (kg)
-                </label>
-                <input
-                  id="custom-weight"
-                  type="number"
-                  step="0.1"
-                  min={0.5}
-                  max={25}
-                  value={weightInput}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setWeightInput(val);
-                    const num = Number(val);
-                    if (Number.isFinite(num) && num >= 0.5 && num <= 25) {
-                      setDeviceWeightKg(num);
-                    }
-                  }}
-                  onBlur={() => {
-                    const num = Number(weightInput);
-                    const clamped = Number.isFinite(num) ? Math.max(0.5, Math.min(25, num)) : deviceWeightKg;
-                    setDeviceWeightKg(clamped);
-                    setWeightInput(String(clamped));
-                  }}
-                  className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
-                />
-              </div>
-              <div>
-                <label htmlFor="custom-top" className="block text-[11px] font-medium text-[#4e5968] mb-1">
-                  책상 위 상단 높이 (cm)
-                </label>
-                <input
-                  id="custom-top"
-                  type="number"
-                  step="0.5"
-                  min={15}
-                  max={75}
-                  value={topHeightInput}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setTopHeightInput(val);
-                    const num = Number(val);
-                    if (Number.isFinite(num) && num >= 15 && num <= 75) {
-                      setDeviceTopHeightCm(num);
-                      applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(num) }, deskHeightCm);
-                    }
-                  }}
-                  onBlur={() => {
-                    const num = Number(topHeightInput);
-                    const clamped = Number.isFinite(num) ? Math.max(15, Math.min(75, num)) : deviceTopHeightCm;
-                    setDeviceTopHeightCm(clamped);
-                    setTopHeightInput(String(clamped));
-                    applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(clamped) }, deskHeightCm);
-                  }}
-                  className="w-full min-h-[40px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums text-[#191f28]"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Desk height slider */}
-        <div className="space-y-2 pt-1">
-          <div className="flex justify-between text-xs">
-            <label htmlFor="desk-height" className="font-medium text-[#4e5968]">
-              책상 높이 <span className="text-[#8b95a1] font-normal">(표준 사무용 72cm)</span>
-            </label>
-            <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
-          </div>
-          <input
-            id="desk-height"
-            type="range"
-            min={65}
-            max={82}
-            step={1}
-            value={deskHeightCm}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setDeskHeightCm(v);
-              applyEstimatedAngle(device, v);
-            }}
-            className="w-full"
-          />
-          <div className="flex justify-between text-[11px] text-[#8b95a1] tabular-nums">
-            <span>65cm 낮음</span>
-            <span>72cm 표준</span>
-            <span>82cm 높음</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => goToStep(2)}
-          className="w-full min-h-[48px] rounded-2xl bg-[#191f28] text-white text-sm font-bold hover:bg-[#333d4b] transition-colors cursor-pointer"
-        >
-          아래에서 목 각도 재기 ↓
-        </button>
-      </section>
-
-      {/* STEP 2: Neck Angle Measurement */}
-      <section id="step-angle" aria-labelledby="measure-heading" className="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
+      {/* HERO: Instant 1-second 2L Bottle Physics Canvas + Camera + Compact Desk Bar */}
+      <section id="angle-section" aria-labelledby="measure-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold text-[#03a66d]">STEP 2</span>
             <h2 id="measure-heading" className="text-xs font-semibold text-[#8b95a1]">
-              {device.shortLabel} · 책상 {deskHeightCm}cm 기준 {angleManuallySet ? "측정 각도" : "예상 각도"}
+              {device.shortLabel} · 책상 {deskHeightCm}cm · 지금 내 목 무게
             </h2>
-            <div className="mt-1 flex items-baseline gap-2.5">
+            <div className="mt-0.5 flex items-baseline gap-2.5">
               <span className={`text-5xl font-extrabold tracking-tight tabular-nums ${angleColor}`}>
                 {angleDeg}°
               </span>
@@ -820,26 +535,221 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </span>
         </div>
 
-        {/* Clean visual diagram (current state only — no product chosen yet) */}
-        <NeckAngleDiagram
+        {/* Interactive 2L water bottle gravity physics canvas */}
+        <NeckBottleCanvas
           angleDeg={angleDeg}
-          deskHeightCm={deskHeightCm}
-          deviceLabel={device.shortLabel}
-          productLiftCm={0}
+          afterAngleDeg={selectedEval?.product.category === "chair" ? undefined : selectedEval?.sim.afterAngleDeg}
+          productName={selectedEval?.product.category === "chair" ? undefined : selectedEval?.product.name}
+          savedKg={selectedEval?.product.category === "chair" ? 0 : selectedEval?.sim.savedKg}
+          onDragAngle={(deg) => {
+            setAngleDeg(deg);
+            setAngleManuallySet(true);
+          }}
         />
 
-        {/* Key action summary bar with exact desk-relative heights */}
+        {/* Exact height & instant top recommendation bar */}
         <div className="rounded-2xl bg-[#f4f5f7] px-4 py-3 space-y-1.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[#4e5968]">
-              현재 화면 상단 <strong className="text-[#191f28] tabular-nums">책상 위 {device.defaultTopHeightCm}cm</strong>
+              현재 상단 <strong className="text-[#191f28] tabular-nums">책상 위 {device.defaultTopHeightCm}cm</strong>
               {" → "}목표 눈높이 <strong className="text-[#03a66d] tabular-nums">{lift.targetTopHeightCm}cm</strong>
             </span>
-            <span className="font-bold text-[#03a66d] tabular-nums">+{lift.neededLiftCm}cm 필요</span>
+            <span className="font-bold text-[#03a66d] tabular-nums">+{lift.neededLiftCm}cm (전공책 {lift.booksToStack}권)</span>
           </div>
-          <div className="text-[11px] text-[#8b95a1] tabular-nums">
-            바닥 기준 {deskHeightCm + device.defaultTopHeightCm}cm → {deskHeightCm + lift.targetTopHeightCm}cm · 당장 급하면 전공책 약 {lift.booksToStack}권 높이
+          {selectedEval && selectedEval.product.category !== "chair" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#e5e8eb]">
+              <span className="text-[#191f28] font-semibold">
+                바로 추천: {selectedEval.product.name} ({formatKrw(selectedEval.product.priceKrw)})
+              </span>
+              <a
+                href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(selectedEval.product.searchQuery)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#03a66d] underline underline-offset-4"
+              >
+                네이버 쇼핑 ↗
+              </a>
+            </div>
+          )}
+        </div>
+
+        {/* Compact 1-tap desk setup toggle (no multi-step barrier!) */}
+        <div className="rounded-2xl border border-[#e5e8eb] bg-[#f8f9fb] px-4 py-3 space-y-3">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[#4e5968] tabular-nums">
+              내 책상: <strong className="text-[#191f28]">{device.shortLabel} ({deviceWeightKg}kg)</strong> · 책상{" "}
+              <strong className="text-[#191f28]">{deskHeightCm}cm</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setSetupOpen((v) => !v)}
+              className="shrink-0 font-bold text-[#191f28] underline underline-offset-4 cursor-pointer"
+            >
+              {setupOpen ? "접기" : "내 책상 변경"}
+            </button>
           </div>
+
+          {setupOpen && (
+            <div className="pt-3 border-t border-[#e5e8eb] space-y-3.5">
+              <div className="rounded-xl bg-[#e5e8eb]/70 p-1 grid grid-cols-2 gap-1">
+                {(
+                  [
+                    { id: "monitor", label: "모니터" },
+                    { id: "laptop", label: "노트북" },
+                  ] as Array<{ id: "monitor" | "laptop"; label: string }>
+                ).map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => applyKindAndInches(k.id, k.id === "laptop" ? 14 : 27)}
+                    className={`min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      deviceKind === k.id ? "bg-white text-[#191f28]" : "text-[#4e5968]"
+                    }`}
+                  >
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="screen-inches" className="text-xs font-medium text-[#4e5968]">
+                  화면 인치
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id="screen-inches"
+                    type="number"
+                    step="0.1"
+                    min={10}
+                    max={49}
+                    value={inchesInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setInchesInput(val);
+                      const num = Number(val);
+                      if (Number.isFinite(num) && num >= 10 && num <= 49) {
+                        applyKindAndInches(deviceKind, num, false);
+                      }
+                    }}
+                    onBlur={() => {
+                      const num = Number(inchesInput);
+                      const fallback = Number.isFinite(num) && num >= 10 && num <= 49 ? num : deviceInches;
+                      applyKindAndInches(deviceKind, fallback, true);
+                    }}
+                    className="w-20 min-h-[36px] rounded-xl bg-white border border-[#e5e8eb] px-2.5 text-right text-xs font-bold tabular-nums text-[#191f28]"
+                  />
+                  <span className="text-xs text-[#4e5968]">인치</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-5 gap-1.5">
+                {QUICK_INCHES[deviceKind].map((inch) => {
+                  const active = Math.abs(deviceInches - inch) < 0.05;
+                  return (
+                    <button
+                      key={inch}
+                      type="button"
+                      onClick={() => applyKindAndInches(deviceKind, inch)}
+                      className={`min-h-[38px] rounded-xl text-xs font-bold tabular-nums cursor-pointer ${
+                        active ? "bg-[#191f28] text-white" : "bg-white text-[#4e5968] border border-[#e5e8eb]"
+                      }`}
+                    >
+                      {inch}&quot;
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="desk-height" className="font-medium text-[#4e5968]">책상 높이</label>
+                  <span className="font-bold tabular-nums text-[#191f28]">{deskHeightCm}cm</span>
+                </div>
+                <input
+                  id="desk-height"
+                  type="range"
+                  min={65}
+                  max={82}
+                  step={1}
+                  value={deskHeightCm}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setDeskHeightCm(v);
+                    applyEstimatedAngle(device, v);
+                  }}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-[#8b95a1]">
+                <span>무게 {deviceWeightKg}kg · 상단 높이 {deviceTopHeightCm}cm</span>
+                <button
+                  type="button"
+                  onClick={() => setCustomSpecOpen((v) => !v)}
+                  className="font-semibold text-[#191f28] underline underline-offset-4 cursor-pointer"
+                >
+                  {customSpecOpen ? "닫기" : "무게·높이 수정"}
+                </button>
+              </div>
+
+              {customSpecOpen && (
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="custom-weight" className="block text-[11px] text-[#4e5968] mb-1">무게 (kg)</label>
+                    <input
+                      id="custom-weight"
+                      type="number"
+                      step="0.1"
+                      min={0.5}
+                      max={25}
+                      value={weightInput}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setWeightInput(val);
+                        const num = Number(val);
+                        if (Number.isFinite(num) && num >= 0.5 && num <= 25) setDeviceWeightKg(num);
+                      }}
+                      onBlur={() => {
+                        const num = Number(weightInput);
+                        const clamped = Number.isFinite(num) ? Math.max(0.5, Math.min(25, num)) : deviceWeightKg;
+                        setDeviceWeightKg(clamped);
+                        setWeightInput(String(clamped));
+                      }}
+                      className="w-full min-h-[38px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="custom-top" className="block text-[11px] text-[#4e5968] mb-1">상단 높이 (cm)</label>
+                    <input
+                      id="custom-top"
+                      type="number"
+                      step="0.5"
+                      min={15}
+                      max={75}
+                      value={topHeightInput}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTopHeightInput(val);
+                        const num = Number(val);
+                        if (Number.isFinite(num) && num >= 15 && num <= 75) {
+                          setDeviceTopHeightCm(num);
+                          applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(num) }, deskHeightCm);
+                        }
+                      }}
+                      onBlur={() => {
+                        const num = Number(topHeightInput);
+                        const clamped = Number.isFinite(num) ? Math.max(15, Math.min(75, num)) : deviceTopHeightCm;
+                        setDeviceTopHeightCm(clamped);
+                        setTopHeightInput(String(clamped));
+                        applyEstimatedAngle({ ...device, defaultTopHeightCm: Math.round(clamped) }, deskHeightCm);
+                      }}
+                      className="w-full min-h-[38px] rounded-xl bg-white border border-[#e5e8eb] px-3 text-xs font-semibold tabular-nums"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Camera button + slider */}
@@ -851,20 +761,10 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           }}
           demoMode={demoMode}
         />
-
-        <div className="pt-2 border-t border-[#f2f4f6]">
-          <button
-            type="button"
-            onClick={() => goToStep(3)}
-            className="w-full min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] transition-colors cursor-pointer"
-          >
-            내 책상에 맞는 AI 추천 제품 보기 ↓
-          </button>
-        </div>
       </section>
 
-      {/* STEP 3: AI Recommended Products Filtered by Desk + Durability + Cost */}
-      <section id="step-recommend" aria-labelledby="recommend-heading" className="scroll-mt-16 space-y-4">
+      {/* AI Recommended Products Filtered by Desk + Durability + Cost */}
+      <section id="recommend-section" aria-labelledby="recommend-heading" className="space-y-4">
         {/* Compact measured summary card + live product simulation preview */}
         <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -875,7 +775,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             </div>
             <button
               type="button"
-              onClick={() => goToStep(2)}
+              onClick={() => scrollToSection("angle-section")}
               className="text-xs font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28] cursor-pointer"
             >
               다시 재기
@@ -906,7 +806,6 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         </div>
 
         <div className="px-1 pt-1">
-          <span className="text-[11px] font-bold text-[#03a66d]">STEP 3</span>
           <h2 id="recommend-heading" className="text-lg font-bold tracking-tight text-[#191f28]">
             내 책상에 맞는 AI 추천 제품
           </h2>
@@ -1037,7 +936,16 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                     <div>
                       <h3 className="text-[16px] font-bold text-[#191f28] tracking-tight">{product.name}</h3>
                       <p className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
-                        AI 언급 {product.genrankMentions4w}회 ({product.genrankWeeksCollected}주 · {formatWeekKo(product.genrankLatestWeek)} 측정) · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
+                        <a
+                          href={product.genrankEntityUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[#4e5968] underline underline-offset-2 hover:text-[#191f28] font-medium"
+                        >
+                          AI 언급 {product.genrankMentions4w}회 ({product.genrankWeeksCollected}주 · {formatWeekKo(product.genrankLatestWeek)})
+                        </a>{" "}
+                        · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
                       </p>
                     </div>
                     <div className="text-right shrink-0">
