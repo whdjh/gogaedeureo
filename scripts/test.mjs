@@ -44,14 +44,19 @@ await test("Summary totals exactly match sum of question-level stats", () => {
   assert.equal(sumAngle, data.summary.mentionsExactAngleNum);
 });
 
-await test("Every question has direct GenRank.com link, weeklyStats, and non-empty responses", () => {
+await test("Every question has direct GenRank.com link, and active questions have responses", () => {
+  let activeCount = 0;
   for (const q of data.questions) {
     assert.ok(q.genrankQuestionUrl.startsWith("https://www.genrank.com/ko-kr/q/"));
     assert.ok(q.genrankCategoryUrl.startsWith("https://www.genrank.com/ko-kr/c/"));
-    assert.ok(q.latestResponses.length > 0, `No latest responses for ${q.slug}`);
-    assert.ok(q.topEntities.length > 0, `No top entities for ${q.slug}`);
-    assert.ok(q.weeklyStats.length >= 1, `No weeklyStats for ${q.slug}`);
+    if (q.stats.totalAnswers > 0) {
+      activeCount++;
+      assert.ok(q.latestResponses.length > 0, `No latest responses for ${q.slug}`);
+      assert.ok(q.topEntities.length > 0, `No top entities for ${q.slug}`);
+      assert.ok(q.weeklyStats.length >= 1, `No weeklyStats for ${q.slug}`);
+    }
   }
+  assert.ok(activeCount >= 6, `Expected >=6 active questions with responses, got ${activeCount}`);
 });
 
 await test("Bundled Korean font for OG images exists and is valid TTF", () => {

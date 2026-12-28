@@ -82,62 +82,77 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
         {/* Top recommended products */}
         <section className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
           <h2 className="text-sm font-bold">최근 {q.stats.weeksCollected}주 AI가 많이 권한 제품</h2>
-          <div className="divide-y divide-[#f2f4f6]">
-            {q.topEntities.slice(0, 10).map((e, idx) => (
-              <div key={e.id || e.name} className="py-3 flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-5 text-[#8b95a1] tabular-nums font-bold">{idx + 1}</span>
-                  <span className="font-semibold text-[#191f28] truncate">{e.name}</span>
+          {q.topEntities.length === 0 ? (
+            <p className="text-xs text-[#8b95a1] py-2">
+              최근 측정 주에 집계된 AI 추천 제품이 아직 없습니다. GenRank.com 원문 페이지에서 이전 주 기록을 확인해 보세요.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#f2f4f6]">
+              {q.topEntities.slice(0, 10).map((e, idx) => (
+                <div key={e.id || e.name} className="py-3 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-5 text-[#8b95a1] tabular-nums font-bold">{idx + 1}</span>
+                    <span className="font-semibold text-[#191f28] truncate">{e.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0 tabular-nums text-[#8b95a1]">
+                    <span>{e.mentions}회</span>
+                    <a
+                      href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(e.slug)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#4e5968] hover:text-[#191f28] font-medium"
+                    >
+                      GenRank ↗
+                    </a>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2.5 shrink-0 tabular-nums text-[#8b95a1]">
-                  <span>{e.mentions}회</span>
-                  <a
-                    href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(e.slug)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#4e5968] hover:text-[#191f28] font-medium"
-                  >
-                    GenRank ↗
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Latest week AI answers */}
         <section className="space-y-3">
           <h2 className="text-sm font-bold px-1">이번 주 ({formatWeekKo(q.latestWeek)}) AI별 답변 점검</h2>
-          {q.latestResponses.map((r, i) => (
-            <article
-              key={`${r.modelId}-${i}`}
-              className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-2.5 text-xs"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="text-sm font-bold text-[#191f28]">{r.modelName}</strong>
-                <div className="flex gap-1.5 text-[11px] font-semibold">
-                  <span
-                    className={`rounded-lg px-2 py-0.5 ${
-                      r.flags.mentionsEyeLevel ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
-                    }`}
-                  >
-                    눈높이 {r.flags.mentionsEyeLevel ? "언급" : "누락"}
-                  </span>
-                  <span
-                    className={`rounded-lg px-2 py-0.5 ${
-                      r.flags.mentionsDeskHeight ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
-                    }`}
-                  >
-                    책상높이 {r.flags.mentionsDeskHeight ? "언급" : "누락"}
-                  </span>
+          {q.latestResponses.length === 0 ? (
+            <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] text-xs text-[#4e5968]">
+              이번 측정 주({formatWeekKo(q.latestWeek)})에 수집된 AI 답변이 없습니다.{" "}
+              <Link href="/" className="font-semibold text-[#191f28] underline underline-offset-4">
+                전체 처방 화면으로 돌아가기
+              </Link>
+            </div>
+          ) : (
+            q.latestResponses.map((r, i) => (
+              <article
+                key={`${r.modelId}-${i}`}
+                className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-2.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-sm font-bold text-[#191f28]">{r.modelName}</strong>
+                  <div className="flex gap-1.5 text-[11px] font-semibold">
+                    <span
+                      className={`rounded-lg px-2 py-0.5 ${
+                        r.flags.mentionsEyeLevel ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
+                      }`}
+                    >
+                      눈높이 {r.flags.mentionsEyeLevel ? "언급" : "누락"}
+                    </span>
+                    <span
+                      className={`rounded-lg px-2 py-0.5 ${
+                        r.flags.mentionsDeskHeight ? "bg-[#e8f7f1] text-[#03a66d]" : "bg-[#fff0f1] text-[#f04452]"
+                      }`}
+                    >
+                      책상높이 {r.flags.mentionsDeskHeight ? "언급" : "누락"}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <p className="text-[#4e5968] leading-relaxed">{r.excerpt}</p>
-              {r.topEntities.length > 0 && (
-                <p className="text-[11px] text-[#8b95a1]">추천 언급: {r.topEntities.join(", ")}</p>
-              )}
-            </article>
-          ))}
+                <p className="text-[#4e5968] leading-relaxed">{r.excerpt}</p>
+                {r.topEntities.length > 0 && (
+                  <p className="text-[11px] text-[#8b95a1]">추천 언급: {r.topEntities.join(", ")}</p>
+                )}
+              </article>
+            ))
+          )}
         </section>
       </main>
     </div>
