@@ -6,6 +6,7 @@ import { calcCervicalLoadKg, getPostureSeverity } from "@/lib/ergonomics";
 interface NeckBottleCanvasProps {
   angleDeg: number;
   afterAngleDeg?: number;
+  previewApplied?: boolean;
   onDragAngle?: (deg: number) => void;
   productName?: string;
   savedKg?: number;
@@ -21,9 +22,20 @@ interface BottleBody {
   settled: boolean;
 }
 
+interface FlyingBottle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vrot: number;
+  alpha: number;
+}
+
 export function NeckBottleCanvas({
   angleDeg,
   afterAngleDeg,
+  previewApplied = false,
   onDragAngle,
   productName,
   savedKg = 0,
@@ -31,12 +43,14 @@ export function NeckBottleCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const draggingRef = useRef<boolean>(false);
   const bottlesRef = useRef<BottleBody[]>([]);
-  const targetAngleRef = useRef<number>(angleDeg);
-  const currentAngleRef = useRef<number>(angleDeg);
+  const flyingRef = useRef<FlyingBottle[]>([]);
+  const displayAngle = previewApplied && typeof afterAngleDeg === "number" ? afterAngleDeg : angleDeg;
+  const targetAngleRef = useRef<number>(displayAngle);
+  const currentAngleRef = useRef<number>(displayAngle);
 
   useEffect(() => {
-    targetAngleRef.current = Math.max(0, Math.min(60, angleDeg));
-  }, [angleDeg]);
+    targetAngleRef.current = Math.max(0, Math.min(60, displayAngle));
+  }, [displayAngle]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -187,7 +201,18 @@ export function NeckBottleCanvas({
         });
       }
       if (list.length > bottleCount) {
-        list.length = bottleCount;
+        const removed = list.splice(bottleCount);
+        for (const r of removed) {
+          flyingRef.current.push({
+            x: r.x,
+            y: r.y + bh / 2,
+            vx: 2.4 + Math.random() * 4.5,
+            vy: -5.5 - Math.random() * 4.5,
+            rot: (Math.random() - 0.5) * 0.3,
+            vrot: 0.08 + Math.random() * 0.14,
+            alpha: 1,
+          });
+        }
       }
 
       // Draw load platform / scale bar under bottles
@@ -255,11 +280,46 @@ export function NeckBottleCanvas({
         ctx.restore();
       }
 
+      // Draw bottles flying off when load decreases
+      const flying = flyingRef.current;
+      for (let i = flying.length - 1; i >= 0; i--) {
+        const f = flying[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.42;
+        f.rot += f.vrot;
+        f.alpha -= 0.032;
+        if (f.alpha <= 0) {
+          flying.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.fillStyle = "#d1fae5";
+        ctx.strokeStyle = "#03a66d";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -bh / 2 + 6, bw, bh - 6, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#03a66d";
+        ctx.beginPath();
+        ctx.roundRect(-5, -bh / 2 + 1, 10, 5, 1.5);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // Top-left drag hint & top-right bottle count badge
       ctx.fillStyle = "#4e5968";
       ctx.font = "600 11px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("머리를 끌어 목 각도를 꺾어 보세요", 14, 22);
+      ctx.fillText(
+        previewApplied && productName ? `${productName} 적용 후 자세` : "머리를 끌어 목 각도를 꺾어 보세요",
+        14,
+        22,
+      );
 
       ctx.fillStyle = color;
       ctx.font = "800 12px sans-serif";
@@ -270,7 +330,14 @@ export function NeckBottleCanvas({
         ctx.fillStyle = "#03a66d";
         ctx.font = "700 11px sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(`${productName} 적용 시 -${savedKg}kg (${Math.round(savedKg / 2)}병 덜어냄)`, cssW - 14, 38);
+        const savedBottles = Math.max(1, Math.round(savedKg / 2));
+        ctx.fillText(
+          previewApplied
+            ? `2L 생수 ${savedBottles}병 덜어냄 (-${savedKg}kg)`
+            : `${productName} 쓰면 -${savedBottles}병 (-${savedKg}kg)`,
+          cssW - 14,
+          38,
+        );
       }
 
       rafId = requestAnimationFrame(render);
@@ -278,7 +345,7 @@ export function NeckBottleCanvas({
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-  }, [afterAngleDeg, productName, savedKg]);
+  }, [afterAngleDeg, previewApplied, productName, savedKg]);
 
   const updateAngleFromPointer = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;

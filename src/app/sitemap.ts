@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getGenRankData } from "@/lib/genrank-data";
 import { CURATED_PRODUCTS } from "@/lib/products";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://gogaedeureo.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://gogaedeureo-pi.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const data = getGenRankData();

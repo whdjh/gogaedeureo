@@ -451,6 +451,226 @@ export function getZeroMentionHighlights() {
   };
 }
 
+export type CompatibilityVerdict = "incompatible" | "caution" | "ok";
+
+export interface CrossCompatibilityCell {
+  armSlug: string;
+  armName: string;
+  verdict: CompatibilityVerdict;
+  reason: string;
+}
+
+export interface CrossCompatibilityRow {
+  monitorName: string;
+  monitorSpec: string;
+  questionSlug: string;
+  genrankMentions: number;
+  genrankEntityUrl: string;
+  genrankQuestionUrl: string;
+  hasElevation: boolean;
+  vesaSupported: boolean;
+  cells: CrossCompatibilityCell[];
+}
+
+export interface CrossCompatibilityReport {
+  latestWeek: string;
+  weeksCount: number;
+  totalPairs: number;
+  riskPairs: number;
+  incompatiblePairs: number;
+  cautionPairs: number;
+  riskPct: number;
+  arms: Array<{
+    slug: string;
+    name: string;
+    maxInches: number;
+    maxLoadKg: number;
+    mentions: number;
+    genrankEntityUrl: string;
+  }>;
+  rows: CrossCompatibilityRow[];
+  chairParadox: {
+    chairName: string;
+    chairMentions: number;
+    chairPriceKrw: number;
+    chairEntityUrl: string;
+    armName: string;
+    armMentions: number;
+    armPriceKrw: number;
+    armEntityUrl: string;
+  };
+}
+
+export function getCrossCompatibilityReport(): CrossCompatibilityReport {
+  const data = getGenRankData();
+
+  const armSpecs = [
+    { slug: "camelmount-pma2x", name: "카멜마운트 PMA2X", entityMatch: "카멜마운트-pma2x", maxInches: 38, minLoadKg: 2, maxLoadKg: 15 },
+    { slug: "nb-f80", name: "NB F80", entityMatch: "nb-f80", maxInches: 30, minLoadKg: 2, maxLoadKg: 9 },
+    { slug: "camelmount-ca1", name: "카멜마운트 CA1", entityMatch: "카멜마운트-ca1", maxInches: 32, minLoadKg: 2, maxLoadKg: 9 },
+    { slug: "ergotron-lx", name: "에르고트론 LX", entityMatch: "어고트론", maxInches: 34, minLoadKg: 3.2, maxLoadKg: 11.3 },
+  ];
+
+  const arms = armSpecs.map((a) => {
+    const ent = findEntityStats("office-desk-best-general-3", a.entityMatch);
+    return {
+      slug: a.slug,
+      name: a.name,
+      maxInches: a.maxInches,
+      maxLoadKg: a.maxLoadKg,
+      minLoadKg: a.minLoadKg,
+      mentions: ent?.mentions ?? 0,
+      genrankEntityUrl: ent?.slug
+        ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(ent.slug)}`
+        : "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
+    };
+  });
+
+  const monitorSpecs = [
+    {
+      name: "Apple Studio Display",
+      questionSlug: "electronics-tvs-best-general",
+      entityMatch: "apple-studio-display",
+      inches: 27,
+      panelWeightKg: 6.3,
+      hasElevation: false,
+      vesaSupported: false,
+      specLabel: "27\" · 기본 VESA 미지원",
+    },
+    {
+      name: "한성 TFG32Q10P",
+      questionSlug: "electronics-tvs-best-general-3",
+      entityMatch: "한성-tfg32q10p",
+      inches: 32,
+      panelWeightKg: 6.8,
+      hasElevation: true,
+      vesaSupported: true,
+      specLabel: "32\" · 6.8kg",
+    },
+    {
+      name: "LG전자 27MR400",
+      questionSlug: "electronics-tvs-best-general-3",
+      entityMatch: "lg전자-27mr400",
+      inches: 27,
+      panelWeightKg: 3.5,
+      hasElevation: false,
+      vesaSupported: true,
+      specLabel: "27\" · 3.5kg · 고정형",
+    },
+    {
+      name: "ASUS ProArt PA279CRV",
+      questionSlug: "electronics-tvs-best-general",
+      entityMatch: "asus-proart-pa279crv",
+      inches: 27,
+      panelWeightKg: 4.1,
+      hasElevation: true,
+      vesaSupported: true,
+      specLabel: "27\" · 4.1kg",
+    },
+    {
+      name: "Dell UltraSharp U2725QE",
+      questionSlug: "electronics-tvs-best-general",
+      entityMatch: "dell-ultrasharp-u2725qe",
+      inches: 27,
+      panelWeightKg: 4.5,
+      hasElevation: true,
+      vesaSupported: true,
+      specLabel: "27\" · 4.5kg",
+    },
+  ];
+
+  let totalPairs = 0;
+  let incompatiblePairs = 0;
+  let cautionPairs = 0;
+
+  const rows: CrossCompatibilityRow[] = monitorSpecs.map((m) => {
+    const ent = findEntityStats(m.questionSlug, m.entityMatch);
+    const q = getQuestionBySlug(m.questionSlug);
+
+    const cells: CrossCompatibilityCell[] = arms.map((arm) => {
+      totalPairs++;
+      if (!m.vesaSupported) {
+        incompatiblePairs++;
+        return {
+          armSlug: arm.slug,
+          armName: arm.name,
+          verdict: "incompatible",
+          reason: "VESA 미지원",
+        };
+      }
+      const loadRatio = m.panelWeightKg / arm.maxLoadKg;
+      if (m.inches > arm.maxInches) {
+        incompatiblePairs++;
+        return {
+          armSlug: arm.slug,
+          armName: arm.name,
+          verdict: "incompatible",
+          reason: `크기 초과(${Math.round(loadRatio * 100)}%)`,
+        };
+      }
+      if (loadRatio > 0.75) {
+        cautionPairs++;
+        return {
+          armSlug: arm.slug,
+          armName: arm.name,
+          verdict: "caution",
+          reason: `처짐 주의(${Math.round(loadRatio * 100)}%)`,
+        };
+      }
+      return {
+        armSlug: arm.slug,
+        armName: arm.name,
+        verdict: "ok",
+        reason: `여유 ${Math.round(loadRatio * 100)}%`,
+      };
+    });
+
+    return {
+      monitorName: m.name,
+      monitorSpec: m.specLabel,
+      questionSlug: m.questionSlug,
+      genrankMentions: ent?.mentions ?? 0,
+      genrankEntityUrl: ent?.slug
+        ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(ent.slug)}`
+        : q?.genrankQuestionUrl ?? `https://www.genrank.com/ko-kr/q/${m.questionSlug}`,
+      genrankQuestionUrl: q?.genrankQuestionUrl ?? `https://www.genrank.com/ko-kr/q/${m.questionSlug}`,
+      hasElevation: m.hasElevation,
+      vesaSupported: m.vesaSupported,
+      cells,
+    };
+  });
+
+  const riskPairs = incompatiblePairs + cautionPairs;
+  const chairEnt = findEntityStats("home-furniture-best-office-chair", "허먼밀러-에어론");
+  const armEnt = findEntityStats("office-desk-best-general-3", "카멜마운트-ca1");
+
+  return {
+    latestWeek: data.latestWeek,
+    weeksCount: data.weeks.length,
+    totalPairs,
+    riskPairs,
+    incompatiblePairs,
+    cautionPairs,
+    riskPct: Math.round((riskPairs / Math.max(1, totalPairs)) * 100),
+    arms: arms.map(({ minLoadKg: _min, ...rest }) => rest),
+    rows,
+    chairParadox: {
+      chairName: "허먼밀러 에어론",
+      chairMentions: chairEnt?.mentions ?? 0,
+      chairPriceKrw: 2150000,
+      chairEntityUrl: chairEnt?.slug
+        ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(chairEnt.slug)}`
+        : "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+      armName: "카멜마운트 CA1",
+      armMentions: armEnt?.mentions ?? 0,
+      armPriceKrw: 39000,
+      armEntityUrl: armEnt?.slug
+        ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(armEnt.slug)}`
+        : "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
+    },
+  };
+}
+
 export function getProductsWithGenRank(category?: ProductCategory) {
   const data = getGenRankData();
   const specMap = new Map(CURATED_PRODUCTS.map((p) => [`${p.questionSlug}::${p.genrankEntitySlug}`, p]));

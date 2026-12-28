@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { formatWeekKo, getGenRankData } from "@/lib/genrank-data";
-import { getProductsWithGenRank, getZeroMentionHighlights } from "@/lib/products";
+import {
+  getCrossCompatibilityReport,
+  getProductsWithGenRank,
+  getZeroMentionHighlights,
+} from "@/lib/products";
+import { formatKrw } from "@/lib/ergonomics";
 import { DeskPostureApp } from "@/components/DeskPostureApp";
 
 interface HomePageProps {
@@ -13,6 +18,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const snapshot = getGenRankData();
   const products = getProductsWithGenRank();
   const zero = getZeroMentionHighlights();
+  const matrix = getCrossCompatibilityReport();
   const { summary } = snapshot;
 
   const pctDesk = Math.round((summary.mentionsDeskHeight / Math.max(1, summary.totalAnswers)) * 100);
@@ -38,65 +44,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </svg>
       </div>
 
-      {/* Clean mobile-first header */}
-      <header className="max-w-[580px] mx-auto px-4 pt-6 pb-4">
+      {/* Focused single-line mobile-first header: straight into interactive physics canvas */}
+      <header className="max-w-[580px] mx-auto px-4 pt-5 pb-3">
         <div className="flex items-center justify-between text-xs text-[#8b95a1] mb-2">
           <span className="font-bold text-[#191f28] text-sm tracking-tight">고개 들어</span>
           <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
             {formatWeekKo(snapshot.latestWeek)} 측정
           </span>
         </div>
-        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-snug text-[#191f28]">
+        <h1 className="text-[21px] sm:text-[25px] font-extrabold tracking-tight leading-snug text-[#191f28]">
           고개 30도면 목에 2L 생수 9병 —
           <br />
           내 목 각도로 AI 추천 모니터암·받침대 다시 고르기
         </h1>
-
-        {/* High-impact concrete AI mismatch discovery with direct GenRank links bound to each datum */}
-        <div className="mt-3 rounded-2xl bg-[#191f28] text-white px-4 py-3.5 space-y-1.5 text-xs leading-relaxed">
-          <div className="font-bold text-[#ff6b78]">
-            AI 1위끼리 같이 사면 안 맞습니다 · 9주 {summary.totalAnswers}편 실측
-          </div>
-          <p className="text-[#d1d6db]">
-            AI가 권한{" "}
-            <a
-              href="https://www.genrank.com/ko-kr/q/electronics-tvs-best-general-3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white font-bold underline underline-offset-4"
-            >
-              사무용 모니터 1위(한성 32인치·6.8kg)
-            </a>
-            를{" "}
-            <a
-              href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white font-bold underline underline-offset-4"
-            >
-              가성비 모니터암(NB F80·최대 30인치)
-            </a>
-            에 걸면 크기 초과·처짐 위험입니다. 실제로{" "}
-            <a
-              href="https://www.genrank.com/ko-kr/q/office-desk-best-general-3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#34d399] font-bold underline underline-offset-4 tabular-nums"
-            >
-              모니터암 {zero.armTotal}편 중 책상 높이 {zero.armDesk}편
-            </a>
-            ,{" "}
-            <a
-              href="https://www.genrank.com/ko-kr/q/electronics-computers-best-general"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#34d399] font-bold underline underline-offset-4 tabular-nums"
-            >
-              노트북 {zero.laptopTotal}편 중 눈높이·거북목 {zero.laptopEye}편
-            </a>
-            에 그쳤습니다.
-          </p>
-        </div>
       </header>
 
       <main className="max-w-[580px] mx-auto px-4 pb-12 space-y-6">
@@ -126,6 +86,127 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         )}
 
         <DeskPostureApp snapshot={snapshot} products={products} demoMode={demoMode} />
+
+        {/* Cross-compatibility discovery: AI Top Monitors × AI Top Monitor Arms */}
+        <section
+          aria-labelledby="matrix-heading"
+          className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4"
+        >
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-[#f04452] tabular-nums">
+              교차 제원 검산 · {formatWeekKo(matrix.latestWeek)} ({matrix.weeksCount}주 누적)
+            </div>
+            <h2 id="matrix-heading" className="text-lg font-bold tracking-tight text-[#191f28] leading-snug">
+              AI 1~3위 모니터와 모니터암을 같이 사면{" "}
+              <span className="text-[#f04452] tabular-nums">
+                {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
+              </span>
+              가 장착 불가·처짐 위험
+            </h2>
+            <p className="text-xs text-[#4e5968] leading-relaxed">
+              GenRank.com 상위 모니터 5종과 상위 모니터암 4종의 제조사 VESA·크기·내하중 75% 여유율을 교차 대조한 결과입니다.
+              작업용 1위{" "}
+              <a
+                href={matrix.rows[0]?.genrankEntityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#191f28] underline underline-offset-4"
+              >
+                Apple Studio Display({matrix.rows[0]?.genrankMentions}회)
+              </a>
+              는 기본 스탠드 일체형이라 VESA 암 장착 자체가 불가합니다.
+            </p>
+          </div>
+
+          <div className="-mx-2 px-2 overflow-x-auto">
+            <table className="w-full min-w-[460px] text-[11px] border-collapse">
+              <thead>
+                <tr className="border-b border-[#e5e8eb] text-[#8b95a1]">
+                  <th className="py-2 pr-2 text-left font-semibold">AI 추천 모니터</th>
+                  {matrix.arms.map((arm) => (
+                    <th key={arm.slug} className="py-2 px-1.5 text-center font-semibold">
+                      <a
+                        href={arm.genrankEntityUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#191f28] hover:underline underline-offset-2 block"
+                      >
+                        {arm.name.replace("카멜마운트 ", "")}
+                      </a>
+                      <span className="text-[10px] text-[#8b95a1] font-normal tabular-nums">
+                        {arm.mentions}회 · {arm.maxLoadKg}kg
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f2f4f6]">
+                {matrix.rows.map((row) => (
+                  <tr key={row.monitorName}>
+                    <td className="py-2.5 pr-2 align-middle">
+                      <a
+                        href={row.genrankEntityUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#191f28] hover:underline underline-offset-2 block leading-tight"
+                      >
+                        {row.monitorName}
+                      </a>
+                      <span className="text-[10px] text-[#8b95a1] tabular-nums">
+                        {row.genrankMentions}회 · {row.monitorSpec}
+                      </span>
+                    </td>
+                    {row.cells.map((cell) => {
+                      const cls =
+                        cell.verdict === "incompatible"
+                          ? "bg-[#fff0f1] text-[#f04452] font-bold"
+                          : cell.verdict === "caution"
+                            ? "bg-[#fef7e6] text-[#d97706] font-semibold"
+                            : "bg-[#e8f7f1] text-[#03a66d] font-medium";
+                      return (
+                        <td key={cell.armSlug} className="py-2 px-1 text-center align-middle">
+                          <span className={`inline-block rounded-lg px-1.5 py-1 tabular-nums leading-tight ${cls}`}>
+                            {cell.reason}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 215만원 의자 vs 3.9만원 모니터암 역설 */}
+          <div className="rounded-2xl bg-[#191f28] text-white p-4 space-y-2 text-xs">
+            <div className="font-bold text-[#34d399]">
+              215만 원 의자 vs 3.9만 원 모니터암의 역설
+            </div>
+            <p className="text-[#d1d6db] leading-relaxed">
+              &ldquo;허리에 좋은 의자&rdquo; 질문에서 AI가{" "}
+              <a
+                href={matrix.chairParadox.chairEntityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white font-bold underline underline-offset-4 tabular-nums"
+              >
+                {matrix.chairParadox.chairName}({matrix.chairParadox.chairMentions}회 · {formatKrw(matrix.chairParadox.chairPriceKrw)})
+              </a>
+              을 가장 많이 권하지만, 의자는 화면을 0cm도 올리지 못해 목 하중 개선은{" "}
+              <strong className="text-[#ff6b78] tabular-nums">0kg</strong>입니다. 반면{" "}
+              <a
+                href={matrix.chairParadox.armEntityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white font-bold underline underline-offset-4 tabular-nums"
+              >
+                {matrix.chairParadox.armName}({matrix.chairParadox.armMentions}회 · {formatKrw(matrix.chairParadox.armPriceKrw)})
+              </a>
+              은 30° 숙인 목을 5°까지 펴{" "}
+              <strong className="text-[#34d399] tabular-nums">2L 생수 7병(-13.6kg)</strong>을 덜어냅니다.
+            </p>
+          </div>
+        </section>
 
         {/* Clean visual GenRank finding card with direct GenRank links bound to each stat */}
         <section aria-labelledby="finding-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">

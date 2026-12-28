@@ -9,11 +9,11 @@
 목이 뻐근해서 AI에게 *"모니터암 추천해 줘"*, *"공부할 때 쓰는 독서대 추천해 줘"*라고 물어본 뒤 **결제하기 직전, 지금 내 책상 앞**에서 엽니다.
 
 ## GenRank.com 데이터에서 찾은 빈틈 (최근 9주, 397편 실측)
-모니터암·독서대·데스크 정리(받침대)·사무용 모니터·작업용 모니터·사무용 의자·노트북 **7개 질문**의 실제 AI 답변 **397편**을 규칙으로 집계한 결과:
-- **AI 1위끼리 같이 사면 호환 불가:** AI가 권한 사무용 모니터 1위(`한성 TFG32Q10P`, 32인치·6.8kg)를 가성비 모니터암 상위권(`NB F80`, 최대 30인치·9kg)에 걸면 **지원 크기 초과 + 내하중 76% 처짐 위험**이 발생합니다.
+모니터암·독서대·데스크 정리(받침대)·사무용 모니터·작업용 모니터·사무용 의자·노트북 **7개 질문**의 실제 AI 답변 **397편**과 제조사 공개 제원을 교차 검산한 결과:
+- **AI 1~3위 모니터 × AI 1~4위 모니터암 20조합 중 6개(30%)가 장착 불가·처짐 위험:** 작업용 모니터 1위(`Apple Studio Display`, 20회)는 기본 스탠드 일체형이라 VESA 모니터암 장착 자체가 불가하며, 사무용 모니터 1위(`한성 TFG32Q10P`, 32인치·6.8kg)를 `NB F80`(최대 30인치·9kg)에 걸면 크기 초과·내하중 76% 처짐 위험이 발생합니다.
+- **215만 원 의자 vs 3.9만 원 모니터암의 역설:** AI가 허리 의자로 45회 권한 `허먼밀러 에어론`(215만 원)은 화면 높이를 0cm 올려 목 하중 개선이 `0kg`인 반면, `카멜마운트 CA1`(3.9만 원)은 30° 숙인 목을 5°로 펴 **2L 생수 7병(-13.6kg)**을 덜어냅니다.
 - **모니터암(66편)·노트북(66편)·작업용 모니터(66편) AI 답 198편 중 `책상 높이` 언급: `0편 / 198편` (0%)**
 - **노트북 추천 AI 답 66편 중 `눈높이·거북목` 언급: `0편 / 66편` (0%)**
-- **전체 397편 기준:** 책상·좌판 높이 언급 `13편 (3.3%)`, 내하중 여유·처짐(오래 쓰기) 언급 `23편 (5.8%)`, 구체적 각도(N도) 언급 `45편 (11.4%)`, 눈높이·거북목 언급 `58편 (14.7%)`
 
 ## 핵심 기능 (설명 없이 첫 화면에서 1초 만에 바로 체험)
 1. **2L 생수병 중력 물리 캔버스 (`NeckBottleCanvas.tsx`):** 첫 화면을 열자마자 사람 머리를 손가락·마우스로 끌어 꺾거나 전면 카메라를 켜면, Hansraj(2014) 경추 하중(`0°=4.5kg`~`60°=27.2kg`)만큼 **2L 생수병(2~14병)이 실제 중력·바운스로 쿵쿵 떨어져 쌓입니다.** 아래에서 AI 추천 제품을 누르면 몇 병을 덜어내는지 즉시 표시됩니다.
@@ -26,7 +26,7 @@
 | GenRank API 데이터 기반 추천 | `src/lib/products.ts` (`getProductsWithGenRank`, `getZeroMentionHighlights`), `data/genrank.json` | 첫 화면 추천 카드별 AI 언급 수·원문 인용구·`GenRank 브랜드 ↗`·`질문 원문 ↗` |
 | 카메라 목 각도 · 경추 하중 | `src/components/CameraNeckMeter.tsx`, `src/lib/ergonomics.ts` (`calcCervicalLoadKg`) | 첫 화면 `#step-angle`에서 카메라 측정 또는 슬라이더 조작 |
 | 다음 행동 · 재방문 | `src/components/DeskPostureApp.tsx` (`네이버 쇼핑 ↗` 구매 링크, `copyToClipboard`, `downloadResultCardPng`, `handleSaveDesk`, `downloadWeeklyReminderIcs`) | 첫 화면 상단 1위 미리보기 및 제품 카드별 `네이버 쇼핑 ↗`·검색어 복사·PNG 저장·내 책상 저장·일요일 알림 |
-| 오류 · 느린 응답 · 빈 결과 안내 | `src/app/error.tsx` (런타임·API 오류 + 다시 불러오기), `src/app/loading.tsx` (3초 지연 안내), `src/app/page.tsx` (SSR 배너), `CameraNeckMeter.tsx` (카메라 권한/미감지/지연), `DeskPostureApp.tsx` (빈 결과) | `/?demo=nocam`, `/?demo=denied`, `/?demo=slow`, `/?demo=api`, `/?demo=empty` |
+| 오류 · 느린 응답 · 빈 결과 안내 | `src/app/api/genrank/route.ts`, `DeskPostureApp.tsx` (`checkLatestSnapshot` 실제 fetch 타임아웃/오류 재시도/빈 결과 필터 초기화), `src/app/error.tsx`, `src/app/loading.tsx`, `CameraNeckMeter.tsx` | `최신 주 확인` 버튼, 필터 빈 결과 `[필터 초기화]`, `/api/genrank?simulate=error\|empty\|slow`, `/?demo=nocam\|denied\|slow\|api\|empty` |
 | 페이지별 SEO · 동적 OG PNG | `src/app/opengraph-image.tsx`, `src/app/q/[slug]/opengraph-image.tsx`, `src/app/item/[slug]/opengraph-image.tsx`, `src/app/sitemap.ts` | `/`, `/q/[slug]`(7개), `/item/[slug]`(21개) 각각 고유 `title`·`description`·`canonical`·한글 PNG |
 | 주간 자동 갱신 · 키 비노출 | `scripts/fetch-genrank.mjs`, `.github/workflows/weekly-refresh.yml`, `scripts/test.mjs` | `npm test` (API 키 무노출 및 데이터 정합성 자동 검증) |
 

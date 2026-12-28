@@ -14,7 +14,6 @@ import {
 } from "@/lib/ergonomics";
 import type { ProductCategory } from "@/lib/products";
 import { formatWeekKo, type GenRankSnapshot } from "@/lib/genrank-data";
-import { NeckAngleDiagram } from "./NeckAngleDiagram";
 import { NeckBottleCanvas } from "./NeckBottleCanvas";
 import { CameraNeckMeter } from "./CameraNeckMeter";
 
@@ -127,9 +126,66 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const [sortMode, setSortMode] = useState<SortMode>("value");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [previewApplied, setPreviewApplied] = useState<boolean>(false);
   const [copiedText, setCopiedText] = useState<string>("");
   const [savedDesk, setSavedDesk] = useState<SavedDesk | null>(null);
   const [justSaved, setJustSaved] = useState<boolean>(false);
+
+  // Live API status check (slow / error / empty / ok) against /api/genrank
+  const [liveProducts, setLiveProducts] = useState<EnrichedProduct[]>(products);
+  const [apiStatus, setApiStatus] = useState<"idle" | "loading" | "slow" | "error" | "empty" | "ok">("idle");
+  const [apiMessage, setApiMessage] = useState<string>("");
+
+  const checkLatestSnapshot = async (simulate?: "slow" | "error" | "empty") => {
+    setApiStatus("loading");
+    setApiMessage("최신 GenRank.com 측정 주 자료를 확인하는 중입니다…");
+    const controller = new AbortController();
+    const slowTimer = window.setTimeout(() => {
+      setApiStatus("slow");
+      setApiMessage(
+        `응답이 3초를 넘고 있습니다. 저장된 ${formatWeekKo(snapshot.latestWeek)} 자료로 먼저 보여 드립니다.`,
+      );
+    }, 2500);
+    const abortTimer = window.setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const qs = simulate ? `?simulate=${simulate}` : "";
+      const res = await fetch(`/api/genrank${qs}`, {
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        throw new Error(body?.message || `HTTP ${res.status} 오류로 최신 자료를 불러오지 못했습니다.`);
+      }
+      const data = (await res.json()) as {
+        latestWeek: string;
+        totalAnswers: number;
+        products: EnrichedProduct[];
+      };
+      if (!Array.isArray(data.products) || data.products.length === 0) {
+        setLiveProducts([]);
+        setApiStatus("empty");
+        setApiMessage("조건에 맞는 제품 자료가 없습니다. 전체 추천으로 되돌릴 수 있습니다.");
+        return;
+      }
+      setLiveProducts(data.products);
+      setApiStatus("ok");
+      setApiMessage(`${formatWeekKo(data.latestWeek)} 기준 ${data.totalAnswers}편 최신 자료 확인 완료`);
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.name === "AbortError"
+          ? "요청 시간이 초과되었습니다. 저장된 스냅샷으로 계산을 이어갑니다."
+          : err instanceof Error
+            ? err.message
+            : "GenRank.com 최신 자료 요청에 실패했습니다.";
+      setApiStatus("error");
+      setApiMessage(msg);
+    } finally {
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(abortTimer);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -208,7 +264,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
 
   const categoryProducts = useMemo(() => {
     if (demoMode === "empty") return [];
-    const filtered = products.filter((p) => {
+    const filtered = liveProducts.filter((p) => {
       if (p.category !== activeCategory) return false;
       if (filterMode === "under50k") return p.priceKrw <= 50000;
       if (filterMode === "under200k") return p.priceKrw <= 200000;
@@ -262,7 +318,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       }
       return b.product.genrankMentions4w - a.product.genrankMentions4w;
     });
-  }, [products, activeCategory, angleDeg, lift.neededLiftCm, device, sortMode, filterMode, demoMode]);
+  }, [liveProducts, activeCategory, angleDeg, lift.neededLiftCm, device, sortMode, filterMode, demoMode]);
 
   const selectedEval =
     categoryProducts.find((x) => x.product.slug === selectedSlug) || categoryProducts[0] || null;
@@ -539,27 +595,46 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         <NeckBottleCanvas
           angleDeg={angleDeg}
           afterAngleDeg={selectedEval?.product.category === "chair" ? undefined : selectedEval?.sim.afterAngleDeg}
+          previewApplied={previewApplied}
           productName={selectedEval?.product.category === "chair" ? undefined : selectedEval?.product.name}
           savedKg={selectedEval?.product.category === "chair" ? 0 : selectedEval?.sim.savedKg}
           onDragAngle={(deg) => {
+            setPreviewApplied(false);
             setAngleDeg(deg);
             setAngleManuallySet(true);
           }}
         />
 
-        {/* Exact height & instant top recommendation bar */}
-        <div className="rounded-2xl bg-[#f4f5f7] px-4 py-3 space-y-1.5 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[#4e5968]">
-              현재 상단 <strong className="text-[#191f28] tabular-nums">책상 위 {device.defaultTopHeightCm}cm</strong>
-              {" → "}목표 눈높이 <strong className="text-[#03a66d] tabular-nums">{lift.targetTopHeightCm}cm</strong>
-            </span>
-            <span className="font-bold text-[#03a66d] tabular-nums">+{lift.neededLiftCm}cm (전공책 {lift.booksToStack}권)</span>
-          </div>
-          {selectedEval && selectedEval.product.category !== "chair" && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#e5e8eb]">
-              <span className="text-[#191f28] font-semibold">
-                바로 추천: {selectedEval.product.name} ({formatKrw(selectedEval.product.priceKrw)})
+        {/* Instant before/after bottle-relief toggle + 1-tap shopping */}
+        {selectedEval && selectedEval.product.category !== "chair" && selectedEval.sim.savedKg > 0 && (
+          <div className="rounded-2xl bg-[#f4f5f7] p-2 space-y-2 text-xs">
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPreviewApplied(false)}
+                className={`min-h-[38px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
+                  !previewApplied
+                    ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
+                    : "text-[#4e5968]"
+                }`}
+              >
+                지금 내 목 ({angleDeg}° · {lift.waterBottles2L}병)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewApplied(true)}
+                className={`min-h-[38px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
+                  previewApplied
+                    ? "bg-[#03a66d] text-white shadow-[0_1px_2px_rgba(25,31,40,0.12)]"
+                    : "text-[#03a66d] bg-[#e8f7f1]"
+                }`}
+              >
+                {selectedEval.product.name.split(" ")[0]} 적용 (-{Math.max(1, Math.round(selectedEval.sim.savedKg / 2))}병)
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-0.5">
+              <span className="text-[#4e5968] tabular-nums">
+                목표 눈높이 <strong className="text-[#03a66d]">+{lift.neededLiftCm}cm</strong> (전공책 {lift.booksToStack}권)
               </span>
               <a
                 href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(selectedEval.product.searchQuery)}`}
@@ -567,13 +642,24 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                 rel="noopener noreferrer"
                 className="font-bold text-[#03a66d] underline underline-offset-4"
               >
-                네이버 쇼핑 ↗
+                {selectedEval.product.name} 네이버 쇼핑 ↗
               </a>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Compact 1-tap desk setup toggle (no multi-step barrier!) */}
+        {/* Camera button + slider */}
+        <CameraNeckMeter
+          angleDeg={angleDeg}
+          onAngleChange={(deg) => {
+            setPreviewApplied(false);
+            setAngleDeg(deg);
+            setAngleManuallySet(true);
+          }}
+          demoMode={demoMode}
+        />
+
+        {/* Compact 1-tap desk setup toggle (hidden by default so first screen stays zero-friction) */}
         <div className="rounded-2xl border border-[#e5e8eb] bg-[#f8f9fb] px-4 py-3 space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-[#4e5968] tabular-nums">
@@ -751,67 +837,58 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             </div>
           )}
         </div>
-
-        {/* Camera button + slider */}
-        <CameraNeckMeter
-          angleDeg={angleDeg}
-          onAngleChange={(deg) => {
-            setAngleDeg(deg);
-            setAngleManuallySet(true);
-          }}
-          demoMode={demoMode}
-        />
       </section>
 
-      {/* AI Recommended Products Filtered by Desk + Durability + Cost */}
-      <section id="recommend-section" aria-labelledby="recommend-heading" className="space-y-4">
-        {/* Compact measured summary card + live product simulation preview */}
-        <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs text-[#4e5968] tabular-nums">
-              <strong className="text-[#191f28]">{device.shortLabel}</strong> · 책상{" "}
-              <strong className="text-[#191f28]">{deskHeightCm}cm</strong> · 목표 상단{" "}
-              <strong className="text-[#03a66d]">책상 위 {lift.targetTopHeightCm}cm (+{lift.neededLiftCm}cm)</strong>
-            </div>
+      {/* Live API status banner (slow / error / empty / ok) */}
+      {apiStatus !== "idle" && (
+        <div
+          role={apiStatus === "error" ? "alert" : "status"}
+          className={`rounded-2xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-2 ${
+            apiStatus === "error"
+              ? "bg-[#fff0f1] text-[#c81e2b]"
+              : apiStatus === "slow"
+                ? "bg-[#fef7e6] text-[#92400e]"
+                : apiStatus === "ok"
+                  ? "bg-[#e8f7f1] text-[#03a66d]"
+                  : "bg-white border border-[#e5e8eb] text-[#4e5968]"
+          }`}
+        >
+          <span>{apiMessage}</span>
+          {(apiStatus === "error" || apiStatus === "empty") && (
             <button
               type="button"
-              onClick={() => scrollToSection("angle-section")}
-              className="text-xs font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28] cursor-pointer"
+              onClick={() => {
+                setFilterMode("all");
+                setLiveProducts(products);
+                void checkLatestSnapshot();
+              }}
+              className="shrink-0 font-bold underline underline-offset-4 cursor-pointer"
             >
-              다시 재기
+              다시 시도
             </button>
-          </div>
-          <NeckAngleDiagram
-            angleDeg={angleDeg}
-            afterAngleDeg={selectedEval?.sim.afterAngleDeg}
-            deskHeightCm={deskHeightCm}
-            deviceLabel={device.shortLabel}
-            productLiftCm={selectedEval?.product.maxLiftCm ?? 0}
-            productCategory={selectedEval?.product.category}
-          />
-          {selectedEval && selectedEval.product.category === "chair" && (
-            <div className="rounded-2xl bg-[#fef7e6] px-4 py-2.5 text-xs text-[#92400e] leading-relaxed">
-              <strong>{selectedEval.product.name}</strong>는 화면 높이를 바꾸지 않습니다. 의자를 올리면 오히려 화면이 상대적으로 낮아지니,
-              목 각도는 모니터암·받침대·독서대로 먼저 맞추고 의자는 허리 지지·팔꿈치 높이 보조로 고르세요.
-            </div>
-          )}
-          {selectedEval && selectedEval.product.category !== "chair" && (
-            <div className="rounded-2xl bg-[#e8f7f1] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#191f28] truncate">{selectedEval.product.name} 적용 시</span>
-              <span className="font-bold text-[#03a66d] shrink-0 tabular-nums">
-                {angleDeg}° → {selectedEval.sim.afterAngleDeg}° (-{selectedEval.sim.savedKg}kg)
-              </span>
-            </div>
           )}
         </div>
+      )}
 
-        <div className="px-1 pt-1">
-          <h2 id="recommend-heading" className="text-lg font-bold tracking-tight text-[#191f28]">
-            내 책상에 맞는 AI 추천 제품
-          </h2>
-          <p className="text-xs text-[#8b95a1] mt-0.5">
-            {formatWeekKo(snapshot.latestWeek)} GenRank.com 추천작을 눈높이·내하중·가격으로 정렬했습니다.
-          </p>
+      {/* Bottle-relief prescriptions backed by GenRank API */}
+      <section id="recommend-section" aria-labelledby="recommend-heading" className="space-y-4">
+        <div className="px-1 pt-1 flex items-end justify-between gap-2">
+          <div>
+            <h2 id="recommend-heading" className="text-lg font-bold tracking-tight text-[#191f28]">
+              내 목에서 생수병 덜어내는 처방
+            </h2>
+            <p className="text-xs text-[#8b95a1] mt-0.5">
+              제품을 누르면 위 캔버스에서 생수병이 덜어집니다 · {formatWeekKo(snapshot.latestWeek)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void checkLatestSnapshot()}
+            disabled={apiStatus === "loading"}
+            className="shrink-0 min-h-[32px] px-2.5 py-1 rounded-xl bg-white border border-[#e5e8eb] text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] cursor-pointer disabled:opacity-50"
+          >
+            {apiStatus === "loading" ? "확인 중…" : "최신 주 확인"}
+          </button>
         </div>
 
         {/* Clean segmented category bar (4 focused accessory/ergonomics tabs) */}
@@ -827,6 +904,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                 onClick={() => {
                   setActiveCategory(tab.id);
                   setSelectedSlug(null);
+                  if (tab.id === "chair") setPreviewApplied(false);
                 }}
                 className={`min-h-[42px] rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   active
@@ -839,6 +917,13 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
             );
           })}
         </div>
+
+        {/* Chair notice when chair tab is selected */}
+        {activeCategory === "chair" && (
+          <div className="rounded-2xl bg-[#fef7e6] px-4 py-3 text-xs text-[#92400e] leading-relaxed">
+            의자는 화면 높이를 바꾸지 않습니다. 목 각도는 모니터암·받침대·독서대로 먼저 맞추고, 의자는 허리 지지·책상({deskHeightCm}cm) 팔꿈치 높이 보조로 고르세요.
+          </div>
+        )}
 
         {/* Sort & filter pills */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -898,9 +983,22 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
 
         {/* Product cards */}
         {categoryProducts.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center space-y-1.5">
-            <p className="text-sm font-semibold text-[#191f28]">조건에 맞는 제품 자료가 없습니다.</p>
-            <p className="text-xs text-[#8b95a1]">필터를 전체로 바꾸거나 다른 제품군을 선택해 보세요.</p>
+          <div role="status" className="rounded-3xl bg-white p-8 text-center space-y-3">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#191f28]">조건에 맞는 제품 자료가 없습니다.</p>
+              <p className="text-xs text-[#8b95a1]">필터를 초기화하거나 다른 제품군을 선택해 전체 처방을 확인하세요.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterMode("all");
+                setLiveProducts(products);
+                setApiStatus("idle");
+              }}
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#191f28] text-white text-xs font-semibold hover:bg-[#333d4b] cursor-pointer"
+            >
+              필터 초기화
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -918,11 +1016,15 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                   key={product.slug}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setSelectedSlug(product.slug)}
+                  onClick={() => {
+                    setSelectedSlug(product.slug);
+                    setPreviewApplied(product.category !== "chair");
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       setSelectedSlug(product.slug);
+                      setPreviewApplied(product.category !== "chair");
                     }
                   }}
                   className={`rounded-3xl bg-white p-5 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#191f28] ${
@@ -956,8 +1058,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
                         <div className="text-xs font-semibold text-[#8b95a1] mt-0.5">화면 높이 변화 없음</div>
                       ) : (
                         <div className="text-xs font-bold tabular-nums text-[#03a66d] mt-0.5">
-                          {angleDeg}° → {sim.afterAngleDeg}°
-                          {sim.savedKg > 0 ? ` (-${sim.savedKg}kg)` : ""}
+                          {sim.savedKg > 0
+                            ? `생수 ${Math.max(1, Math.round(sim.savedKg / 2))}병 덜어냄 (-${sim.savedKg}kg)`
+                            : `${angleDeg}° → ${sim.afterAngleDeg}°`}
                         </div>
                       )}
                     </div>

@@ -142,6 +142,23 @@ if (httpArg) {
       assert.ok(buf.length > 5000, `OG PNG too small (${buf.length} bytes) on ${og}`);
     });
   }
+
+  await test("API /api/genrank ok, empty, and error responses work as expected", async () => {
+    const okRes = await fetch(`${baseUrl}/api/genrank`);
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.ok(okJson.productCount > 0, "Expected products from /api/genrank");
+
+    const emptyRes = await fetch(`${baseUrl}/api/genrank?simulate=empty`);
+    assert.equal(emptyRes.status, 200);
+    const emptyJson = await emptyRes.json();
+    assert.equal(emptyJson.productCount, 0);
+
+    const errRes = await fetch(`${baseUrl}/api/genrank?simulate=error`);
+    assert.equal(errRes.status, 503);
+    const errJson = await errRes.json();
+    assert.ok(errJson.message.includes("불러오지 못했습니다"));
+  });
 }
 
 console.log(`\nAll ${passed} checks passed.`);
