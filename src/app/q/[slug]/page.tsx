@@ -17,10 +17,16 @@ export async function generateMetadata({ params }: QuestionPageProps): Promise<M
   if (!q) return { title: "질문을 찾을 수 없습니다" };
 
   const displayTitle = getQuestionDisplayTitle(q);
-  const desc = `GenRank.com ${formatWeekKo(q.latestWeek)} 포함 최근 ${q.stats.weeksCollected}주 AI 답변 ${q.stats.totalAnswers}편 중 눈높이 언급 ${q.stats.mentionsEyeLevel}편, 책상 높이 언급 ${q.stats.mentionsDeskHeight}편.`;
+  const desc =
+    q.stats.totalAnswers > 0
+      ? `GenRank.com ${formatWeekKo(q.latestWeek)} 포함 최근 ${q.stats.weeksCollected}주 AI 답변 ${q.stats.totalAnswers}편 중 눈높이 언급 ${q.stats.mentionsEyeLevel}편, 책상 높이 언급 ${q.stats.mentionsDeskHeight}편.`
+      : `GenRank.com ${formatWeekKo(q.latestWeek)} 기준 집계 대기 중인 질문입니다. GenRank.com 원문에서 추천 기록과 목 각도·책상 높이 점검 기준을 확인합니다.`;
 
   return {
-    title: `${displayTitle} — AI 답변 ${q.stats.totalAnswers}편 목 각도·책상 높이 점검`,
+    title:
+      q.stats.totalAnswers > 0
+        ? `${displayTitle} — AI 답변 ${q.stats.totalAnswers}편 목 각도·책상 높이 점검`
+        : `${displayTitle} — 목 각도·책상 높이 점검`,
     description: desc,
     alternates: { canonical: `/q/${q.slug}` },
     openGraph: {
@@ -74,7 +80,11 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
           >
             {q.categoryLabel} ↗
           </a>{" "}
-          · 최근 {q.stats.weeksCollected}주 AI 답변 {q.stats.totalAnswers}편 ·{" "}
+          ·{" "}
+          {q.stats.totalAnswers > 0
+            ? `최근 ${q.stats.weeksCollected}주 AI 답변 ${q.stats.totalAnswers}편`
+            : "최신 측정 주 집계 대기 중"}{" "}
+          ·{" "}
           <a
             href={q.genrankQuestionUrl}
             target="_blank"

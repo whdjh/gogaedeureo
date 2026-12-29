@@ -1220,7 +1220,9 @@ export function DeskPostureApp({ snapshot, products, discoveries, demoMode }: De
                           onClick={(e) => e.stopPropagation()}
                           className="text-[#4e5968] underline underline-offset-2 hover:text-[#191f28] font-medium"
                         >
-                          AI 언급 {product.genrankMentions4w}회 ({product.genrankWeeksCollected}주 · {formatWeekKo(product.genrankLatestWeek)})
+                          {product.genrankMentions4w > 0
+                            ? `AI 언급 ${product.genrankMentions4w}회 (${product.genrankWeeksCollected}주 · ${formatWeekKo(product.genrankLatestWeek)})`
+                            : `집계 대기 중 (GenRank 원문 · ${formatWeekKo(product.genrankLatestWeek || snapshot.latestWeek)})`}
                         </a>{" "}
                         · 보증 {product.warrantyYears}년 (연 {formatKrw(yearlyCost)})
                       </p>

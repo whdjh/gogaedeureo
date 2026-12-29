@@ -6,7 +6,6 @@ import {
   getProductsWithGenRank,
   getZeroMentionHighlights,
 } from "@/lib/products";
-import { formatKrw } from "@/lib/ergonomics";
 import { DeskPostureApp } from "@/components/DeskPostureApp";
 
 interface HomePageProps {
@@ -183,36 +182,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </tbody>
             </table>
           </div>
-
-          {/* 215만원 의자 vs 3.9만원 모니터암 역설 */}
-          <div className="rounded-2xl bg-[#191f28] text-white p-4 space-y-2 text-xs">
-            <div className="font-bold text-[#34d399]">
-              215만 원 의자 vs 3.9만 원 모니터암의 역설
-            </div>
-            <p className="text-[#d1d6db] leading-relaxed">
-              &ldquo;허리에 좋은 의자&rdquo; 질문에서 AI가{" "}
-              <a
-                href={matrix.chairParadox.chairEntityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white font-bold underline underline-offset-4 tabular-nums"
-              >
-                {matrix.chairParadox.chairName}({matrix.chairParadox.chairMentions}회 · {formatKrw(matrix.chairParadox.chairPriceKrw)})
-              </a>
-              을 가장 많이 권하지만, 의자는 화면을 0cm도 올리지 못해 목 하중 개선은{" "}
-              <strong className="text-[#ff6b78] tabular-nums">0kg</strong>입니다. 반면{" "}
-              <a
-                href={matrix.chairParadox.armEntityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white font-bold underline underline-offset-4 tabular-nums"
-              >
-                {matrix.chairParadox.armName}({matrix.chairParadox.armMentions}회 · {formatKrw(matrix.chairParadox.armPriceKrw)})
-              </a>
-              은 30° 숙인 목을 5°까지 펴{" "}
-              <strong className="text-[#34d399] tabular-nums">2L 생수 7병(-13.6kg)</strong>을 덜어냅니다.
-            </p>
-          </div>
         </section>
 
         {/* Clean visual GenRank finding card with direct GenRank links bound to each stat */}
@@ -300,7 +269,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     rel="noopener noreferrer"
                     className="underline underline-offset-4 hover:text-[#191f28] font-medium"
                   >
-                    GenRank.com {q.stats.totalAnswers}편 원문 (눈높이 {q.stats.mentionsEyeLevel}편 · 책상높이 {q.stats.mentionsDeskHeight}편) ↗
+                    {q.stats.totalAnswers > 0
+                      ? `GenRank.com ${q.stats.totalAnswers}편 원문 (눈높이 ${q.stats.mentionsEyeLevel}편 · 책상높이 ${q.stats.mentionsDeskHeight}편) ↗`
+                      : "GenRank.com 질문 원문 확인 (최신 주 집계 대기 중) ↗"}
                   </a>
                 </div>
               </div>
@@ -326,7 +297,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   rel="noopener noreferrer"
                   className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
                 >
-                  {p.genrankMentions4w}회↗
+                  {p.genrankMentions4w > 0 ? `${p.genrankMentions4w}회↗` : "원문↗"}
                 </a>
               </span>
             ))}
