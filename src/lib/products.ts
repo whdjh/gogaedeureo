@@ -451,6 +451,107 @@ export function getZeroMentionHighlights() {
   };
 }
 
+export interface DataDiscoveryHighlight {
+  id: string;
+  tag: string;
+  headline: string;
+  metric: string;
+  summary: string;
+  quoteModel: string | null;
+  quoteExcerpt: string | null;
+  primaryLinkLabel: string;
+  primaryLinkUrl: string;
+  secondaryLinkLabel: string;
+  secondaryLinkUrl: string;
+  measuredWeek: string;
+}
+
+export function getDataDiscoveries(): DataDiscoveryHighlight[] {
+  const data = getGenRankData();
+  const matrix = getCrossCompatibilityReport();
+  const bySlug = new Map(data.questions.map((q) => [q.slug, q]));
+
+  const armQ = bySlug.get("office-desk-best-general-3");
+  const bookQ = bySlug.get("office-desk-best-general-2");
+  const proMonQ = bySlug.get("electronics-tvs-best-general");
+  const chairQ = bySlug.get("home-furniture-best-office-chair");
+  const laptopQ = bySlug.get("electronics-computers-best-general");
+
+  const studioRow = matrix.rows[0];
+  const hansungRow = matrix.rows[1];
+
+  const bookEyePct = bookQ
+    ? Math.round((bookQ.stats.mentionsEyeLevel / Math.max(1, bookQ.stats.totalAnswers)) * 100)
+    : 0;
+  const laptopEyePct = laptopQ
+    ? Math.round((laptopQ.stats.mentionsEyeLevel / Math.max(1, laptopQ.stats.totalAnswers)) * 100)
+    : 0;
+  const armDeskCount = armQ?.stats.mentionsDeskHeight ?? 0;
+  const armTotal = armQ?.stats.totalAnswers ?? 0;
+  const laptopTotal = laptopQ?.stats.totalAnswers ?? 0;
+  const laptopEyeCount = laptopQ?.stats.mentionsEyeLevel ?? 0;
+  const bookEyeCount = bookQ?.stats.mentionsEyeLevel ?? 0;
+  const bookTotal = bookQ?.stats.totalAnswers ?? 0;
+
+  const studioQuote =
+    proMonQ?.latestResponses.find((r) =>
+      r.topEntities.some((e) => e.toLowerCase().includes("studio display")),
+    ) ?? proMonQ?.latestResponses[0];
+
+  const chairQuote =
+    chairQ?.latestResponses.find((r) => r.topEntities.some((e) => e.includes("에어론"))) ??
+    chairQ?.latestResponses[0];
+
+  const laptopQuote = laptopQ?.latestResponses[0];
+
+  const priceMultiple = Math.round(matrix.chairParadox.chairPriceKrw / Math.max(1, matrix.chairParadox.armPriceKrw));
+
+  return [
+    {
+      id: "compat-trap",
+      tag: "교차 제원 함정",
+      headline: `AI 1~3위 모니터 × 1~4위 모니터암, ${matrix.totalPairs}조합 중 ${matrix.riskPairs}개(${matrix.riskPct}%) 장착 불가·처짐`,
+      metric: `${matrix.riskPct}% 위험`,
+      summary: `작업용 상위 ${studioRow?.monitorName ?? "Apple Studio Display"}(${studioRow?.genrankMentions ?? 0}회)는 기본 VESA 미지원으로 모니터암 장착이 불가능하고, 사무용 1위 ${hansungRow?.monitorName ?? "한성 TFG32Q10P"}(${hansungRow?.genrankMentions ?? 0}회·32")를 인기 2위 NB F80(최대 30")에 걸면 크기 초과·내하중 76% 처짐 위험이 발생합니다.`,
+      quoteModel: studioQuote?.modelName ?? null,
+      quoteExcerpt: studioQuote?.excerpt ?? null,
+      primaryLinkLabel: `작업용 모니터 GenRank 원문 (${proMonQ?.stats.totalAnswers ?? 0}편) ↗`,
+      primaryLinkUrl: proMonQ?.genrankQuestionUrl ?? "https://www.genrank.com/ko-kr/q/electronics-tvs-best-general",
+      secondaryLinkLabel: `모니터암 GenRank 원문 (${armTotal}편) ↗`,
+      secondaryLinkUrl: armQ?.genrankQuestionUrl ?? "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
+      measuredWeek: data.latestWeek,
+    },
+    {
+      id: "chair-paradox",
+      tag: `${priceMultiple}배 가격 역설`,
+      headline: `215만 원 1위 의자는 목 하중 0kg 개선, 3.9만 원 모니터암은 생수 7병(-13.6kg) 덜어냄`,
+      metric: "0kg vs -13.6kg",
+      summary: `AI가 허리 의자 1위로 ${matrix.chairParadox.chairMentions}회 권한 ${matrix.chairParadox.chairName}(215만 원)은 화면 높이를 0cm도 올리지 못해 목 각도 개선이 0kg입니다. 반면 ${priceMultiple}분의 1 가격인 ${matrix.chairParadox.armName}(3.9만 원)은 30° 숙인 목을 5°까지 펴 경추 하중 13.6kg을 줄입니다.`,
+      quoteModel: chairQuote?.modelName ?? null,
+      quoteExcerpt: chairQuote?.excerpt ?? null,
+      primaryLinkLabel: `${matrix.chairParadox.chairName} GenRank 브랜드 (${matrix.chairParadox.chairMentions}회) ↗`,
+      primaryLinkUrl: matrix.chairParadox.chairEntityUrl,
+      secondaryLinkLabel: `${matrix.chairParadox.armName} GenRank 브랜드 ↗`,
+      secondaryLinkUrl: matrix.chairParadox.armEntityUrl,
+      measuredWeek: data.latestWeek,
+    },
+    {
+      id: "category-amnesia",
+      tag: "AI 망각률 대조",
+      headline: `독서대에선 눈높이 ${bookEyePct}% 말한 AI, 정작 목 꺾이는 노트북엔 ${laptopEyePct}%(${laptopEyeCount}/${laptopTotal}편)`,
+      metric: `${bookEyePct}% → ${laptopEyePct}%`,
+      summary: `독서대 답변 ${bookTotal}편 중 ${bookEyeCount}편(${bookEyePct}%)은 눈높이·거북목을 강조했지만, 표준 72cm 책상에서 목이 평균 35~40°(생수 10병) 꺾이는 대학생 노트북 답변 ${laptopTotal}편 중 눈높이 언급은 ${laptopEyeCount}편이었습니다. 모니터암 ${armTotal}편 중 책상 높이 언급도 ${armDeskCount}편입니다.`,
+      quoteModel: laptopQuote?.modelName ?? null,
+      quoteExcerpt: laptopQuote?.excerpt ?? null,
+      primaryLinkLabel: `대학생 노트북 GenRank 원문 (${laptopTotal}편) ↗`,
+      primaryLinkUrl: laptopQ?.genrankQuestionUrl ?? "https://www.genrank.com/ko-kr/q/electronics-computers-best-general",
+      secondaryLinkLabel: `독서대 GenRank 원문 (${bookTotal}편) ↗`,
+      secondaryLinkUrl: bookQ?.genrankQuestionUrl ?? "https://www.genrank.com/ko-kr/q/office-desk-best-general-2",
+      measuredWeek: data.latestWeek,
+    },
+  ];
+}
+
 export type CompatibilityVerdict = "incompatible" | "caution" | "ok";
 
 export interface CrossCompatibilityCell {

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { formatWeekKo, getGenRankData } from "@/lib/genrank-data";
+import { formatWeekKo, getGenRankData, getQuestionDisplayTitle } from "@/lib/genrank-data";
 import {
   getCrossCompatibilityReport,
+  getDataDiscoveries,
   getProductsWithGenRank,
   getZeroMentionHighlights,
 } from "@/lib/products";
@@ -17,6 +18,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const demoMode = params?.demo ?? null;
   const snapshot = getGenRankData();
   const products = getProductsWithGenRank();
+  const discoveries = getDataDiscoveries();
   const zero = getZeroMentionHighlights();
   const matrix = getCrossCompatibilityReport();
   const { summary } = snapshot;
@@ -45,21 +47,26 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </div>
 
       {/* Focused single-line mobile-first header: straight into interactive physics canvas */}
-      <header className="max-w-[580px] mx-auto px-4 pt-5 pb-3">
-        <div className="flex items-center justify-between text-xs text-[#8b95a1] mb-2">
-          <span className="font-bold text-[#191f28] text-sm tracking-tight">고개 들어</span>
-          <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
-            {formatWeekKo(snapshot.latestWeek)} 측정
-          </span>
+      <header className="max-w-[580px] mx-auto px-4 pt-4 pb-3">
+        <div className="flex items-center justify-between text-xs text-[#8b95a1] mb-1.5">
+          <span className="font-extrabold text-[#191f28] text-sm tracking-tight">고개 들어</span>
+          <a
+            href="https://www.genrank.com/ko-kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4e5968] border border-[#e5e8eb] hover:text-[#191f28]"
+          >
+            GenRank {formatWeekKo(snapshot.latestWeek)} ↗
+          </a>
         </div>
-        <h1 className="text-[21px] sm:text-[25px] font-extrabold tracking-tight leading-snug text-[#191f28]">
+        <h1 className="text-[20px] sm:text-[24px] font-extrabold tracking-tight leading-snug text-[#191f28]">
           고개 30도면 목에 2L 생수 9병 —
           <br />
           내 목 각도로 AI 추천 모니터암·받침대 다시 고르기
         </h1>
       </header>
 
-      <main className="max-w-[580px] mx-auto px-4 pb-12 space-y-6">
+      <main className="max-w-[580px] mx-auto px-4 pb-24 space-y-5">
         {/* Explicit SSR error / slow / API / empty state handlers */}
         {demoMode === "slow" && (
           <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
@@ -85,7 +92,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         )}
 
-        <DeskPostureApp snapshot={snapshot} products={products} demoMode={demoMode} />
+        <DeskPostureApp snapshot={snapshot} products={products} discoveries={discoveries} demoMode={demoMode} />
 
         {/* Cross-compatibility discovery: AI Top Monitors × AI Top Monitor Arms */}
         <section
@@ -225,16 +232,41 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </p>
           </div>
 
-          {/* 3 clean horizontal bars */}
+          {/* 3 clean horizontal bars with direct GenRank source links */}
           <div className="space-y-3 text-xs">
             {[
-              { label: "책상 높이 · 좌판 높이 언급", count: summary.mentionsDeskHeight, pct: pctDesk, color: "bg-[#f04452]" },
-              { label: "내하중 여유율 · 처짐 언급", count: summary.mentionsLoadMargin, pct: pctLoad, color: "bg-[#d97706]" },
-              { label: "눈높이 · 거북목 언급", count: summary.mentionsEyeLevel, pct: pctEye, color: "bg-[#191f28]" },
+              {
+                label: "책상 높이 · 좌판 높이 언급",
+                count: summary.mentionsDeskHeight,
+                pct: pctDesk,
+                color: "bg-[#f04452]",
+                href: "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
+              },
+              {
+                label: "내하중 여유율 · 처짐 언급",
+                count: summary.mentionsLoadMargin,
+                pct: pctLoad,
+                color: "bg-[#d97706]",
+                href: "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
+              },
+              {
+                label: "눈높이 · 거북목 언급",
+                count: summary.mentionsEyeLevel,
+                pct: pctEye,
+                color: "bg-[#191f28]",
+                href: "https://www.genrank.com/ko-kr/q/electronics-computers-best-general",
+              },
             ].map((bar) => (
               <div key={bar.label} className="space-y-1">
                 <div className="flex justify-between font-medium">
-                  <span className="text-[#4e5968]">{bar.label}</span>
+                  <a
+                    href={bar.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-4"
+                  >
+                    {bar.label} ↗
+                  </a>
                   <span className="tabular-nums font-bold text-[#191f28]">
                     {bar.count}편 ({bar.pct}%)
                   </span>
@@ -255,7 +287,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     href={`/q/${q.slug}`}
                     className="text-xs sm:text-sm font-semibold text-[#191f28] hover:underline underline-offset-4 truncate"
                   >
-                    {q.text}
+                    {getQuestionDisplayTitle(q)}
                   </Link>
                   <span className="shrink-0 text-[11px] text-[#8b95a1] tabular-nums">
                     {formatWeekKo(q.latestWeek)}

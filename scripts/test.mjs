@@ -103,14 +103,30 @@ const httpArg = process.argv.find((a) => a.startsWith("--http="));
 if (httpArg) {
   const baseUrl = httpArg.slice("--http=".length).replace(/\/$/, "");
   const htmlRoutes = [
-    { path: "/", mustInclude: ["고개 들어", "GenRank.com", `${data.summary.totalAnswers}편`, "rel=\"canonical\""] },
+    {
+      path: "/",
+      mustInclude: [
+        "고개 들어",
+        "GenRank.com",
+        `${data.summary.totalAnswers}편`,
+        "rel=\"canonical\"",
+        "AI 추천만 믿고 결제하면 생기는 3가지 함정",
+        "55배 가격 역설",
+      ],
+    },
     { path: "/?demo=nocam", mustInclude: ["카메라가 없는 기기"] },
     { path: "/?demo=denied", mustInclude: ["카메라 권한이 꺼져 있습니다"] },
     { path: "/?demo=slow", mustInclude: ["응답이 3초를 넘고 있습니다"] },
     { path: "/?demo=api", mustInclude: ["GenRank API 일시 오류"] },
     { path: "/?demo=empty", mustInclude: ["조건에 맞는 제품 자료가 없습니다"] },
-    { path: "/q/office-desk-best-general-3", mustInclude: ["책상 넓게 쓰는 모니터암 추천해 줘", "GenRank.com"] },
-    { path: "/item/nb-f80", mustInclude: ["NB F80", "화면 크기별 내하중 여유율 판정", "GenRank.com"] },
+    {
+      path: "/q/office-desk-best-general-3",
+      mustInclude: ["책상 넓게 쓰는 모니터암 추천해 줘", "GenRank.com", "og:image", "twitter:card"],
+    },
+    {
+      path: "/item/nb-f80",
+      mustInclude: ["NB F80", "화면 크기별 내하중 여유율 판정", "GenRank.com", "og:image", "twitter:card"],
+    },
     { path: "/robots.txt", mustInclude: ["Sitemap:"] },
     { path: "/sitemap.xml", mustInclude: ["/q/office-desk-best-general-3", "/item/nb-f80"] },
   ];

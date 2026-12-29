@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatWeekKo, getGenRankData, getQuestionBySlug } from "@/lib/genrank-data";
+import { formatWeekKo, getGenRankData, getQuestionBySlug, getQuestionDisplayTitle } from "@/lib/genrank-data";
 
 interface QuestionPageProps {
   params: Promise<{ slug: string }>;
@@ -16,14 +16,27 @@ export async function generateMetadata({ params }: QuestionPageProps): Promise<M
   const q = getQuestionBySlug(slug);
   if (!q) return { title: "질문을 찾을 수 없습니다" };
 
+  const displayTitle = getQuestionDisplayTitle(q);
+  const desc = `GenRank.com ${formatWeekKo(q.latestWeek)} 포함 최근 ${q.stats.weeksCollected}주 AI 답변 ${q.stats.totalAnswers}편 중 눈높이 언급 ${q.stats.mentionsEyeLevel}편, 책상 높이 언급 ${q.stats.mentionsDeskHeight}편.`;
+
   return {
-    title: `${q.text} — AI 답변 ${q.stats.totalAnswers}편 목 각도·책상 높이 점검`,
-    description: `GenRank.com ${formatWeekKo(q.latestWeek)} 포함 최근 ${q.stats.weeksCollected}주 AI 답변 ${q.stats.totalAnswers}편 중 눈높이 언급 ${q.stats.mentionsEyeLevel}편, 책상 높이 언급 ${q.stats.mentionsDeskHeight}편.`,
+    title: `${displayTitle} — AI 답변 ${q.stats.totalAnswers}편 목 각도·책상 높이 점검`,
+    description: desc,
     alternates: { canonical: `/q/${q.slug}` },
     openGraph: {
-      title: `${q.text} | 고개 들어`,
-      description: `AI 답변 ${q.stats.totalAnswers}편 중 책상 높이 ${q.stats.mentionsDeskHeight}편, 눈높이·거북목 ${q.stats.mentionsEyeLevel}편 언급.`,
-      images: [{ url: `/q/${q.slug}/opengraph-image`, width: 1200, height: 630 }],
+      title: `${displayTitle} | 고개 들어`,
+      description: desc,
+      url: `/q/${q.slug}`,
+      type: "article",
+      locale: "ko_KR",
+      siteName: "고개 들어",
+      images: [{ url: `/q/${q.slug}/opengraph-image`, width: 1200, height: 630, alt: displayTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${displayTitle} | 고개 들어`,
+      description: desc,
+      images: [`/q/${q.slug}/opengraph-image`],
     },
   };
 }
@@ -33,6 +46,8 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
   const q = getQuestionBySlug(slug);
   if (!q) notFound();
 
+  const displayTitle = getQuestionDisplayTitle(q);
+
   return (
     <div className="min-h-screen bg-[#f4f5f7] text-[#191f28]">
       <header className="max-w-[580px] mx-auto px-4 pt-6 pb-4 space-y-2.5">
@@ -40,20 +55,33 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
           <Link href="/" className="font-semibold text-[#191f28] hover:underline underline-offset-4">
             ← 고개 들어
           </Link>
-          <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
-            {formatWeekKo(q.latestWeek)}
-          </span>
+          <a
+            href={q.genrankQuestionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4e5968] border border-[#e5e8eb] hover:text-[#191f28]"
+          >
+            GenRank {formatWeekKo(q.latestWeek)} ↗
+          </a>
         </div>
-        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">{q.text}</h1>
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">{displayTitle}</h1>
         <p className="text-xs text-[#4e5968]">
-          {q.categoryLabel} · 최근 {q.stats.weeksCollected}주 AI 답변 {q.stats.totalAnswers}편 ·{" "}
+          <a
+            href={q.genrankCategoryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-[#191f28]"
+          >
+            {q.categoryLabel} ↗
+          </a>{" "}
+          · 최근 {q.stats.weeksCollected}주 AI 답변 {q.stats.totalAnswers}편 ·{" "}
           <a
             href={q.genrankQuestionUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#191f28] font-semibold underline underline-offset-4"
           >
-            GenRank.com 원문 ↗
+            GenRank.com 질문 원문 ↗
           </a>
         </p>
       </header>

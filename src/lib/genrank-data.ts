@@ -90,6 +90,23 @@ export function formatWeekKo(weekStart: string): string {
   return `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일 주`;
 }
 
+const QUESTION_TITLE_FALLBACK: Record<string, string> = {
+  "office-desk-best-general-3": "책상 넓게 쓰는 모니터암 추천해 줘",
+  "office-desk-best-general-2": "공부할 때 쓰기 좋은 독서대 추천해 줘",
+  "desk-accessories-offer-value-money-ko": "가성비 좋은 데스크 정리용품은?",
+  "electronics-tvs-best-general-3": "가성비 좋은 사무용 모니터 추천해 줘",
+  "electronics-tvs-best-general": "디자인 작업용 모니터 추천해 줘",
+  "home-furniture-best-office-chair": "허리에 좋은 사무용 의자 추천해 줘",
+  "electronics-computers-best-general": "대학생 노트북 추천해 줘",
+};
+
+export function getQuestionDisplayTitle(q: Pick<GenRankQuestion, "slug" | "text">): string {
+  if (!q.text || q.text === q.slug) {
+    return QUESTION_TITLE_FALLBACK[q.slug] ?? q.text ?? q.slug;
+  }
+  return q.text;
+}
+
 export function findEntityStats(questionSlug: string, entitySlugMatch: string): GenRankEntity | undefined {
   const q = getQuestionBySlug(questionSlug);
   if (!q) return undefined;

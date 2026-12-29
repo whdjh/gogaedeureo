@@ -18,14 +18,26 @@ export async function generateMetadata({ params }: ItemPageProps): Promise<Metad
   const product = getProductBySlug(slug);
   if (!product) return { title: "제품을 찾을 수 없습니다" };
 
+  const desc = `${product.name}(${formatKrw(product.priceKrw)}, 보증 ${product.warrantyYears}년)의 최대 상승 +${product.maxLiftCm}cm, 내하중 여유율, GenRank.com AI 추천 근거를 확인합니다.`;
+
   return {
     title: `${product.name} — 눈높이·내하중·가성비 검산`,
-    description: `${product.name}(${formatKrw(product.priceKrw)}, 보증 ${product.warrantyYears}년)의 최대 상승 +${product.maxLiftCm}cm, 내하중 여유율, GenRank.com AI 추천 근거를 확인합니다.`,
+    description: desc,
     alternates: { canonical: `/item/${product.slug}` },
     openGraph: {
       title: `${product.name} | 고개 들어`,
       description: `${product.ergonomicsNote} ${product.durabilityNote}`,
-      images: [{ url: `/item/${product.slug}/opengraph-image`, width: 1200, height: 630 }],
+      url: `/item/${product.slug}`,
+      type: "article",
+      locale: "ko_KR",
+      siteName: "고개 들어",
+      images: [{ url: `/item/${product.slug}/opengraph-image`, width: 1200, height: 630, alt: product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | 고개 들어`,
+      description: desc,
+      images: [`/item/${product.slug}/opengraph-image`],
     },
   };
 }
@@ -47,9 +59,14 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           <Link href="/" className="font-semibold text-[#191f28] hover:underline underline-offset-4">
             ← 고개 들어
           </Link>
-          <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#4e5968] border border-[#e5e8eb]">
-            {formatWeekKo(product.genrankLatestWeek || snapshot.latestWeek)}
-          </span>
+          <a
+            href={product.genrankEntityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4e5968] border border-[#e5e8eb] hover:text-[#191f28]"
+          >
+            GenRank {formatWeekKo(product.genrankLatestWeek || snapshot.latestWeek)} ↗
+          </a>
         </div>
         <div className="text-xs font-medium text-[#8b95a1]">
           {product.categoryLabel} · {product.brand}
@@ -134,11 +151,25 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           </dl>
         </section>
 
-        {/* Notes */}
-        <section className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-2">
+        {/* Notes + real GenRank quote */}
+        <section className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-2.5">
           <h2 className="text-sm font-bold">눈높이 · 내구 체크</h2>
           <p className="text-xs text-[#4e5968] leading-relaxed">{product.ergonomicsNote}</p>
           <p className="text-xs text-[#4e5968] leading-relaxed">{product.durabilityNote}</p>
+          {product.genrankQuoteExcerpt && (
+            <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] p-3 text-[11px] text-[#4e5968] leading-relaxed">
+              <strong className="text-[#191f28]">{product.genrankQuoteModel} 실제 추천 문구:</strong> &ldquo;
+              {product.genrankQuoteExcerpt}&rdquo;{" "}
+              <a
+                href={product.genrankQuestionUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#191f28] underline underline-offset-4"
+              >
+                GenRank 원문 ↗
+              </a>
+            </div>
+          )}
         </section>
 
         {/* Durability by screen size */}

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getQuestionBySlug } from "@/lib/genrank-data";
+import { getQuestionBySlug, getQuestionDisplayTitle } from "@/lib/genrank-data";
 import { getOgKoreanFont } from "@/lib/og-font";
 
 export const size = { width: 1200, height: 630 };
@@ -29,7 +29,7 @@ export default async function QuestionOgImage({ params }: { params: Promise<{ sl
           {`고개 들어 · GenRank.com 질문 분석 (${q?.latestWeek ?? ""})`}
         </div>
         <div style={{ display: "flex", fontSize: 48, fontWeight: 700, lineHeight: 1.24 }}>
-          {q?.text ?? "AI 답변 목 각도 점검"}
+          {q ? getQuestionDisplayTitle(q) : "AI 답변 목 각도 점검"}
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 25, fontWeight: 700 }}>
           <div style={{ display: "flex", padding: "14px 24px", borderRadius: 18, background: "#f2f4f6" }}>

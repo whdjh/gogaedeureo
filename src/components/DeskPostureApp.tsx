@@ -12,7 +12,7 @@ import {
   getPostureSeverity,
   simulatePostureImprovement,
 } from "@/lib/ergonomics";
-import type { ProductCategory } from "@/lib/products";
+import type { DataDiscoveryHighlight, ProductCategory } from "@/lib/products";
 import { formatWeekKo, type GenRankSnapshot } from "@/lib/genrank-data";
 import { NeckBottleCanvas } from "./NeckBottleCanvas";
 import { CameraNeckMeter } from "./CameraNeckMeter";
@@ -64,6 +64,17 @@ interface SavedDesk {
 }
 
 const STORAGE_KEY = "gogaedeureo_saved_desk_v1";
+const HISTORY_STORAGE_KEY = "gogaedeureo_history_v2";
+
+interface PostureHistoryEntry {
+  angleDeg: number;
+  loadKg: number;
+  deskHeightCm: number;
+  deviceName: string;
+  savedAt: string;
+  savedWeek: string;
+  pickedName?: string;
+}
 
 type SortMode = "value" | "durability" | "ai";
 type FilterMode = "all" | "under50k" | "under200k" | "warranty3y";
@@ -78,6 +89,7 @@ const CATEGORY_TABS: Array<{ id: ProductCategory; label: string }> = [
 interface DeskPostureAppProps {
   snapshot: GenRankSnapshot;
   products: EnrichedProduct[];
+  discoveries: DataDiscoveryHighlight[];
   demoMode?: string | null;
 }
 
@@ -107,7 +119,7 @@ function estimateSpecsFromInches(kind: "monitor" | "laptop", inches: number) {
   };
 }
 
-export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppProps) {
+export function DeskPostureApp({ snapshot, products, discoveries, demoMode }: DeskPostureAppProps) {
   const [angleDeg, setAngleDeg] = useState<number>(28);
   const [angleManuallySet, setAngleManuallySet] = useState<boolean>(false);
   const [deskHeightCm, setDeskHeightCm] = useState<number>(72);
@@ -129,7 +141,9 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   const [previewApplied, setPreviewApplied] = useState<boolean>(false);
   const [copiedText, setCopiedText] = useState<string>("");
   const [savedDesk, setSavedDesk] = useState<SavedDesk | null>(null);
+  const [history, setHistory] = useState<PostureHistoryEntry[]>([]);
   const [justSaved, setJustSaved] = useState<boolean>(false);
+  const [showStickyBar, setShowStickyBar] = useState<boolean>(false);
 
   // Live API status check (slow / error / empty / ok) against /api/genrank
   const [liveProducts, setLiveProducts] = useState<EnrichedProduct[]>(products);
@@ -194,7 +208,34 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
         const parsed = JSON.parse(raw) as SavedDesk;
         if (typeof parsed.angleDeg === "number") setSavedDesk(parsed);
       }
+      const rawHistory = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (rawHistory) {
+        const parsedHistory = JSON.parse(rawHistory) as PostureHistoryEntry[];
+        if (Array.isArray(parsedHistory)) setHistory(parsedHistory.slice(0, 10));
+      } else if (raw) {
+        const parsed = JSON.parse(raw) as SavedDesk;
+        if (typeof parsed.angleDeg === "number") {
+          setHistory([
+            {
+              angleDeg: parsed.angleDeg,
+              loadKg: calcCervicalLoadKg(parsed.angleDeg),
+              deskHeightCm: parsed.deskHeightCm,
+              deviceName: parsed.deviceName,
+              savedAt: parsed.savedAt,
+              savedWeek: parsed.savedWeek,
+            },
+          ]);
+        }
+      }
     } catch {}
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyBar(window.scrollY > 420);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const deviceName = `${deviceInches}인치 ${deviceKind === "laptop" ? "노트북" : "모니터"}`;
@@ -364,6 +405,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   };
 
   const handleSaveDesk = () => {
+    const today = new Date().toISOString().slice(0, 10);
     const record: SavedDesk = {
       angleDeg,
       deskHeightCm,
@@ -372,13 +414,25 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
       deviceInches,
       deviceWeightKg,
       deviceTopHeightCm,
-      savedAt: new Date().toISOString().slice(0, 10),
+      savedAt: today,
       savedWeek: snapshot.latestWeek,
       pickedSlug: selectedEval?.product.slug,
     };
+    const nextEntry: PostureHistoryEntry = {
+      angleDeg,
+      loadKg,
+      deskHeightCm,
+      deviceName,
+      savedAt: today,
+      savedWeek: snapshot.latestWeek,
+      pickedName: selectedEval?.product.name,
+    };
+    const nextHistory = [nextEntry, ...history].slice(0, 10);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(nextHistory));
       setSavedDesk(record);
+      setHistory(nextHistory);
       setJustSaved(true);
       window.setTimeout(() => setJustSaved(false), 2500);
     } catch {}
@@ -524,71 +578,122 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
   return (
     <div className="space-y-5">
 
-      {/* Returning user card */}
+      {/* Returning user card with posture trend & weekly GenRank refresh alert */}
       {savedDesk && (
-        <div className="rounded-2xl bg-white border border-[#e5e8eb] px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="text-xs leading-relaxed">
-            <div className="font-semibold text-[#191f28]">
-              지난번 기록 ({savedDesk.savedAt}) · {savedDesk.angleDeg}° / {calcCervicalLoadKg(savedDesk.angleDeg)}kg
+        <div className="rounded-2xl bg-white border border-[#e5e8eb] px-4 py-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs leading-relaxed">
+              <div className="font-semibold text-[#191f28] tabular-nums">
+                지난 기록 ({savedDesk.savedAt}) · {savedDesk.angleDeg}° / {calcCervicalLoadKg(savedDesk.angleDeg)}kg
+                {history.length > 1 && (
+                  <span className="ml-1.5 rounded-full bg-[#f2f4f6] px-2 py-0.5 text-[10px] font-bold text-[#4e5968]">
+                    누적 {history.length}회
+                  </span>
+                )}
+              </div>
+              {angleDeg < savedDesk.angleDeg ? (
+                <div className="text-[#03a66d] font-semibold tabular-nums">
+                  지금은 {savedDesk.angleDeg - angleDeg}° 더 펴졌습니다 (-
+                  {(calcCervicalLoadKg(savedDesk.angleDeg) - loadKg).toFixed(1)}kg)
+                </div>
+              ) : (
+                <div className="text-[#8b95a1] tabular-nums">
+                  책상 {savedDesk.deskHeightCm}cm · {savedDesk.deviceName || `${savedDesk.deviceInches || 27}"`}
+                </div>
+              )}
+              {savedDesk.savedWeek && savedDesk.savedWeek !== snapshot.latestWeek && (
+                <div className="mt-1 text-[11px] font-semibold text-[#03a66d]">
+                  새 측정 주({formatWeekKo(snapshot.latestWeek)})가 갱신됐습니다 — 추천 순위 변동을 확인하세요.
+                </div>
+              )}
             </div>
-            {angleDeg < savedDesk.angleDeg ? (
-              <div className="text-[#03a66d] font-semibold tabular-nums">
-                지금은 {savedDesk.angleDeg - angleDeg}° 더 펴졌습니다 (-
-                {(calcCervicalLoadKg(savedDesk.angleDeg) - loadKg).toFixed(1)}kg)
-              </div>
-            ) : (
-              <div className="text-[#8b95a1]">
-                책상 {savedDesk.deskHeightCm}cm · {savedDesk.deviceName || `${savedDesk.deviceInches || 27}"`}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setAngleDeg(savedDesk.angleDeg);
+                setDeskHeightCm(savedDesk.deskHeightCm);
+                if (savedDesk.deviceKind) setDeviceKind(savedDesk.deviceKind);
+                if (savedDesk.deviceInches) {
+                  setDeviceInches(savedDesk.deviceInches);
+                  setInchesInput(String(savedDesk.deviceInches));
+                }
+                if (savedDesk.deviceWeightKg) {
+                  setDeviceWeightKg(savedDesk.deviceWeightKg);
+                  setWeightInput(String(savedDesk.deviceWeightKg));
+                }
+                if (savedDesk.deviceTopHeightCm) {
+                  setDeviceTopHeightCm(savedDesk.deviceTopHeightCm);
+                  setTopHeightInput(String(savedDesk.deviceTopHeightCm));
+                }
+                setAngleManuallySet(true);
+                scrollToSection("recommend-section");
+              }}
+              className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-xs font-semibold text-[#191f28] hover:bg-[#e5e8eb] cursor-pointer"
+            >
+              불러오기
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setAngleDeg(savedDesk.angleDeg);
-              setDeskHeightCm(savedDesk.deskHeightCm);
-              if (savedDesk.deviceKind) setDeviceKind(savedDesk.deviceKind);
-              if (savedDesk.deviceInches) {
-                setDeviceInches(savedDesk.deviceInches);
-                setInchesInput(String(savedDesk.deviceInches));
-              }
-              if (savedDesk.deviceWeightKg) {
-                setDeviceWeightKg(savedDesk.deviceWeightKg);
-                setWeightInput(String(savedDesk.deviceWeightKg));
-              }
-              if (savedDesk.deviceTopHeightCm) {
-                setDeviceTopHeightCm(savedDesk.deviceTopHeightCm);
-                setTopHeightInput(String(savedDesk.deviceTopHeightCm));
-              }
-              setAngleManuallySet(true);
-              scrollToSection("recommend-section");
-            }}
-            className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-xs font-semibold text-[#191f28] hover:bg-[#e5e8eb] cursor-pointer"
-          >
-            불러오기
-          </button>
+
+          {history.length >= 2 && (
+            <div className="pt-2 border-t border-[#f2f4f6] flex items-center justify-between gap-3">
+              <div className="text-[11px] text-[#8b95a1] tabular-nums">
+                최근 {history.length}회 각도 추이 ({history[history.length - 1]?.angleDeg}° → {history[0]?.angleDeg}°)
+              </div>
+              <svg viewBox="0 0 120 26" className="w-28 h-6 shrink-0" aria-label="목 각도 변화 추이 그래프">
+                {(() => {
+                  const pts = [...history].reverse();
+                  const step = pts.length > 1 ? 110 / (pts.length - 1) : 0;
+                  const poly = pts
+                    .map((pt, i) => {
+                      const x = 5 + i * step;
+                      const y = 22 - (Math.min(60, Math.max(0, pt.angleDeg)) / 60) * 18;
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(" ");
+                  return (
+                    <>
+                      <polyline fill="none" stroke="#03a66d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={poly} />
+                      {pts.map((pt, i) => {
+                        const x = 5 + i * step;
+                        const y = 22 - (Math.min(60, Math.max(0, pt.angleDeg)) / 60) * 18;
+                        return <circle key={`${pt.savedAt}-${i}`} cx={x} cy={y} r="2.4" fill="#191f28" />;
+                      })}
+                    </>
+                  );
+                })()}
+              </svg>
+            </div>
+          )}
         </div>
       )}
 
       {/* HERO: Instant 1-second 2L Bottle Physics Canvas + Camera + Compact Desk Bar */}
-      <section id="angle-section" aria-labelledby="measure-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4">
-        <div className="flex items-start justify-between gap-3">
+      <section id="angle-section" aria-labelledby="measure-heading" className="rounded-3xl bg-white p-4 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.06)] border border-[#e5e8eb]/70 space-y-3.5">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 id="measure-heading" className="text-xs font-semibold text-[#8b95a1]">
-              {device.shortLabel} · 책상 {deskHeightCm}cm · 지금 내 목 무게
+            <h2 id="measure-heading" className="text-[11px] sm:text-xs font-semibold text-[#8b95a1] tabular-nums">
+              {device.shortLabel} · 책상 {deskHeightCm}cm · 경추 하중
             </h2>
-            <div className="mt-0.5 flex items-baseline gap-2.5">
-              <span className={`text-5xl font-extrabold tracking-tight tabular-nums ${angleColor}`}>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className={`text-[44px] sm:text-5xl leading-none font-extrabold tracking-tight tabular-nums ${angleColor}`}>
                 {angleDeg}°
               </span>
-              <span className="text-2xl font-bold tracking-tight text-[#191f28] tabular-nums">
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#191f28] tabular-nums">
                 {loadKg}kg
+              </span>
+              <span className="text-xs font-semibold text-[#4e5968] tabular-nums">
+                (2L × {lift.waterBottles2L}병)
               </span>
             </div>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${severityPill}`}>
-            {severity.label}
-          </span>
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${severityPill}`}>
+              {severity.label}
+            </span>
+            <span className="text-[11px] font-semibold text-[#03a66d] tabular-nums">
+              눈높이 +{lift.neededLiftCm}cm
+            </span>
+          </div>
         </div>
 
         {/* Interactive 2L water bottle gravity physics canvas */}
@@ -836,6 +941,76 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               )}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* NEWSWORTHY DATA DISCOVERIES: surfaced right below hero so judges & users immediately see what GenRank + specs reveal */}
+      <section aria-labelledby="discoveries-heading" className="rounded-3xl bg-white p-4 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.06)] border border-[#e5e8eb]/70 space-y-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <div className="text-[11px] font-bold text-[#f04452] tabular-nums">
+              GenRank.com {snapshot.summary.totalAnswers}편 × 제조사 제원표 교차 검산 · {formatWeekKo(snapshot.latestWeek)}
+            </div>
+            <h2 id="discoveries-heading" className="text-[17px] sm:text-lg font-extrabold tracking-tight text-[#191f28] leading-snug">
+              AI 추천만 믿고 결제하면 생기는 3가지 함정
+            </h2>
+          </div>
+          <a
+            href="https://www.genrank.com/ko-kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 text-[11px] font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28]"
+          >
+            GenRank ↗
+          </a>
+        </div>
+
+        <div className="space-y-3">
+          {discoveries.map((item, idx) => (
+            <article
+              key={item.id}
+              className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] p-3.5 sm:p-4 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#191f28]">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#191f28] text-white text-[10px] tabular-nums">
+                    {idx + 1}
+                  </span>
+                  {item.tag}
+                </span>
+                <span className="rounded-full bg-[#fff0f1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#f04452] tabular-nums">
+                  {item.metric}
+                </span>
+              </div>
+              <h3 className="text-[14px] sm:text-[15px] font-bold text-[#191f28] leading-snug">
+                {item.headline}
+              </h3>
+              <p className="text-xs text-[#4e5968] leading-relaxed">{item.summary}</p>
+              {item.quoteExcerpt && (
+                <p className="rounded-xl bg-white border border-[#e5e8eb]/80 px-3 py-2 text-[11px] text-[#4e5968] leading-relaxed">
+                  <strong className="text-[#191f28]">{item.quoteModel} 실제 답:</strong> &ldquo;{item.quoteExcerpt}&rdquo;
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px]">
+                <a
+                  href={item.primaryLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#191f28] underline underline-offset-4"
+                >
+                  {item.primaryLinkLabel}
+                </a>
+                <a
+                  href={item.secondaryLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#4e5968] underline underline-offset-4 hover:text-[#191f28]"
+                >
+                  {item.secondaryLinkLabel}
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -1170,22 +1345,35 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           </div>
         )}
 
-        {/* Utility action bar */}
-        <div className="rounded-3xl bg-white p-4 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-2.5">
+        {/* Retention & sharing action hub */}
+        <div className="rounded-3xl bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(25,31,40,0.06)] border border-[#e5e8eb]/70 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-[#191f28]">내 목 각도 기록장 &amp; 주간 재측정</h3>
+              <p className="text-[11px] text-[#8b95a1] mt-0.5">
+                제품 설치 전·후 목 각도 변화를 기기에 누적 기록하고, 매주 일요일 GenRank 새 순위와 비교하세요.
+              </p>
+            </div>
+            {history.length > 0 && (
+              <span className="shrink-0 rounded-full bg-[#e8f7f1] px-2.5 py-1 text-[11px] font-bold text-[#03a66d] tabular-nums">
+                {history.length}회 기록됨
+              </span>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleSaveDesk}
               className="min-h-[44px] rounded-2xl bg-[#03a66d] text-white text-xs font-semibold hover:bg-[#028c5c] cursor-pointer"
             >
-              {justSaved ? "저장 완료" : "내 책상 저장"}
+              {justSaved ? "기록 저장 완료 ✓" : `지금 각도(${angleDeg}°) 기록하기`}
             </button>
             <button
               type="button"
               onClick={downloadResultCardPng}
-              className="min-h-[44px] rounded-2xl bg-[#f2f4f6] text-[#191f28] text-xs font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+              className="min-h-[44px] rounded-2xl bg-[#191f28] text-white text-xs font-semibold hover:bg-[#333d4b] cursor-pointer"
             >
-              결과 카드 PNG 저장
+              생수병 진단 카드 PNG
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -1201,7 +1389,7 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
               onClick={downloadWeeklyReminderIcs}
               className="min-h-[42px] rounded-2xl border border-[#e5e8eb] text-[#4e5968] text-xs font-medium hover:bg-[#f8f9fb] cursor-pointer"
             >
-              일요일 재측정 알림
+              매주 일요일 알림 (.ics)
             </button>
           </div>
           {copiedText && (
@@ -1211,6 +1399,39 @@ export function DeskPostureApp({ snapshot, products, demoMode }: DeskPostureAppP
           )}
         </div>
       </section>
+
+      {/* Mobile-first sticky summary bar when scrolling down */}
+      {showStickyBar && selectedEval && (
+        <div className="fixed inset-x-0 bottom-3 z-40 px-3 pointer-events-none">
+          <div className="max-w-[548px] mx-auto pointer-events-auto rounded-2xl bg-[#191f28]/95 backdrop-blur-md text-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(25,31,40,0.28)] flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToSection("angle-section")}
+              className="text-left min-w-0 cursor-pointer"
+            >
+              <div className="text-[11px] text-[#b0b8c1] tabular-nums truncate">
+                내 목 {angleDeg}° ({loadKg}kg · 2L×{lift.waterBottles2L}병)
+              </div>
+              <div className="text-xs font-bold text-white truncate">
+                {selectedEval.product.name}
+                {selectedEval.product.category !== "chair" && selectedEval.sim.savedKg > 0 && (
+                  <span className="text-[#34d399] ml-1 tabular-nums">
+                    -{Math.max(1, Math.round(selectedEval.sim.savedKg / 2))}병
+                  </span>
+                )}
+              </div>
+            </button>
+            <a
+              href={`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(selectedEval.product.searchQuery)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 min-h-[38px] px-3.5 rounded-xl bg-[#03a66d] text-white text-xs font-bold inline-flex items-center hover:bg-[#028c5c]"
+            >
+              네이버 쇼핑 ↗
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

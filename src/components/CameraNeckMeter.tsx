@@ -241,31 +241,13 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
     onAngleChange(Math.round(smoothAngleRef.current), true);
   }, [onAngleChange]);
 
-  return (
-    <div className="space-y-4">
-      {/* Clear Camera & Eye-Level Setup Guide */}
-      <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] p-4 space-y-2 text-xs">
-        <div className="font-bold text-[#191f28]">정확하게 재는 카메라 세팅 방법</div>
-        <ol className="space-y-1.5 text-[#4e5968] leading-relaxed list-decimal list-inside">
-          <li>
-            <strong className="text-[#191f28]">화면은 평소 그대로:</strong> 모니터·노트북을 억지로 들지 말고 평소 쓰는 위치에 둡니다.
-          </li>
-          <li>
-            <strong className="text-[#191f28]">바른 자세 0° 기준:</strong> 허리를 펴고 고개를 수평 정면으로 든 상태에서{" "}
-            <strong className="text-[#03a66d]">[정면 0° 기준 잡기]</strong>를 누릅니다.
-            <span className="block text-[11px] text-[#8b95a1] pl-3.5 mt-0.5">
-              (브라우저 상단 URL 주소창이 내 눈높이에 오는 게 바른 0° 자세입니다)
-            </span>
-          </li>
-          <li>
-            <strong className="text-[#191f28]">평소 자세로 보기:</strong> 기준을 잡은 뒤 평소처럼 화면 본문을 내려다보면 지금 목이 몇 도 꺾이는지 바로 측정됩니다.
-          </li>
-        </ol>
-      </div>
+  const [guideOpen, setGuideOpen] = useState<boolean>(false);
 
+  return (
+    <div className="space-y-3">
       {isInAppBrowser && status === "idle" && (
-        <div role="status" className="rounded-xl bg-[#fef7e6] text-[#92400e] px-3.5 py-2.5 text-xs leading-relaxed">
-          카카오톡·인스타그램 인앱 브라우저에서는 카메라 권한이 막힐 수 있습니다. 우측 상단 메뉴에서 Safari/Chrome으로 열거나 아래 슬라이더를 이용해 주세요.
+        <div role="status" className="rounded-xl bg-[#fef7e6] text-[#92400e] px-3.5 py-2 text-xs leading-relaxed">
+          인앱 브라우저에서는 카메라가 막힐 수 있습니다. Safari/Chrome으로 열거나 아래 슬라이더를 움직여 보세요.
         </div>
       )}
 
@@ -306,28 +288,38 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
 
       {/* Primary CTA */}
       {status !== "running" ? (
-        <button
-          type="button"
-          onClick={startCamera}
-          disabled={status === "loading"}
-          className="w-full min-h-[52px] rounded-2xl bg-[#191f28] text-white text-[15px] font-semibold tracking-tight hover:bg-[#333d4b] disabled:opacity-60 transition-colors cursor-pointer"
-        >
-          {status === "loading" ? "카메라 측정 준비 중…" : "전면 카메라 켜고 목 각도 재기"}
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={startCamera}
+            disabled={status === "loading"}
+            className="flex-1 min-h-[48px] rounded-2xl bg-[#191f28] text-white text-[14px] sm:text-[15px] font-semibold tracking-tight hover:bg-[#333d4b] disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {status === "loading" ? "카메라 측정 준비 중…" : "전면 카메라로 3초 목 각도 재기"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setGuideOpen((v) => !v)}
+            aria-expanded={guideOpen}
+            className="shrink-0 min-h-[48px] px-3.5 rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-xs font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+          >
+            {guideOpen ? "닫기" : "측정 팁"}
+          </button>
+        </div>
       ) : !isCalibrated ? (
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={calibrateZero}
             disabled={faceLost}
-            className="col-span-2 min-h-[50px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] disabled:opacity-50 transition-colors cursor-pointer"
+            className="col-span-2 min-h-[48px] rounded-2xl bg-[#03a66d] text-white text-sm font-bold hover:bg-[#028c5c] disabled:opacity-50 transition-colors cursor-pointer"
           >
             ① 정면 보고 0° 기준 잡기
           </button>
           <button
             type="button"
             onClick={stopCamera}
-            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+            className="min-h-[48px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
           >
             끄기
           </button>
@@ -337,7 +329,7 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           <button
             type="button"
             onClick={isLocked ? calibrateZero : lockMeasurement}
-            className={`col-span-2 min-h-[50px] rounded-2xl text-white text-sm font-bold transition-colors cursor-pointer ${
+            className={`col-span-2 min-h-[48px] rounded-2xl text-white text-sm font-bold transition-colors cursor-pointer ${
               isLocked ? "bg-[#191f28] hover:bg-[#333d4b]" : "bg-[#03a66d] hover:bg-[#028c5c]"
             }`}
           >
@@ -346,10 +338,18 @@ export function CameraNeckMeter({ angleDeg, onAngleChange, demoMode }: CameraNec
           <button
             type="button"
             onClick={stopCamera}
-            className="min-h-[50px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
+            className="min-h-[48px] rounded-2xl bg-[#f2f4f6] text-[#4e5968] text-sm font-semibold hover:bg-[#e5e8eb] cursor-pointer"
           >
             끄기
           </button>
+        </div>
+      )}
+
+      {/* Optional collapsible camera guide (never blocks first-screen immediate use) */}
+      {(guideOpen || status === "running") && (
+        <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] px-3.5 py-2.5 text-[11px] text-[#4e5968] leading-relaxed">
+          <strong className="text-[#191f28]">0° 기준:</strong> 화면은 평소 위치 그대로 두고, 허리를 펴 정면(주소창 눈높이)을 본 채{" "}
+          <strong className="text-[#03a66d]">0° 기준 잡기</strong> → 평소처럼 본문을 내려다보면 각도가 잽니다. (얼굴 가림 ON · 서버 전송 없음)
         </div>
       )}
 
