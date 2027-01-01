@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   type ScreenDeviceSpec,
@@ -108,7 +109,6 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
 
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("monitor-arm");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
-  const [showAllAlternatives, setShowAllAlternatives] = useState<boolean>(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [previewApplied, setPreviewApplied] = useState<boolean>(false);
   const [copiedText, setCopiedText] = useState<string>("");
@@ -317,9 +317,9 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
     });
   }, [liveProducts, activeCategory, angleDeg, lift.neededLiftCm, device, filterMode, demoMode]);
 
-  const visibleProducts = showAllAlternatives ? categoryProducts : categoryProducts.slice(0, 3);
   const selectedEval =
     categoryProducts.find((x) => x.product.slug === selectedSlug) || categoryProducts[0] || null;
+  const alternativeProducts = categoryProducts.filter((x) => x.product.slug !== selectedEval?.product.slug);
 
   const copyToClipboard = async (text: string, label: string) => {
     try {
@@ -500,17 +500,16 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
     }
   };
 
-  // Real-time cross-compatibility warning tailored to the user's current device
-  const nbF80Arm = matrix.arms.find((a) => a.slug === "nb-f80");
-  const studioRow = matrix.rows[0];
+  const riserQuestion = snapshot.questions.find((q) => q.slug === "desk-accessories-offer-value-money-ko");
+  const riserHasNoWeeklyAnswers = (riserQuestion?.stats.totalAnswers ?? 0) === 0;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-start">
       {/* LEFT COLUMN (Desktop sticky): Interactive 2L Bottle Physics Canvas + Camera + Compact Desk Bar */}
       <section
         id="angle-section"
         aria-labelledby="measure-heading"
-        className="min-w-0 lg:col-span-5 lg:sticky lg:top-5 rounded-3xl bg-white p-4 sm:p-5 shadow-[0_1px_4px_rgba(25,31,40,0.06)] border border-[#e5e8eb]/80 space-y-3.5"
+        className="min-w-0 lg:col-span-5 lg:sticky lg:top-5 rounded-3xl bg-white p-4 sm:p-5 shadow-[0_1px_4px_rgba(25,31,40,0.06)] border border-[#e5e8eb]/80 space-y-3"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -518,7 +517,7 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
               {device.shortLabel} · 책상 {deskHeightCm}cm · 경추 하중
             </h2>
             <div className="mt-0.5 flex items-baseline gap-2">
-              <span className={`text-[42px] sm:text-[46px] leading-none font-extrabold tracking-tight tabular-nums ${angleColor}`}>
+              <span className={`text-[40px] sm:text-[46px] leading-none font-extrabold tracking-tight tabular-nums ${angleColor}`}>
                 {angleDeg}°
               </span>
               <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#191f28] tabular-nums">
@@ -557,7 +556,7 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
             <button
               type="button"
               onClick={() => setPreviewApplied(false)}
-              className={`min-h-[38px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
+              className={`min-h-[42px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
                 !previewApplied
                   ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
                   : "text-[#4e5968]"
@@ -568,7 +567,7 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
             <button
               type="button"
               onClick={() => setPreviewApplied(true)}
-              className={`min-h-[38px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
+              className={`min-h-[42px] rounded-xl font-semibold transition-all cursor-pointer tabular-nums ${
                 previewApplied
                   ? "bg-[#03a66d] text-white shadow-[0_1px_2px_rgba(25,31,40,0.12)]"
                   : "text-[#03a66d] bg-[#e8f7f1]"
@@ -576,6 +575,20 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
             >
               {selectedEval.product.name.split(" ")[0]} 적용 (-{Math.max(1, Math.round(selectedEval.sim.savedKg / 2))}병)
             </button>
+          </div>
+        )}
+
+        {/* Zero-cost immediate physical remedy */}
+        {lift.neededLiftCm > 0 && (
+          <div className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb]/80 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span className="text-[#4e5968] leading-snug">
+              <strong className="text-[#191f28]">0원 임시 처방:</strong> 지금 당장 전공책{" "}
+              <strong className="text-[#03a66d] tabular-nums">{lift.booksToStack}권</strong> 쌓아{" "}
+              <strong className="tabular-nums">+{lift.neededLiftCm}cm</strong> 올리기
+            </span>
+            <span className="shrink-0 text-[11px] font-semibold text-[#8b95a1] tabular-nums">
+              일 8h 기준
+            </span>
           </div>
         )}
 
@@ -649,8 +662,8 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
         />
       </section>
 
-      {/* RIGHT COLUMN: Instant Prescription + Real-Time Cross-Compatibility Alert + History */}
-      <section id="recommend-section" aria-labelledby="recommend-heading" className="min-w-0 lg:col-span-7 space-y-4">
+      {/* RIGHT COLUMN: Single Focused Prescription + Compact Comparison Switcher + History */}
+      <section id="recommend-section" aria-labelledby="recommend-heading" className="min-w-0 lg:col-span-7 space-y-3.5">
         {/* Live API status banner */}
         {apiStatus !== "idle" && (
           <div
@@ -682,135 +695,70 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
           </div>
         )}
 
-        {/* Prescription header + Category switcher */}
-        <div className="space-y-3">
-          <div className="flex items-end justify-between gap-2 px-0.5">
-            <div>
-              <h2 id="recommend-heading" className="text-lg sm:text-xl font-extrabold tracking-tight text-[#191f28]">
-                내 목에서 생수병 덜어내는 처방
-              </h2>
-              <p className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
-                제품을 누르면 옆 캔버스에서 생수병이 빠집니다 · {formatWeekKo(snapshot.latestWeek)}
-              </p>
-            </div>
+        {/* Streamlined Category Switcher + Compact Controls */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h2 id="recommend-heading" className="text-base sm:text-lg font-extrabold tracking-tight text-[#191f28]">
+              내 목 {angleDeg}° 맞춤 처방
+            </h2>
             <button
               type="button"
               onClick={() => void checkLatestSnapshot()}
               disabled={apiStatus === "loading"}
-              className="shrink-0 min-h-[34px] px-3 rounded-xl bg-white border border-[#e5e8eb] text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] cursor-pointer disabled:opacity-50"
+              className="shrink-0 min-h-[34px] px-2.5 rounded-xl bg-white border border-[#e5e8eb] text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] cursor-pointer disabled:opacity-50"
             >
-              {apiStatus === "loading" ? "확인 중…" : "최신 주 확인"}
+              {apiStatus === "loading" ? "최신 주 확인 중…" : `${formatWeekKo(snapshot.latestWeek)} 갱신 ↻`}
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="flex-1 rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-4 gap-1" role="tablist" aria-label="제품군 선택">
-              {CATEGORY_TABS.map((tab) => {
-                const active = tab.id === activeCategory;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setActiveCategory(tab.id);
-                      setSelectedSlug(null);
-                      setShowAllAlternatives(false);
-                      if (tab.id === "chair") setPreviewApplied(false);
-                    }}
-                    className={`min-h-[40px] rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
-                      active
-                        ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
-                        : "text-[#4e5968] hover:text-[#191f28]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {(
-                [
-                  { id: "all", label: "전체" },
-                  { id: "under50k", label: "~5만" },
-                  { id: "warranty3y", label: "보증 3년+" },
-                ] as Array<{ id: FilterMode; label: string }>
-              ).map((f) => (
+          <div className="rounded-2xl bg-[#e5e8eb]/70 p-1 grid grid-cols-4 gap-1" role="tablist" aria-label="처방 방식 선택">
+            {CATEGORY_TABS.map((tab) => {
+              const active = tab.id === activeCategory;
+              return (
                 <button
-                  key={f.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setFilterMode(f.id)}
-                  className={`min-h-[36px] px-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                    filterMode === f.id
-                      ? "bg-[#191f28] text-white font-semibold"
-                      : "bg-white text-[#4e5968] border border-[#e5e8eb]"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveCategory(tab.id);
+                    setSelectedSlug(null);
+                    if (tab.id === "chair") setPreviewApplied(false);
+                  }}
+                  className={`min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                    active
+                      ? "bg-white text-[#191f28] shadow-[0_1px_2px_rgba(25,31,40,0.08)]"
+                      : "text-[#4e5968] hover:text-[#191f28]"
                   }`}
                 >
-                  {f.label}
+                  {tab.label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Dynamic Cross-Compatibility Warning tailored to current desk setup */}
-        {activeCategory === "monitor-arm" && device.kind === "monitor" && (
-          <div className="rounded-2xl bg-[#fff0f1] border border-[#ffd6d9] px-4 py-3 text-xs text-[#9f1239] leading-relaxed flex flex-wrap items-center justify-between gap-2">
+        {/* Contextual notes only when relevant */}
+        {activeCategory === "monitor-riser" && riserHasNoWeeklyAnswers && (
+          <div role="status" className="rounded-2xl bg-white border border-[#e5e8eb] px-4 py-2.5 text-xs text-[#4e5968] flex flex-wrap items-center justify-between gap-2">
             <span>
-              <strong className="font-extrabold">교차 제원 경고:</strong>{" "}
-              {device.inches >= 31 ? (
-                <>
-                  {device.inches}인치({deviceWeightKg}kg)에 AI 인기{" "}
-                  <a
-                    href={nbF80Arm?.genrankEntityUrl ?? "https://www.genrank.com/ko-kr/q/office-desk-best-general-3"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold underline underline-offset-2"
-                  >
-                    NB F80({nbF80Arm?.mentions ?? 25}회) ↗
-                  </a>
-                  를 걸면 최대 30인치 초과·처짐 위험이 생깁니다.
-                </>
-              ) : (
-                <>
-                  AI 추천 모니터×모니터암{" "}
-                  <strong className="tabular-nums">
-                    {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
-                  </strong>
-                  는 VESA 미지원(
-                  <a
-                    href={studioRow?.genrankEntityUrl ?? "https://www.genrank.com/ko-kr/q/electronics-tvs-best-general"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold underline underline-offset-2"
-                  >
-                    Studio Display ↗
-                  </a>
-                  )·크기 초과로 장착 불가·처짐 위험입니다.
-                </>
-              )}
+              이번 주({formatWeekKo(snapshot.latestWeek)}) 데스크 정리용품 질문 응답이 아직 집계 대기 중(0편)입니다. 제원 검산 처방을 먼저 보여 드립니다.
             </span>
-            <a
-              href="#matrix-heading"
-              className="shrink-0 font-bold text-[#f04452] underline underline-offset-4"
-            >
-              20조합 표 보기 ↓
-            </a>
+            <Link href="/q/desk-accessories-offer-value-money-ko" className="shrink-0 font-bold text-[#191f28] underline underline-offset-4">
+              질문 상태 보기 →
+            </Link>
           </div>
         )}
 
         {device.kind === "laptop" && activeCategory === "monitor-arm" && (
-          <div className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs leading-relaxed">
-            노트북은 VESA 홀이 없어 모니터암 거치 시 별도 <strong>노트북 트레이(+1kg)</strong>가 필요합니다. 바로 쓰려면 <strong>[독서대]</strong>나 <strong>[받침대]</strong> 탭을 권장합니다.
+          <div className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-2.5 text-xs leading-relaxed">
+            노트북은 VESA 홀이 없어 모니터암 거치 시 <strong>노트북 트레이(+1kg)</strong>가 필요합니다. 바로 쓰려면 <strong>[독서대]</strong>나 <strong>[받침대]</strong> 탭을 선택하세요.
           </div>
         )}
 
         {activeCategory === "chair" && (
-          <div className="rounded-2xl bg-[#fef7e6] px-4 py-3 text-xs text-[#92400e] leading-relaxed">
-            의자는 화면 높이를 0cm 올립니다. AI 1위{" "}
+          <div className="rounded-2xl bg-[#fef7e6] px-4 py-2.5 text-xs text-[#92400e] leading-relaxed">
+            의자는 화면 높이를 <strong>+0cm</strong> 올려 경추 하중 감소가 0kg입니다.{" "}
             <a
               href={matrix.chairParadox.chairEntityUrl}
               target="_blank"
@@ -819,15 +767,15 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
             >
               {matrix.chairParadox.chairName}({matrix.chairParadox.chairMentions}회) ↗
             </a>
-            보다 먼저 모니터암·받침대로 목 각도를 맞추고, 의자는 허리·팔꿈치 보조로 고르세요.
+            보다 먼저 모니터암·받침대로 목 각도를 맞추세요.
           </div>
         )}
 
-        {/* Prescription cards (focused top 3 + expand toggle, plus explicit empty-state handler) */}
-        {categoryProducts.length === 0 ? (
-          <div role="status" className="rounded-3xl bg-white border border-[#e5e8eb] p-8 text-center space-y-3">
+        {/* Primary Single Prescription Card OR Explicit Empty State */}
+        {categoryProducts.length === 0 || !selectedEval ? (
+          <div role="status" className="rounded-3xl bg-white border border-[#e5e8eb] p-7 text-center space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-bold text-[#191f28]">조건에 맞는 제품 자료가 없습니다.</p>
+              <p className="text-sm font-bold text-[#191f28]">조건에 맞는 처방 제품이 없습니다.</p>
               <p className="text-xs text-[#8b95a1]">필터를 초기화하거나 다른 제품군을 선택해 전체 처방을 확인하세요.</p>
             </div>
             <button
@@ -837,41 +785,101 @@ export function DeskPostureApp({ snapshot, products, matrix, demoMode }: DeskPos
                 setLiveProducts(products);
                 setApiStatus("idle");
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#191f28] text-white text-xs font-semibold hover:bg-[#333d4b] cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#191f28] text-white text-xs font-semibold hover:bg-[#333d4b] cursor-pointer"
             >
               필터 초기화
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            {visibleProducts.map((item, idx) => (
-              <PrescriptionCard
-                key={item.product.slug}
-                item={item}
-                rankIndex={idx}
-                isSelected={selectedEval?.product.slug === item.product.slug}
-                angleDeg={angleDeg}
-                deskHeightCm={deskHeightCm}
-                latestWeekFallback={snapshot.latestWeek}
-                onSelect={() => {
-                  setSelectedSlug(item.product.slug);
-                  setPreviewApplied(item.product.category !== "chair");
-                }}
-                onCopySearch={copyToClipboard}
-              />
-            ))}
+            <PrescriptionCard
+              item={selectedEval}
+              rankIndex={0}
+              isSelected={true}
+              angleDeg={angleDeg}
+              deskHeightCm={deskHeightCm}
+              latestWeekFallback={snapshot.latestWeek}
+              onSelect={() => {
+                setPreviewApplied(selectedEval.product.category !== "chair");
+              }}
+              onCopySearch={copyToClipboard}
+            />
 
-            {categoryProducts.length > 3 && (
-              <button
-                type="button"
-                onClick={() => setShowAllAlternatives((v) => !v)}
-                className="w-full min-h-[42px] rounded-2xl bg-white border border-[#e5e8eb] text-xs font-semibold text-[#4e5968] hover:text-[#191f28] hover:bg-[#f8f9fb] cursor-pointer"
-              >
-                {showAllAlternatives
-                  ? "핵심 처방 3개만 보기"
-                  : `비교 대안 ${categoryProducts.length - 3}개 더 보기`}
-              </button>
-            )}
+            {/* Compact 1-row comparison switcher (click any row to drop bottles on the left canvas) */}
+            <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#e5e8eb] p-3.5 sm:p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#191f28]">
+                  다른 제품으로 바꿔 끼워 보기 ({categoryProducts.length}종)
+                </span>
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      { id: "all", label: "전체" },
+                      { id: "under50k", label: "~5만" },
+                      { id: "warranty3y", label: "보증 3년+" },
+                    ] as Array<{ id: FilterMode; label: string }>
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilterMode(f.id)}
+                      className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                        filterMode === f.id
+                          ? "bg-[#191f28] text-white"
+                          : "bg-[#f4f5f7] text-[#4e5968] hover:text-[#191f28]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {alternativeProducts.length > 0 && (
+                <div className="divide-y divide-[#f2f4f6]">
+                  {alternativeProducts.map((alt) => {
+                    const bottles = Math.max(1, Math.round(alt.sim.savedKg / 2));
+                    const hasRisk = alt.sizeExceeded || alt.durability.status === "overload";
+                    return (
+                      <button
+                        key={alt.product.slug}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSlug(alt.product.slug);
+                          setPreviewApplied(alt.product.category !== "chair");
+                        }}
+                        className="w-full min-h-[48px] py-2.5 px-2 -mx-2 rounded-xl hover:bg-[#f8f9fb] transition-colors flex items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-[13px] font-bold text-[#191f28] truncate">
+                            {alt.product.name}
+                          </div>
+                          <div className="text-[11px] text-[#8b95a1] tabular-nums truncate">
+                            {formatKrw(alt.product.priceKrw)} · 보증 {alt.product.warrantyYears}년
+                            {alt.product.genrankMentions4w > 0 ? ` · AI ${alt.product.genrankMentions4w}회` : ""}
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          {hasRisk ? (
+                            <span className="inline-block rounded-lg bg-[#fff0f1] text-[#f04452] px-2 py-1 text-[11px] font-bold">
+                              {alt.sizeExceeded ? `최대 ${alt.product.supportedInches?.[1]}" 초과` : "하중 초과"}
+                            </span>
+                          ) : alt.product.category === "chair" ? (
+                            <span className="inline-block rounded-lg bg-[#f2f4f6] text-[#4e5968] px-2 py-1 text-[11px] font-semibold">
+                              화면 +0cm
+                            </span>
+                          ) : (
+                            <span className="inline-block rounded-lg bg-[#e8f7f1] text-[#03a66d] px-2 py-1 text-[11px] font-bold tabular-nums">
+                              -{bottles}병 ({alt.sim.afterAngleDeg}°)
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

@@ -466,6 +466,92 @@ export interface DataDiscoveryHighlight {
   measuredWeek: string;
 }
 
+export interface BlindSpotCategoryRow {
+  slug: string;
+  label: string;
+  totalAnswers: number;
+  eyeLevelCount: number;
+  eyeLevelPct: number;
+  deskHeightCount: number;
+  deskHeightPct: number;
+  genrankQuestionUrl: string;
+  latestWeek: string;
+  quoteModel: string | null;
+  quoteExcerpt: string | null;
+}
+
+export interface GenRankBlindSpotReport {
+  latestWeek: string;
+  weeksCount: number;
+  totalAnswers: number;
+  deskHeightMentioned: number;
+  deskHeightOmitted: number;
+  deskHeightOmissionPct: number;
+  eyeLevelMentioned: number;
+  eyeLevelPct: number;
+  zeroDeskSubsetAnswers: number;
+  zeroDeskSubsetMentions: number;
+  categories: BlindSpotCategoryRow[];
+}
+
+export function getGenRankBlindSpotReport(): GenRankBlindSpotReport {
+  const data = getGenRankData();
+  const bySlug = new Map(data.questions.map((q) => [q.slug, q]));
+
+  const specs: Array<{ slug: string; label: string }> = [
+    { slug: "office-desk-best-general-2", label: "공부용 독서대" },
+    { slug: "office-desk-best-general-3", label: "모니터암" },
+    { slug: "electronics-tvs-best-general-3", label: "사무용 모니터" },
+    { slug: "home-furniture-best-office-chair", label: "허리 사무용 의자" },
+    { slug: "electronics-tvs-best-general", label: "디자인 작업용 모니터" },
+    { slug: "electronics-computers-best-general", label: "대학생 노트북" },
+  ];
+
+  const categories: BlindSpotCategoryRow[] = specs.map(({ slug, label }) => {
+    const q = bySlug.get(slug);
+    const total = q?.stats.totalAnswers ?? 0;
+    const eye = q?.stats.mentionsEyeLevel ?? 0;
+    const desk = q?.stats.mentionsDeskHeight ?? 0;
+    const quote = q?.latestResponses[0] ?? null;
+    return {
+      slug,
+      label,
+      totalAnswers: total,
+      eyeLevelCount: eye,
+      eyeLevelPct: total > 0 ? Math.round((eye / total) * 100) : 0,
+      deskHeightCount: desk,
+      deskHeightPct: total > 0 ? Math.round((desk / total) * 100) : 0,
+      genrankQuestionUrl: q?.genrankQuestionUrl ?? `https://www.genrank.com/ko-kr/q/${slug}`,
+      latestWeek: q?.latestWeek || data.latestWeek,
+      quoteModel: quote?.modelName ?? null,
+      quoteExcerpt: quote?.excerpt ?? null,
+    };
+  });
+
+  const totalAnswers = data.summary.totalAnswers;
+  const deskHeightMentioned = data.summary.mentionsDeskHeight;
+  const deskHeightOmitted = Math.max(0, totalAnswers - deskHeightMentioned);
+  const deskHeightOmissionPct = totalAnswers > 0 ? Math.round((deskHeightOmitted / totalAnswers) * 100) : 0;
+  const eyeLevelMentioned = data.summary.mentionsEyeLevel;
+  const eyeLevelPct = totalAnswers > 0 ? Math.round((eyeLevelMentioned / totalAnswers) * 100) : 0;
+
+  const zeroSubset = getZeroMentionHighlights();
+
+  return {
+    latestWeek: data.latestWeek,
+    weeksCount: data.weeks.length,
+    totalAnswers,
+    deskHeightMentioned,
+    deskHeightOmitted,
+    deskHeightOmissionPct,
+    eyeLevelMentioned,
+    eyeLevelPct,
+    zeroDeskSubsetAnswers: zeroSubset.zeroDeskAnswers,
+    zeroDeskSubsetMentions: zeroSubset.zeroDeskCount,
+    categories,
+  };
+}
+
 export function getDataDiscoveries(): DataDiscoveryHighlight[] {
   const data = getGenRankData();
   const matrix = getCrossCompatibilityReport();

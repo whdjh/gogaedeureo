@@ -2,6 +2,8 @@ import Link from "next/link";
 import { formatWeekKo, getGenRankData, getQuestionDisplayTitle } from "@/lib/genrank-data";
 import {
   getCrossCompatibilityReport,
+  getDataDiscoveries,
+  getGenRankBlindSpotReport,
   getProductsWithGenRank,
   getZeroMentionHighlights,
 } from "@/lib/products";
@@ -18,6 +20,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const products = getProductsWithGenRank();
   const zero = getZeroMentionHighlights();
   const matrix = getCrossCompatibilityReport();
+  const blindSpot = getGenRankBlindSpotReport();
+  const discoveries = getDataDiscoveries().filter((d) => d.id !== "compat-trap");
   const { summary } = snapshot;
 
   const primaryQuestionUrl =
@@ -63,10 +67,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               GenRank {formatWeekKo(snapshot.latestWeek)} ↗
             </a>
             <a
-              href="#matrix-heading"
+              href="#blindspot-heading"
               className="hidden sm:inline-flex rounded-full bg-[#fff0f1] px-2.5 py-1 font-bold text-[#f04452] hover:bg-[#ffe4e6] tabular-nums"
             >
-              AI 조합 {matrix.riskPct}% 장착 위험 ↓
+              AI {blindSpot.totalAnswers}편 중 책상높이 {blindSpot.deskHeightOmissionPct}% 누락 ↓
             </a>
           </div>
         </div>
@@ -104,53 +108,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {/* 1. PRIMARY INTERACTIVE WORKSPACE (2-col on desktop, stacked on mobile) */}
         <DeskPostureApp snapshot={snapshot} products={products} matrix={matrix} demoMode={demoMode} />
 
-        {/* 2. UNIQUE CROSS-COMPATIBILITY DISCOVERY: AI Top Monitors × AI Top Monitor Arms */}
+        {/* 2. HEADLINE GENRANK DATA DISCOVERY: 370 AI Answers Blind-Spot Audit */}
         <section
-          aria-labelledby="matrix-heading"
-          className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_4px_rgba(25,31,40,0.05)] border border-[#e5e8eb]/80 space-y-4"
+          aria-labelledby="blindspot-heading"
+          className="rounded-3xl bg-white p-4 sm:p-6 shadow-[0_1px_4px_rgba(25,31,40,0.05)] border border-[#e5e8eb]/80 space-y-5"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1">
               <div className="text-xs font-bold text-[#f04452] tabular-nums">
-                이 서비스만의 교차 제원 발견 · {formatWeekKo(matrix.latestWeek)} ({matrix.weeksCount}주 누적 {summary.totalAnswers}편)
+                GenRank {blindSpot.totalAnswers}편 전수 분석 발견 · {formatWeekKo(blindSpot.latestWeek)} ({blindSpot.weeksCount}주 실측)
               </div>
-              <h2 id="matrix-heading" className="text-lg sm:text-xl font-extrabold tracking-tight text-[#191f28] leading-snug">
-                AI 1~3위 모니터 × AI 1~4위 모니터암을 같이 사면{" "}
+              <h2 id="blindspot-heading" className="text-[18px] sm:text-xl font-extrabold tracking-tight text-[#191f28] leading-snug">
+                AI 추천 {blindSpot.totalAnswers}편 중{" "}
                 <span className="text-[#f04452] tabular-nums">
-                  {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
+                  {blindSpot.deskHeightOmissionPct}%({blindSpot.deskHeightOmitted}편)
                 </span>
-                가 장착 불가·처짐 위험
+                가 &lsquo;책상 높이&rsquo;를 한 번도 묻지 않았다
               </h2>
               <p className="text-xs text-[#4e5968] leading-relaxed">
-                GenRank.com 상위 모니터 5종과 상위 모니터암 4종의 제조사 VESA·크기·내하중 75% 여유율을 교차 대조했습니다.
-                작업용 상위{" "}
-                <a
-                  href={matrix.rows[0]?.genrankEntityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-[#191f28] underline underline-offset-4"
-                >
-                  Apple Studio Display({matrix.rows[0]?.genrankMentions}회) ↗
-                </a>
-                는 기본 스탠드 일체형이라 VESA 장착 자체가 불가하며, 사무용 1위{" "}
-                <a
-                  href={matrix.rows[1]?.genrankEntityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-[#191f28] underline underline-offset-4"
-                >
-                  한성 TFG32Q10P({matrix.rows[1]?.genrankMentions}회·32&quot;) ↗
-                </a>
-                를 인기 2위{" "}
-                <a
-                  href={matrix.arms[1]?.genrankEntityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-[#191f28] underline underline-offset-4"
-                >
-                  NB F80({matrix.arms[1]?.mentions}회·최대 30&quot;) ↗
-                </a>
-                에 걸면 크기 초과·처짐 위험이 발생합니다.
+                최근 {blindSpot.weeksCount}주간 6개 AI 모델의 데스크 제품 추천 원문 {blindSpot.totalAnswers}편을 전수 분석한 결과,
+                모니터암·작업용 모니터·대학생 노트북 {blindSpot.zeroDeskSubsetAnswers}편 중 책상 높이를 언급한 답변은{" "}
+                <strong className="text-[#191f28] tabular-nums">{blindSpot.zeroDeskSubsetMentions}편(0%)</strong>이었습니다.
               </p>
             </div>
             <a
@@ -159,12 +137,198 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               rel="noopener noreferrer"
               className="shrink-0 text-xs font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28]"
             >
-              GenRank 오피스 데스크 카테고리 ↗
+              GenRank 오피스 데스크 ↗
             </a>
           </div>
 
-          <div className="-mx-2 px-2 overflow-x-auto">
-            <table className="w-full min-w-[520px] text-xs border-collapse">
+          {/* Two news-worthy GenRank paradox cards with real AI quotes */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {discoveries.map((d) => (
+              <article
+                key={d.id}
+                className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb]/80 p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-[#f04452]">{d.tag}</span>
+                    <span className="rounded-full bg-white border border-[#e5e8eb] px-2.5 py-0.5 text-[11px] font-extrabold text-[#191f28] tabular-nums">
+                      {d.metric}
+                    </span>
+                  </div>
+                  <h3 className="text-[14px] sm:text-[15px] font-extrabold text-[#191f28] leading-snug tracking-tight">
+                    {d.headline}
+                  </h3>
+                  <p className="text-xs text-[#4e5968] leading-relaxed">{d.summary}</p>
+                  {d.quoteExcerpt && (
+                    <p className="rounded-xl bg-white border border-[#e5e8eb]/70 px-3 py-2 text-[11px] text-[#4e5968] leading-relaxed">
+                      <strong className="text-[#191f28]">{d.quoteModel}:</strong> &ldquo;{d.quoteExcerpt}&rdquo;
+                    </p>
+                  )}
+                </div>
+                <div className="pt-2 border-t border-[#e5e8eb]/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <a
+                    href={d.primaryLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#191f28] underline underline-offset-4"
+                  >
+                    {d.primaryLinkLabel}
+                  </a>
+                  <a
+                    href={d.secondaryLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#4e5968] underline underline-offset-4 hover:text-[#191f28]"
+                  >
+                    {d.secondaryLinkLabel}
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Per-category blind-spot bar breakdown (native mobile & desktop layout, zero horizontal scroll) */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#191f28]">카테고리별 AI 눈높이 · 책상 높이 언급률</span>
+              <span className="text-[11px] text-[#8b95a1] tabular-nums">
+                {formatWeekKo(blindSpot.latestWeek)} 기준 · 각 질문 원문 클릭 가능
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {blindSpot.categories.map((cat) => (
+                <div
+                  key={cat.slug}
+                  className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb]/80 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      href={`/q/${cat.slug}`}
+                      className="text-xs font-extrabold text-[#191f28] hover:underline underline-offset-4 truncate"
+                    >
+                      {cat.label}
+                    </Link>
+                    <a
+                      href={cat.genrankQuestionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 text-[11px] font-semibold text-[#4e5968] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
+                    >
+                      {cat.totalAnswers}편 ↗
+                    </a>
+                  </div>
+
+                  <div className="space-y-1.5 text-[11px] tabular-nums">
+                    <div>
+                      <div className="flex justify-between mb-0.5">
+                        <span className="text-[#4e5968]">눈높이 언급</span>
+                        <span className={cat.eyeLevelPct === 0 ? "font-bold text-[#f04452]" : "font-bold text-[#191f28]"}>
+                          {cat.eyeLevelPct}% ({cat.eyeLevelCount}/{cat.totalAnswers})
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#e5e8eb] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${cat.eyeLevelPct === 0 ? "bg-[#f04452]" : "bg-[#03a66d]"}`}
+                          style={{ width: `${Math.max(cat.eyeLevelPct, cat.eyeLevelPct === 0 ? 4 : 6)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-0.5">
+                        <span className="text-[#4e5968]">책상 높이 언급</span>
+                        <span className={cat.deskHeightCount === 0 ? "font-bold text-[#f04452]" : "font-bold text-[#191f28]"}>
+                          {cat.deskHeightPct}% ({cat.deskHeightCount}/{cat.totalAnswers})
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#e5e8eb] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${cat.deskHeightCount === 0 ? "bg-[#f04452]" : "bg-[#191f28]"}`}
+                          style={{ width: `${Math.max(cat.deskHeightPct, cat.deskHeightCount === 0 ? 4 : 6)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. PRACTICAL CROSS-COMPATIBILITY CHECK: Mobile Card View + Desktop Matrix Table */}
+        <section
+          aria-labelledby="matrix-heading"
+          className="rounded-3xl bg-white p-4 sm:p-6 shadow-[0_1px_4px_rgba(25,31,40,0.05)] border border-[#e5e8eb]/80 space-y-4"
+        >
+          <div className="space-y-1">
+            <div className="text-xs font-bold text-[#4e5968] tabular-nums">
+              결제 전 실전 장착 검산 · {formatWeekKo(matrix.latestWeek)}
+            </div>
+            <h2 id="matrix-heading" className="text-[17px] sm:text-xl font-extrabold tracking-tight text-[#191f28] leading-snug">
+              AI 상위 모니터 × 상위 모니터암{" "}
+              <span className="text-[#f04452] tabular-nums">
+                {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
+              </span>
+              는 장착 불가·처짐 위험
+            </h2>
+            <p className="text-xs text-[#4e5968] leading-relaxed">
+              GenRank 상위 모니터 5종과 모니터암 4종의 VESA·최대 인치·내하중 75% 여유율을 교차 검산했습니다.
+            </p>
+          </div>
+
+          {/* Mobile-native card grid (zero horizontal table scroll on phones) */}
+          <div className="sm:hidden space-y-3">
+            {matrix.rows.map((row) => (
+              <div
+                key={row.monitorName}
+                className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb]/80 p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <a
+                      href={row.genrankEntityUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-extrabold text-[#191f28] underline underline-offset-2 block truncate"
+                    >
+                      {row.monitorName} ↗
+                    </a>
+                    <span className="text-[11px] text-[#8b95a1] tabular-nums">
+                      AI {row.genrankMentions}회 · {row.monitorSpec}
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {row.cells.map((cell) => {
+                    const cls =
+                      cell.verdict === "incompatible"
+                        ? "bg-[#fff0f1] text-[#f04452]"
+                        : cell.verdict === "caution"
+                          ? "bg-[#fef7e6] text-[#d97706]"
+                          : "bg-[#e8f7f1] text-[#03a66d]";
+                    return (
+                      <Link
+                        key={cell.armSlug}
+                        href={`/item/${cell.armSlug}`}
+                        className="rounded-xl bg-white border border-[#e5e8eb]/80 px-2.5 py-2 flex flex-col gap-0.5 hover:border-[#b0b8c1]"
+                      >
+                        <span className="text-[11px] font-bold text-[#191f28] truncate">
+                          {cell.armName.replace("카멜마운트 ", "")}
+                        </span>
+                        <span className={`self-start rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${cls}`}>
+                          {cell.reason}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop 20-pair comparison table */}
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#e5e8eb] text-[#8b95a1]">
                   <th className="py-2.5 pr-3 text-left font-semibold">AI 추천 모니터 (GenRank 원문)</th>
