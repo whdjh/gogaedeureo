@@ -43,6 +43,7 @@ export function NeckBottleCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const draggingRef = useRef<boolean>(false);
   const bottlesRef = useRef<BottleBody[]>([]);
+  const initializedRef = useRef<boolean>(false);
   const flyingRef = useRef<FlyingBottle[]>([]);
   const displayAngle = previewApplied && typeof afterAngleDeg === "number" ? afterAngleDeg : angleDeg;
   const targetAngleRef = useRef<number>(displayAngle);
@@ -184,6 +185,7 @@ export function NeckBottleCanvas({
       const gapY = 4;
 
       const list = bottlesRef.current;
+      const isInitialFill = !initializedRef.current && list.length === 0;
       while (list.length < bottleCount) {
         const idx = list.length;
         const col = idx % cols;
@@ -192,14 +194,15 @@ export function NeckBottleCanvas({
         const ty = stackBaseY - row * (bh + gapY) - bh;
         list.push({
           x: tx,
-          y: -40 - (idx % 3) * 28,
+          y: isInitialFill ? ty : -40 - (idx % 3) * 28,
           vy: 0,
-          rot: (Math.random() - 0.5) * 0.14,
+          rot: isInitialFill ? 0 : (Math.random() - 0.5) * 0.14,
           targetX: tx,
           targetY: ty,
-          settled: false,
+          settled: isInitialFill,
         });
       }
+      initializedRef.current = true;
       if (list.length > bottleCount) {
         const removed = list.splice(bottleCount);
         for (const r of removed) {
@@ -343,7 +346,7 @@ export function NeckBottleCanvas({
       rafId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
+    render(performance.now());
     return () => cancelAnimationFrame(rafId);
   }, [afterAngleDeg, previewApplied, productName, savedKg]);
 

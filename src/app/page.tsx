@@ -2,7 +2,6 @@ import Link from "next/link";
 import { formatWeekKo, getGenRankData, getQuestionDisplayTitle } from "@/lib/genrank-data";
 import {
   getCrossCompatibilityReport,
-  getDataDiscoveries,
   getProductsWithGenRank,
   getZeroMentionHighlights,
 } from "@/lib/products";
@@ -17,21 +16,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const demoMode = params?.demo ?? null;
   const snapshot = getGenRankData();
   const products = getProductsWithGenRank();
-  const discoveries = getDataDiscoveries();
   const zero = getZeroMentionHighlights();
   const matrix = getCrossCompatibilityReport();
   const { summary } = snapshot;
 
-  const pctDesk = Math.round((summary.mentionsDeskHeight / Math.max(1, summary.totalAnswers)) * 100);
-  const pctLoad = Math.round((summary.mentionsLoadMargin / Math.max(1, summary.totalAnswers)) * 100);
-  const pctEye = Math.round((summary.mentionsEyeLevel / Math.max(1, summary.totalAnswers)) * 100);
+  const primaryQuestionUrl =
+    snapshot.questions[0]?.genrankQuestionUrl ?? "https://www.genrank.com/ko-kr/q/office-desk-best-general-3";
+  const primaryCategoryUrl =
+    snapshot.questions[0]?.genrankCategoryUrl ?? "https://www.genrank.com/ko-kr/c/office-desk";
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] text-[#191f28]">
+    <div className="min-h-screen bg-[#f4f5f7] text-[#191f28] overflow-x-clip">
       {/* Distinctive millimeter ruler top border */}
       <div className="w-full bg-[#191f28] overflow-hidden" aria-hidden="true">
-        <svg viewBox="0 0 600 14" className="w-full max-w-[580px] mx-auto h-3.5 block" preserveAspectRatio="none">
-          {Array.from({ length: 61 }).map((_, i) => (
+        <svg viewBox="0 0 1040 14" className="w-full max-w-[1040px] mx-auto h-3.5 block" preserveAspectRatio="none">
+          {Array.from({ length: 105 }).map((_, i) => (
             <line
               key={i}
               x1={i * 10}
@@ -45,27 +44,38 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </svg>
       </div>
 
-      {/* Focused single-line mobile-first header: straight into interactive physics canvas */}
-      <header className="max-w-[580px] mx-auto px-4 pt-4 pb-3">
-        <div className="flex items-center justify-between text-xs text-[#8b95a1] mb-1.5">
-          <span className="font-extrabold text-[#191f28] text-sm tracking-tight">고개 들어</span>
-          <a
-            href="https://www.genrank.com/ko-kr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4e5968] border border-[#e5e8eb] hover:text-[#191f28]"
-          >
-            GenRank {formatWeekKo(snapshot.latestWeek)} ↗
-          </a>
+      {/* Responsive header: compact on mobile, clean single-row on desktop */}
+      <header className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-4 pb-3 sm:pt-5 sm:pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="font-extrabold text-[#191f28] text-sm sm:text-base tracking-tight">고개 들어</span>
+            <span className="hidden sm:inline text-xs text-[#8b95a1]">
+              결제 전 책상 앞에서 3초 만에 확인하는 경추 하중 처방기
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-[11px]">
+            <a
+              href={primaryQuestionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tabular-nums rounded-full bg-white px-2.5 py-1 font-semibold text-[#4e5968] border border-[#e5e8eb] hover:text-[#191f28]"
+            >
+              GenRank {formatWeekKo(snapshot.latestWeek)} ↗
+            </a>
+            <a
+              href="#matrix-heading"
+              className="hidden sm:inline-flex rounded-full bg-[#fff0f1] px-2.5 py-1 font-bold text-[#f04452] hover:bg-[#ffe4e6] tabular-nums"
+            >
+              AI 조합 {matrix.riskPct}% 장착 위험 ↓
+            </a>
+          </div>
         </div>
-        <h1 className="text-[20px] sm:text-[24px] font-extrabold tracking-tight leading-snug text-[#191f28]">
-          고개 30도면 목에 2L 생수 9병 —
-          <br />
-          내 목 각도로 AI 추천 모니터암·받침대 다시 고르기
+        <h1 className="text-[19px] sm:text-[24px] lg:text-[26px] font-extrabold tracking-tight leading-snug text-[#191f28]">
+          고개 30도면 목에 2L 생수 9병 — 내 목 각도로 AI 추천 모니터암·받침대 다시 고르기
         </h1>
       </header>
 
-      <main className="max-w-[580px] mx-auto px-4 pb-24 space-y-5">
+      <main className="max-w-[1040px] mx-auto px-4 sm:px-6 pb-24 lg:pb-16 space-y-6">
         {/* Explicit SSR error / slow / API / empty state handlers */}
         {demoMode === "slow" && (
           <div role="status" className="rounded-2xl bg-[#fef7e6] text-[#92400e] px-4 py-3 text-xs font-medium">
@@ -83,64 +93,93 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         )}
         {demoMode === "empty" && (
-          <div role="status" className="rounded-2xl bg-[#f8f9fb] border border-[#e5e8eb] text-[#4e5968] px-4 py-3 text-xs font-medium flex items-center justify-between gap-2">
-            <span>조건에 맞는 제품 자료가 없습니다. 필터를 초기화해 전체 추천을 확인하세요.</span>
+          <div role="status" className="rounded-2xl bg-white border border-[#e5e8eb] text-[#4e5968] px-4 py-3 text-xs font-medium flex items-center justify-between gap-2">
+            <span>조건에 맞는 제품 자료가 없습니다. 필터를 초기화해 전체 처방을 확인하세요.</span>
             <Link href="/" className="shrink-0 text-[#191f28] underline underline-offset-4 font-bold">
               초기화
             </Link>
           </div>
         )}
 
-        <DeskPostureApp snapshot={snapshot} products={products} discoveries={discoveries} demoMode={demoMode} />
+        {/* 1. PRIMARY INTERACTIVE WORKSPACE (2-col on desktop, stacked on mobile) */}
+        <DeskPostureApp snapshot={snapshot} products={products} matrix={matrix} demoMode={demoMode} />
 
-        {/* Cross-compatibility discovery: AI Top Monitors × AI Top Monitor Arms */}
+        {/* 2. UNIQUE CROSS-COMPATIBILITY DISCOVERY: AI Top Monitors × AI Top Monitor Arms */}
         <section
           aria-labelledby="matrix-heading"
-          className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-4"
+          className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_4px_rgba(25,31,40,0.05)] border border-[#e5e8eb]/80 space-y-4"
         >
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-[#f04452] tabular-nums">
-              교차 제원 검산 · {formatWeekKo(matrix.latestWeek)} ({matrix.weeksCount}주 누적)
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-[#f04452] tabular-nums">
+                이 서비스만의 교차 제원 발견 · {formatWeekKo(matrix.latestWeek)} ({matrix.weeksCount}주 누적 {summary.totalAnswers}편)
+              </div>
+              <h2 id="matrix-heading" className="text-lg sm:text-xl font-extrabold tracking-tight text-[#191f28] leading-snug">
+                AI 1~3위 모니터 × AI 1~4위 모니터암을 같이 사면{" "}
+                <span className="text-[#f04452] tabular-nums">
+                  {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
+                </span>
+                가 장착 불가·처짐 위험
+              </h2>
+              <p className="text-xs text-[#4e5968] leading-relaxed">
+                GenRank.com 상위 모니터 5종과 상위 모니터암 4종의 제조사 VESA·크기·내하중 75% 여유율을 교차 대조했습니다.
+                작업용 상위{" "}
+                <a
+                  href={matrix.rows[0]?.genrankEntityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#191f28] underline underline-offset-4"
+                >
+                  Apple Studio Display({matrix.rows[0]?.genrankMentions}회) ↗
+                </a>
+                는 기본 스탠드 일체형이라 VESA 장착 자체가 불가하며, 사무용 1위{" "}
+                <a
+                  href={matrix.rows[1]?.genrankEntityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#191f28] underline underline-offset-4"
+                >
+                  한성 TFG32Q10P({matrix.rows[1]?.genrankMentions}회·32&quot;) ↗
+                </a>
+                를 인기 2위{" "}
+                <a
+                  href={matrix.arms[1]?.genrankEntityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#191f28] underline underline-offset-4"
+                >
+                  NB F80({matrix.arms[1]?.mentions}회·최대 30&quot;) ↗
+                </a>
+                에 걸면 크기 초과·처짐 위험이 발생합니다.
+              </p>
             </div>
-            <h2 id="matrix-heading" className="text-lg font-bold tracking-tight text-[#191f28] leading-snug">
-              AI 1~3위 모니터와 모니터암을 같이 사면{" "}
-              <span className="text-[#f04452] tabular-nums">
-                {matrix.totalPairs}조합 중 {matrix.riskPairs}개({matrix.riskPct}%)
-              </span>
-              가 장착 불가·처짐 위험
-            </h2>
-            <p className="text-xs text-[#4e5968] leading-relaxed">
-              GenRank.com 상위 모니터 5종과 상위 모니터암 4종의 제조사 VESA·크기·내하중 75% 여유율을 교차 대조한 결과입니다.
-              작업용 1위{" "}
-              <a
-                href={matrix.rows[0]?.genrankEntityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#191f28] underline underline-offset-4"
-              >
-                Apple Studio Display({matrix.rows[0]?.genrankMentions}회)
-              </a>
-              는 기본 스탠드 일체형이라 VESA 암 장착 자체가 불가합니다.
-            </p>
+            <a
+              href={primaryCategoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-xs font-semibold text-[#4e5968] underline underline-offset-4 hover:text-[#191f28]"
+            >
+              GenRank 오피스 데스크 카테고리 ↗
+            </a>
           </div>
 
           <div className="-mx-2 px-2 overflow-x-auto">
-            <table className="w-full min-w-[460px] text-[11px] border-collapse">
+            <table className="w-full min-w-[520px] text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#e5e8eb] text-[#8b95a1]">
-                  <th className="py-2 pr-2 text-left font-semibold">AI 추천 모니터</th>
+                  <th className="py-2.5 pr-3 text-left font-semibold">AI 추천 모니터 (GenRank 원문)</th>
                   {matrix.arms.map((arm) => (
-                    <th key={arm.slug} className="py-2 px-1.5 text-center font-semibold">
+                    <th key={arm.slug} className="py-2.5 px-2 text-center font-semibold">
                       <a
                         href={arm.genrankEntityUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#191f28] hover:underline underline-offset-2 block"
                       >
-                        {arm.name.replace("카멜마운트 ", "")}
+                        {arm.name.replace("카멜마운트 ", "")} ↗
                       </a>
-                      <span className="text-[10px] text-[#8b95a1] font-normal tabular-nums">
-                        {arm.mentions}회 · {arm.maxLoadKg}kg
+                      <span className="text-[11px] text-[#8b95a1] font-normal tabular-nums">
+                        {arm.mentions}회 · 최대 {arm.maxInches}&quot; / {arm.maxLoadKg}kg
                       </span>
                     </th>
                   ))}
@@ -149,18 +188,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <tbody className="divide-y divide-[#f2f4f6]">
                 {matrix.rows.map((row) => (
                   <tr key={row.monitorName}>
-                    <td className="py-2.5 pr-2 align-middle">
+                    <td className="py-3 pr-3 align-middle">
                       <a
                         href={row.genrankEntityUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[#191f28] hover:underline underline-offset-2 block leading-tight"
+                        className="font-bold text-[#191f28] hover:underline underline-offset-2 block leading-tight"
                       >
-                        {row.monitorName}
+                        {row.monitorName} ↗
                       </a>
-                      <span className="text-[10px] text-[#8b95a1] tabular-nums">
+                      <a
+                        href={row.genrankQuestionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] text-[#8b95a1] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
+                      >
                         {row.genrankMentions}회 · {row.monitorSpec}
-                      </span>
+                      </a>
                     </td>
                     {row.cells.map((cell) => {
                       const cls =
@@ -170,10 +214,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                             ? "bg-[#fef7e6] text-[#d97706] font-semibold"
                             : "bg-[#e8f7f1] text-[#03a66d] font-medium";
                       return (
-                        <td key={cell.armSlug} className="py-2 px-1 text-center align-middle">
-                          <span className={`inline-block rounded-lg px-1.5 py-1 tabular-nums leading-tight ${cls}`}>
+                        <td key={cell.armSlug} className="py-2.5 px-1.5 text-center align-middle">
+                          <Link
+                            href={`/item/${cell.armSlug}`}
+                            className={`inline-block rounded-lg px-2 py-1 tabular-nums leading-tight hover:opacity-85 ${cls}`}
+                          >
                             {cell.reason}
-                          </span>
+                          </Link>
                         </td>
                       );
                     })}
@@ -184,144 +231,101 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         </section>
 
-        {/* Clean visual GenRank finding card with direct GenRank links bound to each stat */}
-        <section aria-labelledby="finding-heading" className="rounded-3xl bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-5">
-          <div>
-            <div className="text-xs font-semibold text-[#8b95a1]">
-              GenRank.com 최근 {snapshot.weeks.length}주 실측 ({snapshot.weeks[snapshot.weeks.length - 1]} ~ {snapshot.latestWeek})
+        {/* 3. COLLAPSIBLE EVIDENCE DRAWER (keeps first screen clean while preserving 100% SSR links & pages) */}
+        <details className="rounded-3xl bg-white border border-[#e5e8eb] shadow-[0_1px_3px_rgba(25,31,40,0.04)] group">
+          <summary className="px-5 sm:px-6 py-4 cursor-pointer list-none flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm sm:text-[15px] font-bold text-[#191f28]">
+                근거 자료 펼치기: GenRank {snapshot.questions.length}개 질문 원문 · 검산 제품 {products.length}종
+              </h2>
+              <p className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
+                최근 {snapshot.weeks.length}주 실측 {summary.totalAnswers}편 중 책상 높이 언급 {zero.zeroDeskCount}편 ({formatWeekKo(snapshot.latestWeek)})
+              </p>
             </div>
-            <h2 id="finding-heading" className="mt-1 text-lg font-bold tracking-tight text-[#191f28] leading-snug">
-              AI 답변 <span className="tabular-nums">{summary.totalAnswers}편</span> 중 책상 높이를 말한 답은{" "}
-              <span className="text-[#f04452] tabular-nums">{summary.mentionsDeskHeight}편</span>뿐
-            </h2>
-            <p className="mt-1 text-xs text-[#4e5968] leading-relaxed">
-              모니터암({zero.armTotal}편)·노트북({zero.laptopTotal}편)·작업용 모니터({zero.proMonTotal}편) 답변{" "}
-              <strong className="text-[#191f28] tabular-nums">{zero.zeroDeskAnswers}편</strong> 가운데 책상 높이를 적은 답은{" "}
-              <strong className="text-[#f04452] tabular-nums">{zero.zeroDeskCount}편</strong>이었습니다.
-            </p>
-          </div>
+            <span className="shrink-0 rounded-xl bg-[#f4f5f7] px-3 py-1.5 text-xs font-semibold text-[#191f28] group-open:bg-[#191f28] group-open:text-white transition-colors">
+              펼치기 / 접기
+            </span>
+          </summary>
 
-          {/* 3 clean horizontal bars with direct GenRank source links */}
-          <div className="space-y-3 text-xs">
-            {[
-              {
-                label: "책상 높이 · 좌판 높이 언급",
-                count: summary.mentionsDeskHeight,
-                pct: pctDesk,
-                color: "bg-[#f04452]",
-                href: "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
-              },
-              {
-                label: "내하중 여유율 · 처짐 언급",
-                count: summary.mentionsLoadMargin,
-                pct: pctLoad,
-                color: "bg-[#d97706]",
-                href: "https://www.genrank.com/ko-kr/q/office-desk-best-general-3",
-              },
-              {
-                label: "눈높이 · 거북목 언급",
-                count: summary.mentionsEyeLevel,
-                pct: pctEye,
-                color: "bg-[#191f28]",
-                href: "https://www.genrank.com/ko-kr/q/electronics-computers-best-general",
-              },
-            ].map((bar) => (
-              <div key={bar.label} className="space-y-1">
-                <div className="flex justify-between font-medium">
-                  <a
-                    href={bar.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-4"
-                  >
-                    {bar.label} ↗
-                  </a>
-                  <span className="tabular-nums font-bold text-[#191f28]">
-                    {bar.count}편 ({bar.pct}%)
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-[#f2f4f6] overflow-hidden">
-                  <div className={`h-full rounded-full ${bar.color}`} style={{ width: `${Math.max(3, bar.pct)}%` }} />
-                </div>
+          <div className="px-5 sm:px-6 pb-6 pt-2 border-t border-[#f2f4f6] grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* 7 GenRank questions with both internal SSR page and direct GenRank question URL */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold text-[#8b95a1] uppercase tracking-wider">
+                수집한 GenRank.com 질문 ({snapshot.questions.length}개)
+              </h3>
+              <div className="divide-y divide-[#f2f4f6]">
+                {snapshot.questions.map((q) => (
+                  <div key={q.slug} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/q/${q.slug}`}
+                        className="font-semibold text-[#191f28] hover:underline underline-offset-4 block truncate"
+                      >
+                        {getQuestionDisplayTitle(q)}
+                      </Link>
+                      <a
+                        href={q.genrankQuestionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] text-[#4e5968] underline underline-offset-2 hover:text-[#191f28] tabular-nums"
+                      >
+                        {q.stats.totalAnswers > 0
+                          ? `GenRank 원문 ${q.stats.totalAnswers}편 (눈높이 ${q.stats.mentionsEyeLevel} · 책상높이 ${q.stats.mentionsDeskHeight}) ↗`
+                          : "GenRank 질문 원문 (최신 주 집계 대기 중) ↗"}
+                      </a>
+                    </div>
+                    <span className="shrink-0 text-[11px] text-[#8b95a1] tabular-nums">
+                      {formatWeekKo(q.latestWeek)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
 
-          {/* Question list where the stat text itself links to GenRank.com */}
-          <div className="divide-y divide-[#f2f4f6] pt-1">
-            {snapshot.questions.map((q) => (
-              <div key={q.slug} className="py-3 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <Link
-                    href={`/q/${q.slug}`}
-                    className="text-xs sm:text-sm font-semibold text-[#191f28] hover:underline underline-offset-4 truncate"
+            {/* 21 curated products with both internal /item/[slug] and direct GenRank brand URL */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold text-[#8b95a1] uppercase tracking-wider">
+                제원 검산 제품 상세 ({products.length}종)
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {products.map((p) => (
+                  <span
+                    key={p.slug}
+                    className="inline-flex items-center rounded-xl bg-[#f4f5f7] px-2.5 py-1.5 text-[11px] gap-1.5"
                   >
-                    {getQuestionDisplayTitle(q)}
-                  </Link>
-                  <span className="shrink-0 text-[11px] text-[#8b95a1] tabular-nums">
-                    {formatWeekKo(q.latestWeek)}
+                    <Link href={`/item/${p.slug}`} className="font-semibold text-[#191f28] hover:underline underline-offset-4">
+                      {p.name}
+                    </Link>
+                    <a
+                      href={p.genrankEntityUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
+                    >
+                      {p.genrankMentions4w > 0 ? `${p.genrankMentions4w}회↗` : "원문↗"}
+                    </a>
                   </span>
-                </div>
-                <div className="text-[11px] text-[#4e5968] tabular-nums">
-                  <a
-                    href={q.genrankQuestionUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-4 hover:text-[#191f28] font-medium"
-                  >
-                    {q.stats.totalAnswers > 0
-                      ? `GenRank.com ${q.stats.totalAnswers}편 원문 (눈높이 ${q.stats.mentionsEyeLevel}편 · 책상높이 ${q.stats.mentionsDeskHeight}편) ↗`
-                      : "GenRank.com 질문 원문 확인 (최신 주 집계 대기 중) ↗"}
-                  </a>
-                </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
-        </section>
+        </details>
 
-        {/* SSR-crawlable index of curated products with direct GenRank brand links */}
-        <section aria-label="검산한 AI 추천 제품 전체" className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(25,31,40,0.05)] space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <h2 className="font-bold text-[#191f28]">제원 검산 제품 전체 ({products.length}종)</h2>
-            <span className="text-[#8b95a1]">상세 제원 · GenRank 브랜드</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {products.map((p) => (
-              <span key={p.slug} className="inline-flex items-center rounded-xl bg-[#f4f5f7] px-2.5 py-1.5 text-[11px] gap-1.5">
-                <Link href={`/item/${p.slug}`} className="font-semibold text-[#191f28] hover:underline underline-offset-4">
-                  {p.name}
-                </Link>
-                <a
-                  href={p.genrankEntityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#4e5968] hover:text-[#191f28] underline underline-offset-2 tabular-nums"
-                >
-                  {p.genrankMentions4w > 0 ? `${p.genrankMentions4w}회↗` : "원문↗"}
-                </a>
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Clean minimal footer */}
-        <footer className="px-2 pt-2 text-[11px] text-[#8b95a1] space-y-1.5 leading-relaxed">
+        {/* Clean minimal footer with direct GenRank category link */}
+        <footer className="px-1 pt-1 text-[11px] text-[#8b95a1] flex flex-col sm:flex-row sm:items-center justify-between gap-2 leading-relaxed">
           <p>
             출처:{" "}
             <a
-              href="https://www.genrank.com/ko-kr"
+              href={primaryCategoryUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#4e5968] underline underline-offset-4 font-medium"
             >
-              GenRank.com
+              GenRank.com 오피스 데스크
             </a>{" "}
             API v2 ({formatWeekKo(snapshot.latestWeek)} 포함 최근 {snapshot.weeks.length}주, {summary.totalAnswers}편).
           </p>
-          <p>
-            경추 하중 공식: Kenneth K. Hansraj (2014), Surgical Technology International 25:277–279.
-            제품 제원은 제조사 공개 자료 기준입니다.
-          </p>
+          <p>경추 하중 공식: Kenneth K. Hansraj (2014) · 제품 제원: 각 제조사 공개 제원표</p>
         </footer>
       </main>
     </div>
